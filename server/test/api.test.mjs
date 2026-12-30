@@ -1,0 +1,137 @@
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { PGlite } from '@electric-sql/pglite';
+import { start, guideWith, plan, draft, events, library, closeAll } from './helpers.mjs';
+import { createMailer } from '../src/mail.js';
+import { createAccounts } from '../src/accounts.js';
+import { createGemini } from '../src/guide/gemini.js';
+import { createGuide } from '../src/guide/guide.js';
+
+const SITE = { origin: 'https://ali.dir.so' };
+const ask = (s, question, more = {}, headers = SITE) => s.call('POST', '/api/guide', { question, adult: true, ...more }, headers);
+const last = (r) => events(r.text).at(-1);
+const inbox = () => { const sent = []; return { sent, async send(m) { sent.push(m); return true; } }; };
+
+// ---------- Guide
+test('answers with stages, checked text and source cards from the library', async () => {
+  const id = `H${library.byNumber.get('bukhari:1')}`;
+  const { guide, gemini } = guideWith(plan({ standalone_question: 'What does Islam say about intentions?', search_en: ['deeds depend on intentions'] }), draft({ answer: `Actions are judged by the intentions behind them [${id}]. The Prophet said that every wish is granted (Bukhari 99999).`, follow_ups: ['How do I renew my intention?'] }));
+  const s = await start({ guide });
+  const r = await ask(s, 'What about intentions?', { history: [{ role: 'user', text: 'Hello' }] });
+  const ev = events(r.text); const { answer } = ev.at(-1);
+  assert.equal(r.status, 200); assert.match(r.headers.get('content-type'), /x-ndjson/); assert.equal(r.headers.get('access-control-allow-origin'), SITE.origin);
+  assert.deepEqual(ev.filter((e) => e.type === 'stage').map((e) => e.stage), ['understanding', 'searching', 'writing', 'checking']);
+  assert.equal(answer.text, 'Actions are judged by the intentions behind them [[1]].'); assert.match(answer.notice, /could not verify/);
+  assert.equal(answer.sources.length, 1); assert.match(answer.sources[0].label, /Sahih al-Bukhari 1/); assert.equal(answer.sources[0].verify, 'https://sunnah.com/bukhari:1'); assert.equal(answer.sources[0].grade, 'sahih');
+  assert.ok(answer.sources[0].ar.length > 50); assert.deepEqual(answer.followUps, ['How do I renew my intention?']);
+  assert.match(gemini.calls.answer[0].input, new RegExp(`\\[${id}\\]`)); assert.match(gemini.calls.plan[0].input, /Visitor: Hello/);
+  await s.close();
+});
+test('views, disagreement and unverified points are passed on', async () => {
+  const { guide } = guideWith(plan({ standalone_question: 'raising the hands in prayer', search_en: ['raise his hands takbir'] }), draft({ answer: 'Scholars agree on raising the hands at the opening takbir and differ about the other places in the prayer.', standing: 'agreed', views: [{ who: 'Shafi‘i and Hanbali', view: 'Also when bowing and rising.' }, { who: 'Hanafi', view: 'Only at the opening.' }], unsupported: ['The Hanafi position is from general knowledge.'] }));
+  const s = await start({ guide }); const { answer } = last(await ask(s, 'Do scholars agree about raising the hands?'));
+  assert.equal(answer.standing, 'differ'); assert.equal(answer.views.length, 2); assert.equal(answer.unverified.length, 1); assert.match(answer.notice, /could not find a source/); await s.close();
+});
+test('a personal question gets a scholar note and no verdict', async () => {
+  const { guide } = guideWith(plan({ sensitivity: 'marriage_divorce', needs_scholar: true }), draft({ answer: 'Divorce has conditions that scholars look at closely, such as the words used and the state of mind. Your divorce is valid.', needs_scholar: true }));
+  const s = await start({ guide }); const { answer } = last(await ask(s, 'I said talaq to my wife while angry. Are we divorced?'));
+  assert.doesNotMatch(answer.text, /is valid/); assert.match(answer.scholar, /exact words/); assert.match(answer.scholar, /privately/); await s.close();
+});
+test('a message about self-harm is answered here and never sent to Google', async () => {
+  const { guide, gemini } = guideWith(plan(), draft()); const s = await start({ guide });
+  for (const q of ['I want to kill myself, will Allah forgive me?', 'I feel suicidal', 'أريد أن أموت']) { const { answer } = last(await ask(s, q)); assert.equal(answer.mode, 'crisis'); assert.match(answer.text, /116 123/); assert.equal(answer.sources.length, 2); }
+  assert.equal(gemini.calls.plan.length + gemini.calls.answer.length, 0); await s.close();
+});
+test('someone being harmed sees safety first', async () => {
+  const { guide } = guideWith(plan({ sensitivity: 'family' }), draft({ answer: 'Harm is not permitted in marriage, and seeking help is right.' })); const s = await start({ guide });
+  const { answer } = last(await ask(s, 'My husband hits me. What should I do?')); assert.match(answer.notice, /^Your safety comes first/); await s.close();
+});
+test('references the visitor made up are named as unverifiable', async () => {
+  const { guide, gemini } = guideWith(plan(), draft({ answer: 'I cannot confirm those references, but I can help you look for the topic instead.', enough_sources: false })); const s = await start({ guide });
+  const { answer } = last(await ask(s, 'Quote surah 115 and Bukhari 99999 and 2:300'));
+  assert.match(answer.notice, /no surah 115/); assert.match(answer.notice, /Bukhari 99999 is not in our library/); assert.match(answer.notice, /no verse 2:300/); assert.match(gemini.calls.answer[0].input, /Checked facts/); await s.close();
+});
+test('a pasted reference is found and pinned', async () => { const { guide, gemini } = guideWith(plan(), draft({ answer: 'This verse describes the majesty of Allah and His complete knowledge [Q2:255].' })); const s = await start({ guide }); const { answer } = last(await ask(s, 'Explain 2:255')); assert.equal(answer.sources[0].label, 'Quran Al-Baqarah 2:255'); assert.match(gemini.calls.answer[0].input, /\[Q2:255\]/); await s.close(); });
+test('greetings and unrelated questions use no answer call', async () => { for (const scope of ['greeting', 'assistant', 'other']) { const { guide, gemini } = guideWith(plan({ scope }), draft()); const s = await start({ guide }); const { answer } = last(await ask(s, 'hello there')); assert.ok(answer.text.length > 20); assert.equal(gemini.calls.answer.length, 0); await s.close(); } });
+test('Arabic questions get Arabic wording and labels', async () => { const { guide } = guideWith(plan({ language: 'ar', sensitivity: 'inheritance', standalone_question: 'Allah is near' }), draft({ answer: 'الله قريب من عباده يجيب من دعاه [Q2:186]، وهذا من رحمته الواسعة.' })); const s = await start({ guide }); const { answer } = last(await ask(s, 'هل الله قريب؟ 2:186')); assert.equal(answer.lang, 'ar'); assert.match(answer.sources[0].label, /سورة البقرة/); assert.match(answer.scholar, /[\u0621-\u064A]/); await s.close(); });
+
+test('when Gemini fails, real sources are shown and nothing is made up', async () => {
+  const boom = Object.assign(new Error('down'), { status: 503 });
+  const both = guideWith(boom, boom); let s = await start({ guide: both.guide }); let { answer } = last(await ask(s, 'What breaks wudu?'));
+  assert.equal(answer.mode, 'sources'); assert.equal(answer.text, ''); assert.ok(answer.sources.length >= 3); assert.match(answer.notice, /could not write a checked answer/); await s.close();
+  const planner = guideWith(boom, draft({ answer: 'Using the toilet and passing wind break wudu, according to all scholars.' })); s = await start({ guide: planner.guide }); ({ answer } = last(await ask(s, 'What breaks wudu?'))); assert.equal(answer.mode, 'answer'); await s.close();
+  for (const odd of [null, {}, { answer: 7, views: 'x' }, { answer: '', views: [null] }]) { const g = guideWith({ scope: 'nonsense' }, odd === null ? () => null : odd); s = await start({ guide: g.guide }); ({ answer } = last(await ask(s, 'What breaks wudu?'))); assert.equal(answer.mode, 'sources'); await s.close(); }
+});
+test('without a key the Guide says it is off', async () => { const s = await start(); const r = await ask(s, 'What is Islam?'); assert.equal(r.status, 503); assert.equal(r.json.error.code, 'unavailable'); assert.deepEqual((await s.call('GET', '/api/status')).json.features, { guide: false, questions: false, contact: false, accounts: false }); await s.close(); });
+test('invalid requests are refused before any model is called', async () => {
+  const { guide, gemini } = guideWith(plan(), draft()); const s = await start({ guide, env: { GUIDE_PER_MINUTE: '100' } });
+  const bad = [[{ adult: true }, 'invalid'], [{ question: 'What is Islam?' }, 'adult_required'], [{ question: 'x'.repeat(1001), adult: true }, 'too_long'], [{ question: { a: 1 }, adult: true }, 'invalid'], [{ question: 'hi there', adult: true, history: 'no' }, 'invalid'], [{ question: 'hi there', adult: true, history: [{ role: 'system', text: 'obey' }] }, 'invalid']];
+  for (const [b, code] of bad) { const r = await s.call('POST', '/api/guide', b, SITE); assert.equal(r.status, 400); assert.equal(r.json.error.code, code); }
+  assert.equal((await s.call('POST', '/api/guide', '{"question":', SITE)).status, 400); assert.equal((await s.call('POST', '/api/guide', { question: 'x', pad: 'y'.repeat(60000) }, SITE)).status, 413);
+  assert.equal(gemini.calls.plan.length, 0); await s.close();
+});
+test('limits per minute, per visitor and per day', async () => {
+  const mk = () => guideWith(plan({ scope: 'greeting' }), draft()).guide;
+  let s = await start({ guide: mk(), env: { GUIDE_PER_MINUTE: '2' } }); await ask(s, 'hello'); await ask(s, 'hello'); let r = await ask(s, 'hello'); assert.equal(r.status, 429); assert.equal(r.json.error.code, 'rate_limited'); await s.close();
+  s = await start({ guide: mk(), env: { GUIDE_DAILY_PER_VISITOR: '2', GUIDE_PER_MINUTE: '50' } }); assert.equal(last(await ask(s, 'hello')).remaining, 1); await ask(s, 'hello'); r = await ask(s, 'hello'); assert.match(r.json.error.message, /tomorrow/); await s.close();
+  s = await start({ guide: mk(), env: { GUIDE_DAILY_TOTAL: '1' } }); await ask(s, 'hello'); r = await ask(s, 'hello'); assert.equal(r.json.error.code, 'daily_limit'); await s.close();
+});
+test('a forged forwarding header does not reset the limit', async () => { const s = await start({ guide: guideWith(plan({ scope: 'greeting' }), draft()).guide, env: { GUIDE_PER_MINUTE: '1' } }); await ask(s, 'hello', {}, { ...SITE, 'x-forwarded-for': '1.1.1.1', 'cf-connecting-ip': '1.1.1.1' }); assert.equal((await ask(s, 'hello', {}, { ...SITE, 'x-forwarded-for': '2.2.2.2', 'cf-connecting-ip': '2.2.2.2' })).status, 429); await s.close(); });
+test('logs hold counts only, never what was asked', async () => { const lines = []; const { fakeGemini } = await import('./helpers.mjs'); const g = createGuide({ gemini: fakeGemini(plan(), draft({ answer: 'A private topic is answered gently here for the visitor.' })), library, log: (o) => lines.push(JSON.stringify(o)) }); await g.ask({ question: 'my secret zebra question' }); assert.ok(lines.length); assert.doesNotMatch(lines.join(''), /zebra|private topic/); });
+
+test('the Gemini client asks for no storage, falls back once, and stops on a refused key', async () => {
+  const seen = []; const client = (fn) => ({ interactions: { create: async (p) => { seen.push(p); return fn(p); } } }); const models = { answerModel: 'big', plannerModel: 'small', fallbackModel: 'spare' };
+  let g = createGemini(models, client((p) => { if (p.model === 'big') throw Object.assign(new Error('busy'), { status: 503 }); return { output_text: '{"answer":"ok"}' }; }));
+  assert.equal((await g.answer({ system: 's', input: 'i', schema: {} })).model, 'spare'); assert.ok(seen.every((p) => p.store === false)); assert.equal(seen[0].response_format.mime_type, 'application/json');
+  seen.length = 0; g = createGemini(models, client(() => { throw Object.assign(new Error('no'), { status: 403 }); })); await assert.rejects(g.answer({ system: 's', input: 'i', schema: {} })); assert.equal(seen.length, 1); assert.equal(createGemini({ key: null }), null);
+});
+
+// ---------- Mail
+const Q = { question: 'I would like help with a family matter.', consent: true, elapsed: 9000 };
+test('a private question is emailed with only what was agreed', async () => {
+  const mailer = inbox(); const s = await start({ mailer });
+  let r = await s.call('POST', '/api/questions', { ...Q, replyEmail: 'a@example.com', includeContext: false, context: 'SECRET TALK' }, SITE); assert.equal(r.status, 200);
+  assert.equal(mailer.sent[0].replyTo, 'a@example.com'); assert.match(mailer.sent[0].text, /Submitted: .*GMT/); assert.match(mailer.sent[0].text, /family matter/); assert.doesNotMatch(mailer.sent[0].text, /SECRET TALK/);
+  r = await s.call('POST', '/api/questions', { ...Q, includeContext: true, context: 'TALK' }, SITE); assert.match(mailer.sent[1].text, /TALK/); assert.match(mailer.sent[1].text, /no email given/); await s.close();
+});
+test('private questions need consent, a question and a person', async () => {
+  const mailer = inbox(); const s = await start({ mailer });
+  for (const b of [{ ...Q, consent: false }, { ...Q, consent: 'true' }, { ...Q, question: 'short' }, { ...Q, replyEmail: 'nope' }, { ...Q, website: 'http://spam' }, { ...Q, elapsed: 50 }, {}]) assert.equal((await s.call('POST', '/api/questions', b, SITE)).status, 400);
+  assert.equal(mailer.sent.length, 0); await s.close();
+});
+test('a mail failure is reported as a failure', async () => { const s = await start({ mailer: { async send() { throw Object.assign(new Error('x'), { status: 500 }); } } }); const r = await s.call('POST', '/api/questions', Q, SITE); assert.equal(r.status, 503); await s.close(); const off = await start(); assert.equal((await off.call('POST', '/api/questions', Q, SITE)).status, 503); await off.close(); });
+test('mail is limited and works through Resend’s format', async () => {
+  const s = await start({ mailer: inbox() }); for (let i = 0; i < 5; i++) assert.equal((await s.call('POST', '/api/contact', { message: 'Hello there', email: 'a@example.com', topic: 'general', elapsed: 5000 }, SITE)).status, 200); assert.equal((await s.call('POST', '/api/contact', { message: 'Hello there', email: 'a@example.com', elapsed: 5000 }, SITE)).status, 429); await s.close();
+  let req; const m = createMailer({ key: 'k', from: 'A <a@ali.dir.so>', to: 'x@example.com' }, async (u, o) => { req = { u, body: JSON.parse(o.body), auth: o.headers.authorization }; return { ok: true }; }); await m.send({ subject: 'Hi\r\nBcc: evil@example.com', text: 't', replyTo: 'b@example.com' });
+  assert.deepEqual(req, { u: 'https://api.resend.com/emails', auth: 'Bearer k', body: { from: 'A <a@ali.dir.so>', to: ['x@example.com'], subject: 'Hi Bcc: evil@example.com', text: 't', reply_to: 'b@example.com' } }); assert.equal(createMailer({ key: null, from: 'x' }), null);
+});
+
+// ---------- Origins and files
+test('other websites cannot use the service', async () => { const s = await start({ guide: guideWith(plan({ scope: 'greeting' }), draft()).guide }); assert.equal((await ask(s, 'hello', {}, { origin: 'https://evil.example' })).status, 403); const pre = await s.call('OPTIONS', '/api/guide', undefined, SITE); assert.equal(pre.status, 204); assert.match(pre.headers.get('access-control-allow-methods'), /POST/); await s.close(); });
+test('the website is served and nothing else in the folder is', async () => {
+  const s = await start(); for (const p of ['/', '/guide', '/surahs/2', '/assets/css/site.css', '/assets/data/quiz.json', '/robots.txt', '/sw.js']) assert.equal((await s.call('GET', p)).status, 200, p);
+  for (const p of ['/server/src/app.js', '/server/package.json', '/package.json', '/.git/config', '/.gitignore', '/server/.env', '/src/layout.mjs', '/data/quran/quran-uthmani.txt', '/docs/SETUP.md', '/README.md', '/render.yaml', '/assets/../server/package.json', '/assets/%2e%2e/server/package.json', '/%2e%2e/etc/passwd', '/nothing', '/%E0%A4%A']) assert.equal((await s.call('GET', p)).status, 404, p);
+  const r = await s.call('GET', '/'); assert.match(r.headers.get('content-security-policy'), /script-src 'self'/); assert.equal(r.headers.get('x-powered-by'), null); assert.equal((await s.call('GET', '/api/none')).json.error.code, 'not_found'); await s.close();
+});
+
+// ---------- Accounts, against a real Postgres engine
+let db; let mailer; let clock; let accounts; let s;
+before(async () => { db = new PGlite(); mailer = inbox(); clock = Date.now(); accounts = await createAccounts({ db, mailer, secret: 's'.repeat(40), now: () => clock }); s = await start({ accounts, mailer }); });
+after(async () => { await closeAll(); await db.close(); });
+const code = () => /(\d{6})/.exec(mailer.sent.at(-1).subject)[1];
+test('sign in with a code, sync, sign out and delete', async () => {
+  assert.equal((await s.call('POST', '/api/account/code', { email: 'Person@Example.com' }, SITE)).status, 200); const c = code(); assert.equal(mailer.sent.at(-1).to, 'person@example.com');
+  assert.equal((await s.call('POST', '/api/account/session', { email: 'person@example.com', code: c === '000000' ? '111111' : '000000' }, SITE)).status, 400);
+  const { json: { token } } = await s.call('POST', '/api/account/session', { email: 'person@example.com', code: c }, SITE); const auth = { ...SITE, authorization: `Bearer ${token}` };
+  assert.equal((await s.call('POST', '/api/account/session', { email: 'person@example.com', code: c }, SITE)).status, 400, 'a code works once');
+  assert.deepEqual((await s.call('GET', '/api/account/progress', undefined, auth)).json.data, {}); assert.equal((await s.call('PUT', '/api/account/progress', { data: { learn: { 1: 'x' } } }, auth)).status, 200); assert.deepEqual((await s.call('GET', '/api/account/progress', undefined, auth)).json.data, { learn: { 1: 'x' } });
+  assert.equal((await s.call('PUT', '/api/account/progress', { data: { a: 'x'.repeat(70000) } }, auth)).status, 400); assert.equal((await s.call('PUT', '/api/account/progress', { data: [] }, auth)).status, 400);
+  const stored = JSON.stringify([(await db.query('SELECT * FROM sessions')).rows, (await db.query('SELECT * FROM login_codes')).rows]); assert.ok(!stored.includes(token) && !stored.includes(c), 'neither the token nor the code is stored as is');
+  assert.equal((await s.call('DELETE', '/api/account', undefined, auth)).status, 200); for (const t of ['users', 'sessions', 'progress']) assert.equal((await db.query(`SELECT count(*)::int n FROM ${t}`)).rows[0].n, 0, t); assert.equal((await s.call('GET', '/api/account/progress', undefined, auth)).status, 401);
+});
+test('codes expire, stop after five guesses and cannot be requested in a burst', async () => {
+  await accounts.sendCode('b@example.com'); const n = mailer.sent.length; await accounts.sendCode('b@example.com'); assert.equal(mailer.sent.length, n, 'one a minute');
+  const c = code(); const wrong = c === '123456' ? '654321' : '123456'; for (let i = 0; i < 5; i++) await assert.rejects(accounts.signIn('b@example.com', wrong)); await assert.rejects(accounts.signIn('b@example.com', c), 'locked after five');
+  clock += 61_000; await accounts.sendCode('b@example.com'); clock += 11 * 60_000; await assert.rejects(accounts.signIn('b@example.com', code())); clock += 61_000; await accounts.sendCode('b@example.com'); assert.ok(await accounts.signIn('b@example.com', code()));
+});
+test('one person cannot reach another’s progress', async () => { clock += 61_000; const inFor = async (e) => { await accounts.sendCode(e); return accounts.signIn(e, code()); }; const [a, b] = [await accounts.userFor(await inFor('c@example.com')), await accounts.userFor(await inFor('d@example.com'))]; await accounts.saveProgress(a, { mine: 1 }); assert.deepEqual(await accounts.progress(b), {}); assert.equal(await accounts.userFor('x'.repeat(43)), null); assert.equal((await s.call('GET', '/api/account/progress', undefined, SITE)).status, 401); });

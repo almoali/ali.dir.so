@@ -11,7 +11,7 @@ export function hadithPage() {
   return { path: '/hadith', title: 'Hadith library', description: `${R.hadithData.hadith.size.toLocaleString('en-GB')} hadiths in Arabic and English with grade, collection, number and explanation. Search by topic or read an-Nawawi’s Forty.`,
     body: `${pageHead({ title: 'Hadith library', lead: `${R.hadithData.hadith.size.toLocaleString('en-GB')} hadiths in Arabic and English. Each one shows its grade, its collection and an explanation.` })}
 <div class="wrap" data-hadith>
-  <form class="filter-bar" data-hadith-form role="search"><label class="field-search">${icon('search')}<span class="sr">Search hadiths in English or Arabic</span><input type="search" name="q" placeholder="Search in English or Arabic, or type “bukhari 6018”" autocomplete="off" maxlength="200"></label><button class="btn btn-primary" type="submit">Search</button></form>
+  <form class="filter-bar" data-hadith-form role="search"><label class="field-search">${icon('search')}<span class="sr">Search hadiths in English or Arabic</span><input type="search" name="q" placeholder="Search in English or Arabic, or type “bukhari 13”" autocomplete="off" maxlength="200"></label><button class="btn btn-primary" type="submit">Search</button></form>
   <div class="chips" role="group" aria-label="Topics">${hadithTopics.map((t) => `<button type="button" class="chip" data-topic="${t}">${t[0].toUpperCase()}${t.slice(1)}</button>`).join('')}</div>
   <div data-results aria-live="polite" hidden></div>
   <article class="hadith-full" data-hadith-full hidden></article>

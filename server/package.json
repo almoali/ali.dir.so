@@ -1,23 +1,24 @@
 {
-    "name": "ads-guide-backend",
-    "version": "1.0.0",
-    "description": "Backend for ADS Guide Chatbot",
-    "main": "src/server.js",
-    "type": "module",
-    "scripts": {
-        "start": "node src/server.js",
-        "dev": "nodemon src/server.js"
-    },
-    "dependencies": {
-        "@google/generative-ai": "^0.24.1",
-        "bcrypt": "^5.1.1",
-        "better-sqlite3": "^9.4.0",
-        "cors": "^2.8.5",
-        "dotenv": "^16.4.1",
-        "express": "^4.18.2",
-        "jsonwebtoken": "^9.0.2"
-    },
-    "engines": {
-        "node": ">=18.0.0"
-    }
+  "name": "ads-islam-server",
+  "version": "3.0.0",
+  "private": true,
+  "description": "API for A.D.S Islam: A.D.S Guide, private questions, contact form and optional accounts",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "test": "node --test --test-force-exit \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4"
+  }
 }

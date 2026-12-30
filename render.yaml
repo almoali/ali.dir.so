@@ -1,15 +1,26 @@
 services:
   - type: web
     name: ali-dir-so
-    env: node
+    runtime: node
     plan: free
-    buildCommand: cd server && npm install
+    buildCommand: cd server && npm ci --omit=dev
     startCommand: cd server && npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
     envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Entered by hand in the Render dashboard, never stored here.
       - key: GEMINI_API_KEY
         sync: false
-      - key: JWT_SECRET
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_TO
+        value: admin@ali.dir.so
+      # Optional accounts
+      - key: DATABASE_URL
+        sync: false
+      - key: ACCOUNT_SECRET
         generateValue: true
-      - key: PORT
-        value: 3000
-    autoDeploy: true

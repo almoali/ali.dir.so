@@ -3,7 +3,7 @@
 import { foldLatin, normalizeArabic } from './text.js';
 
 const GROUPS = [
-  'wudu wudhu wuzu wudoo ablution وضوء توضأ', 'ghusl gusl ritual bath غسل جنابة', 'tayammum dry ablution تيمم',
+  'wudu wudhu wuzu wudoo ablution وضوء توضأ أتوضأ يتوضأ', 'ghusl gusl ritual bath غسل جنابة', 'tayammum dry ablution تيمم',
   'salah salat solah namaz prayer pray صلاة يصلي', 'fajr dawn prayer الفجر الصبح', 'dhuhr zuhr duhr noon prayer الظهر', 'asr afternoon prayer العصر',
   'maghrib sunset prayer المغرب', 'isha night prayer العشاء', 'witr الوتر', 'tahajjud qiyam night prayer قيام الليل', 'jumuah jummah jumah friday الجمعة',
   'adhan azan call to prayer الأذان', 'iqamah الإقامة', 'sajdah sujud prostration prostrate السجود', 'ruku bowing الركوع', 'fatiha fatihah opening الفاتحة',
