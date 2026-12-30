@@ -1,0 +1,82 @@
+import { icon, esc, inline, cite, source } from '../html.mjs';
+import { pageHead } from '../layout.mjs';
+import { days, weeks } from '../content/learn.mjs';
+import { events, hijriMonths, ramadanNotes } from '../content/calendar.mjs';
+import { star, rosette } from '../pattern.mjs';
+
+export function prayerPage() {
+  return { path: '/prayer', title: 'Prayer times and qibla', description: 'Accurate prayer times for your location, a monthly timetable with calendar reminders, a prayer tracker and the qibla direction. Your location stays on your device.',
+    body: `${pageHead({ title: 'Prayer times', lead: 'Calculated on your device for wherever you are. Your location is never sent to us.' })}
+<div class="wrap" data-prayer>
+  <section class="loc-card" data-loc-card aria-labelledby="loc-h"><h2 id="loc-h">Where are you?</h2>
+    <div class="loc-row"><button type="button" class="btn btn-primary" data-geo>${icon('pin')}Use my location</button><span>or</span>
+      <div class="combo"><label class="sr" for="city">Search for a city</label><input id="city" type="text" placeholder="Search for a city" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="city-list" aria-autocomplete="list"><ul id="city-list" role="listbox" aria-label="Cities" hidden></ul></div></div>
+    <p class="form-msg" data-loc-msg role="status"></p></section>
+  <div data-times hidden>
+    <section class="day-card" aria-labelledby="day-h">
+      <div class="day-top"><div><p class="day-place"><button type="button" data-change-loc>${icon('pin')}<span data-place></span></button></p><h2 id="day-h" data-day-title>Today</h2><p data-day-hijri></p></div><div class="countdown"><p data-next-label>Next</p><strong data-next-name></strong><span data-count role="timer" aria-live="off"></span></div></div>
+      <svg class="sun-arc" viewBox="0 0 640 210" role="img" aria-label="The sun's path today with the prayer times marked" data-arc></svg>
+      <ol class="times-list" data-times-list></ol>
+      <p class="day-foot" data-tracked role="status"></p>
+    </section>
+    <details class="fold"><summary>${icon('settings')}Calculation settings</summary><div class="settings-grid">
+      <div class="field"><label for="method">Method</label><select id="method" data-method></select><p class="help">Choose the one your local mosque uses. Fajr and Isha can differ by many minutes.</p></div>
+      <div class="field"><label for="madhab">Asr</label><select id="madhab" data-madhab><option value="shafi">Shadow equals length (Shafi’i, Maliki, Hanbali)</option><option value="hanafi">Shadow is twice the length (Hanafi)</option></select></div>
+    </div></details>
+    <details class="fold" data-month-fold><summary>${icon('calendar')}Monthly timetable and reminders</summary><div>
+      <p>Add the next 30 days to your phone or computer calendar, with an alert at each prayer. This works even when this website is closed.</p>
+      <p><button type="button" class="btn btn-primary" data-ics>${icon('bell')}Download calendar file</button></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Monthly timetable"><table data-month></table></div></div></details>
+    <p class="data-credit">Times are calculated with the open-source Adhan library and may differ by a few minutes from your mosque. Follow your mosque’s timetable where there is one. City list: <a href="https://www.geonames.org" rel="noopener external">GeoNames</a>, CC BY 4.0. ${icon('info')} <a href="/fiqh#prayer-times">How each time is defined</a></p>
+  </div>
+  <section class="qibla" id="qibla" aria-labelledby="qibla-h"><div class="qibla-dial" data-dial><svg viewBox="-150 -150 300 300" aria-hidden="true"><g data-rose><circle r="140"/><circle r="104"/><path class="q-ros" d="${rosette(70)}"/>${Array.from({ length: 72 }, (_, i) => `<path class="q-tick" transform="rotate(${i * 5})" d="M0 -140V${i % 18 === 0 ? -122 : i % 6 === 0 ? -128 : -134}"/>`).join('')}<text y="-108" class="q-n">N</text><text x="112" y="5">E</text><text y="118">S</text><text x="-112" y="5">W</text><g data-needle class="q-needle"><path d="M0 -136L11 -98H-11Z"/><path d="M0 -98V-76"/></g></g></svg></div>
+    <div><h2 id="qibla-h">Qibla direction</h2><p data-qibla-text>Set your location to see the direction of the Ka’aba.</p><p><button type="button" class="btn btn-quiet" data-compass hidden>${icon('compass')}Turn on the compass</button></p><p class="help" data-compass-msg role="status">Phone compasses can be wrong near metal or magnets. Check against a landmark or your mosque.</p></div></section>
+</div>`, scripts: ['prayer'] };
+}
+
+export function calendarPage() {
+  return { path: '/calendar', title: 'Islamic calendar and Ramadan companion', description: 'Today’s Hijri date, a month view, important days in Islam with sources, a fasting tracker and a Ramadan companion.',
+    body: `${pageHead({ title: 'Islamic calendar', lead: 'Hijri dates, the days that matter, and a quiet place to keep track of your fasts.' })}
+<div class="wrap" data-calendar>
+  <div class="cal-grid"><section class="cal-card" aria-labelledby="cal-title"><div class="cal-top"><button class="icon-btn" type="button" data-cal-prev aria-label="Previous month">${icon('left')}</button><div><h2 id="cal-title" data-cal-title aria-live="polite">This month</h2><p data-cal-sub></p></div><button class="icon-btn" type="button" data-cal-next aria-label="Next month">${icon('right')}</button></div>
+    <table class="cal" data-cal><caption class="sr">Hijri month</caption></table>
+    <p class="cal-key"><span class="key-fast"></span>Fast you logged<span class="key-event"></span>Notable day</p></section>
+  <section class="fast-card" aria-labelledby="fast-h"><h2 id="fast-h">Fasting tracker</h2><p>Choose a day in the calendar to log a fast. It is saved on this device only.</p><div class="fast-stats" data-fast-stats></div><p class="form-msg" data-fast-msg role="status"></p>
+    <h3>Upcoming</h3><ul class="upcoming" data-upcoming></ul></section></div>
+  <p class="review-note">${icon('info')}<span>Dates follow the Umm al-Qura calendar. Local moon sighting can move them by a day or two, so follow your community for Ramadan and Eid.</span></p>
+  <section class="section-tight" aria-labelledby="days-h"><h2 id="days-h" class="section-title">Days to know</h2><ul class="event-list">${events.map((e) => `<li><p class="ev-date"><b>${e.d}</b>${esc(hijriMonths[e.m - 1][0])}</p><div><h3>${esc(e.title)}</h3><p>${inline(e.text)}${e.ref ? ` ${cite(e.ref)}` : ''}</p></div></li>`).join('')}</ul></section>
+  <section class="ramadan" id="ramadan" aria-labelledby="ram-h"><h2 id="ram-h">Ramadan companion</h2><p data-ramadan-count>Ramadan is the ninth month of the Hijri year.</p><div class="ram-cols">${ramadanNotes.map((n) => `<div><h3>${n.title}</h3><ul>${n.items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul></div>`).join('')}</div><p><a class="text-link" href="/fiqh#fasting">What breaks the fast?${icon('right')}</a> <a class="text-link" href="/prayer">Fajr and Maghrib today${icon('right')}</a></p></section>
+  <script type="application/json" data-events>${JSON.stringify(events.map(({ m, d, title, fast }) => ({ m, d, title, fast: !!fast })))}</script>
+</div>`, scripts: ['calendar'] };
+}
+
+export function learnPage() {
+  const day = (d, i) => `<li class="lday" id="day-${i + 1}" data-day="${i + 1}"><details><summary><span class="num"><svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${star(12)}"/></svg><b>${i + 1}</b></span><span class="lday-title"><strong>${inline(d.title)}</strong><span>${d.minutes} min</span></span></summary>
+    <div class="lday-body"><p><a class="btn btn-primary" href="${d.read}">Read: ${inline(d.label)}</a></p><div class="small-step"><h3>${icon('path')}One small step</h3><p>${inline(d.action)}</p></div>${source(d.reflect)}<p><button type="button" class="btn btn-quiet" data-done="${i + 1}" aria-pressed="false">${icon('check')}<span>Mark day ${i + 1} as done</span></button></p></div></details></li>`;
+  return { path: '/learn', title: '30-day introduction to Islam', description: 'A free, gentle 30-day introduction to Islam: one short reading, one verse or hadith, and one small step each day.',
+    body: `${pageHead({ title: 'Thirty days, one step at a time', lead: 'Each day has one short reading, one verse or hadith, and one small thing to do. Go at your own pace. Nothing resets if you miss a day.' })}
+<div class="wrap narrow" data-learn>
+  <div class="learn-status"><div><p data-learn-label>Ready when you are</p><strong data-learn-next>Day 1: What Islam means</strong></div><a class="btn btn-gold" data-learn-go href="#day-1">Open day 1</a><div class="learn-dots" data-learn-dots aria-hidden="true">${days.map((_, i) => `<i data-dot="${i + 1}"></i>`).join('')}</div></div>
+  ${weeks.map((w) => `<section><h2 class="section-title">${w.title}</h2><ol class="learn-days" start="${w.days[0]}">${days.slice(w.days[0] - 1, w.days[1]).map((d, k) => day(d, w.days[0] - 1 + k)).join('')}</ol></section>`).join('')}
+</div>`, scripts: ['learn'] };
+}
+
+export function journeyPage() {
+  return { path: '/journey', title: 'My journey', noindex: true, description: 'Your private dashboard: learning progress, Quran reading, prayers and intentions, kept on your device.',
+    body: `${pageHead({ title: 'My journey', lead: 'A private record to help you keep going. It is between you and Allah: nothing here is shared, scored or ranked.' })}
+<div class="wrap" data-journey>
+  <noscript><p class="empty">Your journey is stored in your browser and needs JavaScript.</p></noscript>
+  <div class="j-grid">
+    <section class="j-card j-wide" aria-labelledby="j-pray"><h2 id="j-pray">Prayers this week</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Prayer tracker"><table class="ptable" data-ptable></table></div><p class="help">Tap to mark a prayer. Missed one? Pray it when you remember. ${cite('h:65088')}</p></section>
+    <section class="j-card" aria-labelledby="j-learn"><h2 id="j-learn">30-day introduction</h2><div data-j-learn></div></section>
+    <section class="j-card" aria-labelledby="j-quran"><h2 id="j-quran">Quran</h2><div data-j-quran></div></section>
+    <section class="j-card j-wide" aria-labelledby="j-int"><h2 id="j-int">My intentions</h2><p class="help">Small things done regularly are the most beloved. Keep it to one or two.</p><ul class="intentions" data-intentions></ul>
+      <form class="inline-form" data-add-intention><label class="sr" for="intention">New intention</label><input id="intention" maxlength="80" placeholder="For example: read one page after Fajr" autocomplete="off"><button class="btn btn-primary" type="submit">Add</button></form></section>
+    <section class="j-card" aria-labelledby="j-quiz"><h2 id="j-quiz">Quiz</h2><div data-j-quiz></div></section>
+    <section class="j-card" aria-labelledby="j-fast"><h2 id="j-fast">Fasts</h2><div data-j-fast></div></section>
+  </div>
+  <section class="j-data" aria-labelledby="j-data"><h2 id="j-data">Your data</h2><p>Everything on this page is stored in this browser. If you clear your browser data it will be lost, so keep a copy if it matters to you.</p>
+    <p class="btn-row"><button type="button" class="btn btn-quiet" data-export>${icon('download')}Save a copy</button><label class="btn btn-quiet file-btn">${icon('upload')}Restore a copy<input type="file" accept="application/json,.json" data-import></label><button type="button" class="btn btn-danger" data-wipe>${icon('trash')}Delete everything</button></p><p class="form-msg" data-data-msg role="status"></p></section>
+  <section class="j-data" data-account hidden aria-labelledby="j-acc"><h2 id="j-acc">Use it on more than one device</h2><div data-account-body></div><p class="form-msg" data-account-msg role="status"></p></section>
+</div>`, scripts: ['journey'] };
+}

@@ -1,184 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Surah | A.D.S Islam</title>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="aboutquran.css">
-    <style>
-        .surah-viewer {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 40px 20px;
-        }
-
-        .surah-header {
-            text-align: center;
-            margin-bottom: 40px;
-            padding: 30px;
-            background: linear-gradient(135deg, rgba(102, 51, 153, 0.1), rgba(138, 43, 226, 0.1));
-            border-radius: 15px;
-        }
-
-        .surah-header h1 {
-            font-size: 2.5em;
-            margin: 10px 0;
-            color: #663399;
-        }
-
-        .surah-header p {
-            font-size: 1.1em;
-            color: #666;
-            margin: 5px 0;
-        }
-
-        .verses-container {
-            background: #f9f9f9;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-        }
-
-        .verse {
-            margin-bottom: 25px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        .verse:last-child {
-            border-bottom: none;
-        }
-
-        .verse-number {
-            color: #663399;
-            font-weight: bold;
-            font-size: 0.9em;
-            margin-bottom: 8px;
-        }
-
-        .verse-text-arabic {
-            font-size: 1.3em;
-            text-align: right;
-            direction: rtl;
-            margin-bottom: 12px;
-            line-height: 2;
-            color: #333;
-        }
-
-        .verse-text-translation {
-            font-size: 1em;
-            line-height: 1.6;
-            color: #555;
-            font-style: italic;
-            padding-left: 15px;
-            border-left: 3px solid #663399;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #663399;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .back-link:hover {
-            text-decoration: underline;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 40px;
-            font-size: 1.2em;
-            color: #666;
-        }
-
-        .error {
-            text-align: center;
-            padding: 40px;
-            font-size: 1.1em;
-            color: #d32f2f;
-            background: #ffebee;
-            border-radius: 15px;
-        }
-
-        .surah-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #e0e0e0;
-        }
-
-        .nav-button {
-            padding: 10px 20px;
-            background: #663399;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background 0.3s;
-        }
-
-        .nav-button:hover {
-            background: #8b4fc6;
-        }
-
-        .nav-button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-    </style>
-
-    <link rel="shortcut icon" href="assets/logo-simple.png" type="image/png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://ali-dir-so.onrender.com https://api.web3forms.com; media-src https://cdn.islamic.network; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Quran reader | A.D.S Islam</title>
+<meta name="description" content="This page has moved.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A.D.S Islam">
+<meta property="og:title" content="Quran reader | A.D.S Islam">
+<meta property="og:description" content="This page has moved.">
+<meta property="og:url" content="https://ali.dir.so/surah">
+<meta property="og:image" content="https://ali.dir.so/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#022c22">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/theme.js"></script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/surah-redirect.js"></script>
 </head>
-
 <body>
-
-    <header class="main-header">
-        <nav class="nav-container">
-            <a href="index" class="logo">
-                <img src="assets/logo-icon.png" alt="A.D.S Islam Logo">
-                A.D.S <span>ISLAM</span>
-            </a>
-            <div class="nav-links" id="navLinks">
-                <a href="index">Home</a>
-                <a href="aboutislam">About Islam</a>
-                <a href="thepillars">Pillars</a>
-                <a href="theka3ba">The Ka'aba</a>
-                <a href="contact">Contact</a>
-            </div>
-            <div class="menu-toggle" onclick="toggleNav()">
-                <i class="fas fa-bars"></i>
-            </div>
-        </nav>
-    </header>
-
-    <main>
-        <section class="surah-viewer">
-            <a href="aboutquran" class="back-link">← Back to All Surahs</a>
-
-            <div id="surahContent" class="loading">Loading Surah...</div>
-        </section>
-    </main>
-
-    <footer class="main-footer">
-        <p>&copy; 2023-2026 A.D.S Islam. All Rights Reserved.</p>
-    </footer>
-
-    <script src="surah.js"></script>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a>
+    <nav class="nav" aria-label="Main">
+      <div class="nav-group"><button type="button" class="nav-link" aria-expanded="false" aria-controls="nav-0">Learn<svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#down"/></svg></button><div class="nav-panel" id="nav-0" hidden><a href="/learn"><strong>30-day introduction</strong><span>A short reading and one small step each day</span></a><a href="/aboutislam"><strong>About Islam</strong><span>Belief, the prophets, life after death</span></a><a href="/thepillars"><strong>The Pillars</strong><span>Five pillars and six articles of faith</span></a><a href="/fiqh"><strong>Fiqh basics</strong><span>Wudu, prayer, fasting, step by step</span></a><a href="/seerah"><strong>The Seerah</strong><span>The life of Prophet Muhammad ﷺ</span></a><a href="/theka3ba"><strong>The Ka’aba</strong><span>Explore a model of the Sacred House</span></a><a href="/quiz"><strong>Quiz</strong><span>Check what you know, with explanations</span></a></div></div>
+      <a class="nav-link" href="/aboutquran">Quran</a>
+      <a class="nav-link" href="/hadith">Hadith</a>
+      <div class="nav-group"><button type="button" class="nav-link" aria-expanded="false" aria-controls="nav-3">Daily<svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#down"/></svg></button><div class="nav-panel" id="nav-3" hidden><a href="/prayer"><strong>Prayer times and qibla</strong><span>Calculated on your device</span></a><a href="/duas"><strong>Duas and adhkar</strong><span>With Arabic, meaning and source</span></a><a href="/calendar"><strong>Islamic calendar</strong><span>Hijri dates and the Ramadan companion</span></a><a href="/journey"><strong>My journey</strong><span>Your progress, prayers and intentions</span></a></div></div>
+    </nav>
+    <div class="bar-actions">
+      <a class="icon-btn" href="/search" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#search"/></svg></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Night mode"><svg class="icon when-light" aria-hidden="true"><use href="/assets/img/icons.svg#moon"/></svg><svg class="icon when-dark" aria-hidden="true"><use href="/assets/img/icons.svg#sun"/></svg></button>
+      <a class="btn btn-gold btn-small guide-link" href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>A.D.S Guide</a>
+      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-top"><a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#close"/></svg></button></div>
+  <nav aria-label="All pages">
+    <a class="menu-guide" href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg><span><strong>Ask A.D.S Guide</strong>Answers with sources you can check</span></a>
+    <h2>Read</h2><ul><li><a href="/aboutquran">Quran</a></li><li><a href="/hadith">Hadith</a></li><li><a href="/search">Search</a></li></ul>
+    <h2>Learn</h2><ul><li><a href="/learn">30-day introduction</a></li><li><a href="/aboutislam">About Islam</a></li><li><a href="/thepillars">The Pillars</a></li><li><a href="/fiqh">Fiqh basics</a></li><li><a href="/seerah">The Seerah</a></li><li><a href="/theka3ba">The Ka’aba</a></li><li><a href="/quiz">Quiz</a></li></ul><h2>Daily</h2><ul><li><a href="/prayer">Prayer times and qibla</a></li><li><a href="/duas">Duas and adhkar</a></li><li><a href="/calendar">Islamic calendar</a></li><li><a href="/journey">My journey</a></li></ul>
+    <h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/sources">Our sources</a></li><li><a href="/contact">Contact</a></li></ul>
+  </nav>
+</dialog>
+<main id="main" tabindex="-1">
+<div class="wrap narrow lost"><h1>The reader has moved</h1><p class="lead">Each surah now has its own page.</p><p><a class="btn btn-primary" href="/aboutquran">Open the Quran</a></p></div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand"><a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a><p>Learn Islam from the Quran and graded hadith, with every source one tap away.</p></div>
+      <div><h2>Learn</h2><ul><li><a href="/learn">30-day introduction</a></li><li><a href="/aboutislam">About Islam</a></li><li><a href="/thepillars">The Pillars</a></li><li><a href="/fiqh">Fiqh basics</a></li><li><a href="/seerah">The Seerah</a></li><li><a href="/theka3ba">The Ka’aba</a></li><li><a href="/quiz">Quiz</a></li></ul></div>
+      <div><h2>Read and practise</h2><ul><li><a href="/aboutquran">Quran</a></li><li><a href="/hadith">Hadith</a></li><li><a href="/duas">Duas and adhkar</a></li><li><a href="/prayer">Prayer times and qibla</a></li><li><a href="/calendar">Islamic calendar</a></li><li><a href="/journey">My journey</a></li></ul></div>
+      <div><h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/sources">Our sources</a></li><li><a href="/guide">A.D.S Guide</a></li><li><a href="/support">Support the project</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms">Terms of Service</a></li></ul></div>
+    </div>
+    <div class="foot-base">
+      <p class="founder">Founded by Ali Mohamed</p>
+      <p>© 2023–2026 A.D.S Islam. Quran text from <a href="https://tanzil.net" rel="noopener external">Tanzil</a>, hadith from <a href="https://hadeethenc.com/en" rel="noopener external">HadeethEnc</a>.</p>
+    </div>
+  </div>
+</footer>
+<nav class="tabbar" aria-label="Quick links"><a href="/"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#home"/></svg>Home</a><a href="/aboutquran"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg>Quran</a><a href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Guide</a><a href="/prayer"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#mosque"/></svg>Prayer</a><a href="/journey"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#path"/></svg>Journey</a></nav>
 </body>
-
 </html>
-
-

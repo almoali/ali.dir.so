@@ -1,126 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Seerah | A.D.S Islam</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .page-hero {
-            background: linear-gradient(rgba(4, 78, 61, 0.9), rgba(6, 78, 59, 0.8)), url('https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=1600&q=80');
-            background-size: cover;
-            background-position: center;
-            padding: 6rem 2rem;
-            text-align: center;
-            color: white;
-            border-bottom-left-radius: 50px;
-            border-bottom-right-radius: 50px;
-        }
-
-        .main-content {
-            padding: 4rem 2rem;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        .timeline-item {
-            border-left: 2px solid var(--primary);
-            padding-left: 2rem;
-            margin-bottom: 2rem;
-            position: relative;
-        }
-
-        .timeline-item::before {
-            content: '';
-            position: absolute;
-            left: -6px;
-            top: 0;
-            width: 10px;
-            height: 10px;
-            background: var(--accent);
-            border-radius: 50%;
-        }
-
-        .timeline-date {
-            color: var(--accent);
-            font-weight: bold;
-            margin-bottom: 0.5rem;
-            display: block;
-        }
-
-        h2 {
-            margin-bottom: 2rem;
-        }
-    </style>
-
-    <link rel="shortcut icon" href="assets/logo-simple.png" type="image/png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://ali-dir-so.onrender.com https://api.web3forms.com; media-src https://cdn.islamic.network; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>The Seerah: life of Prophet Muhammad | A.D.S Islam</title>
+<meta name="description" content="A timeline of the life of Prophet Muhammad, from his birth in Makkah to the Farewell Pilgrimage, with verses and hadiths.">
+<link rel="canonical" href="https://ali.dir.so/seerah">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A.D.S Islam">
+<meta property="og:title" content="The Seerah: life of Prophet Muhammad | A.D.S Islam">
+<meta property="og:description" content="A timeline of the life of Prophet Muhammad, from his birth in Makkah to the Farewell Pilgrimage, with verses and hadiths.">
+<meta property="og:url" content="https://ali.dir.so/seerah">
+<meta property="og:image" content="https://ali.dir.so/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#022c22">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/theme.js"></script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ali.dir.so/"},{"@type":"ListItem","position":2,"name":"The Seerah","item":"https://ali.dir.so/seerah"}]}</script>
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/article.js"></script>
 </head>
-
 <body>
-    <header class="main-header">
-        <nav class="nav-container">
-            <a href="index" class="logo">
-                <img src="assets/logo-icon.png" alt="A.D.S Islam Logo">
-                A.D.S <span>ISLAM</span>
-            </a>
-            <div class="nav-links" id="navLinks">
-                <a href="index">Home</a>
-                <a href="aboutislam">About Islam</a>
-                <a href="aboutquran">Quran</a>
-                <a href="thepillars">Pillars</a>
-                <a href="contact">Contact</a>
-            </div>
-            <div class="menu-toggle" onclick="toggleMenu()">
-                <i class="fas fa-bars"></i>
-            </div>
-        </nav>
-    </header>
-
-    <div class="page-hero">
-        <h1>The Seerah</h1>
-        <p class="hero-subtitle">Life of Prophet Muhammad (Peace Be Upon Him)</p>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a>
+    <nav class="nav" aria-label="Main">
+      <div class="nav-group"><button type="button" class="nav-link is-current" aria-expanded="false" aria-controls="nav-0">Learn<svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#down"/></svg></button><div class="nav-panel" id="nav-0" hidden><a href="/learn"><strong>30-day introduction</strong><span>A short reading and one small step each day</span></a><a href="/aboutislam"><strong>About Islam</strong><span>Belief, the prophets, life after death</span></a><a href="/thepillars"><strong>The Pillars</strong><span>Five pillars and six articles of faith</span></a><a href="/fiqh"><strong>Fiqh basics</strong><span>Wudu, prayer, fasting, step by step</span></a><a href="/seerah" aria-current="page"><strong>The Seerah</strong><span>The life of Prophet Muhammad ﷺ</span></a><a href="/theka3ba"><strong>The Ka’aba</strong><span>Explore a model of the Sacred House</span></a><a href="/quiz"><strong>Quiz</strong><span>Check what you know, with explanations</span></a></div></div>
+      <a class="nav-link" href="/aboutquran">Quran</a>
+      <a class="nav-link" href="/hadith">Hadith</a>
+      <div class="nav-group"><button type="button" class="nav-link" aria-expanded="false" aria-controls="nav-3">Daily<svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#down"/></svg></button><div class="nav-panel" id="nav-3" hidden><a href="/prayer"><strong>Prayer times and qibla</strong><span>Calculated on your device</span></a><a href="/duas"><strong>Duas and adhkar</strong><span>With Arabic, meaning and source</span></a><a href="/calendar"><strong>Islamic calendar</strong><span>Hijri dates and the Ramadan companion</span></a><a href="/journey"><strong>My journey</strong><span>Your progress, prayers and intentions</span></a></div></div>
+    </nav>
+    <div class="bar-actions">
+      <a class="icon-btn" href="/search" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#search"/></svg></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Night mode"><svg class="icon when-light" aria-hidden="true"><use href="/assets/img/icons.svg#moon"/></svg><svg class="icon when-dark" aria-hidden="true"><use href="/assets/img/icons.svg#sun"/></svg></button>
+      <a class="btn btn-gold btn-small guide-link" href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>A.D.S Guide</a>
+      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#menu"/></svg></button>
     </div>
-
-    <main class="main-content">
-        <h2>Timeline of Key Events</h2>
-        <div class="timeline-item">
-            <span class="timeline-date">570 CE</span>
-            <h3>Birth in Mecca</h3>
-            <p>Prophet Muhammad was born in the year of the Elephant.</p>
-        </div>
-        <div class="timeline-item">
-            <span class="timeline-date">610 CE</span>
-            <h3>The First Revelation</h3>
-            <p>At the age of 40, in the Cave of Hira, the first verses of the Quran were revealed.</p>
-        </div>
-        <div class="timeline-item">
-            <span class="timeline-date">622 CE</span>
-            <h3>The Hijra</h3>
-            <p>Migration from Mecca to Medina, marking the beginning of the Islamic Calendar.</p>
-        </div>
-        <div class="timeline-item">
-            <span class="timeline-date">630 CE</span>
-            <h3>Conquest of Mecca</h3>
-            <p>Peaceful return to Mecca and cleansing of the Kaaba.</p>
-        </div>
-        <div class="timeline-item">
-            <span class="timeline-date">632 CE</span>
-            <h3>The Farewell Sermon & Death</h3>
-            <p>Completion of the religion and passing of the Prophet.</p>
-        </div>
-    </main>
-
-    <footer class="main-footer">
-        <div class="footer-content">
-            <p>&copy; 2023-2026 A.D.S Islam. All Rights Reserved.</p>
-        </div>
-    </footer>
-    <script src="script.js"></script>
+  </div>
+</header>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-top"><a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#close"/></svg></button></div>
+  <nav aria-label="All pages">
+    <a class="menu-guide" href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg><span><strong>Ask A.D.S Guide</strong>Answers with sources you can check</span></a>
+    <h2>Read</h2><ul><li><a href="/aboutquran">Quran</a></li><li><a href="/hadith">Hadith</a></li><li><a href="/search">Search</a></li></ul>
+    <h2>Learn</h2><ul><li><a href="/learn">30-day introduction</a></li><li><a href="/aboutislam">About Islam</a></li><li><a href="/thepillars">The Pillars</a></li><li><a href="/fiqh">Fiqh basics</a></li><li><a href="/seerah" aria-current="page">The Seerah</a></li><li><a href="/theka3ba">The Ka’aba</a></li><li><a href="/quiz">Quiz</a></li></ul><h2>Daily</h2><ul><li><a href="/prayer">Prayer times and qibla</a></li><li><a href="/duas">Duas and adhkar</a></li><li><a href="/calendar">Islamic calendar</a></li><li><a href="/journey">My journey</a></li></ul>
+    <h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/sources">Our sources</a></li><li><a href="/contact">Contact</a></li></ul>
+  </nav>
+</dialog>
+<main id="main" tabindex="-1">
+<div class="page-head"><div class="wrap">
+  
+  <h1>The Seerah</h1><p class="lead">The life of Prophet Muhammad <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span>, from his birth in Makkah to the Farewell Pilgrimage.</p>
+</div></div>
+<div class="wrap narrow"><p class="review-note"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#info"/></svg><span>Written from the sources cited on this page. Not yet reviewed by a qualified scholar. <a href="/contact?topic=correction">Report a mistake</a></span></p><p class="review-note"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#clock"/></svg><span>Early biographers differ on several dates. Those marked “approximate” are estimates.</span></p>
+<ol class="timeline"><li id="birth"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">c. 570 CE<span>approximate</span></p><h2>Birth in Makkah</h2><p>Muhammad <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span> is born in Makkah in the year known as the Year of the Elephant. His father Abdullah has already died. His mother Aminah dies when he is about six, and he is raised by his grandfather and then by his uncle Abu Talib.</p><p class="tl-refs"><a class="cite" href="/surahs/105#v1">Quran 105:1</a> <a class="cite" href="/surahs/93#v6">Quran 93:6</a></p></li><li id="shepherd"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">Youth</p><h2>Shepherd and merchant</h2><p>He tends sheep, as he said every prophet had done, and later works in trade. The people of Makkah know him as <em>al-Amin</em>, the trustworthy.</p><p class="tl-refs"><a class="cite" href="/hadith?id=6219" title="Sahih al-Bukhari 2262">al-Bukhari 2262</a></p></li><li id="khadijah"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">c. 595 CE<span>approximate</span></p><h2>Marriage to Khadijah</h2><p>He marries Khadijah, a respected businesswoman, may Allah be pleased with her. She becomes the first person to believe in him, and he takes no other wife during her lifetime.</p><p class="tl-refs"><a class="cite" href="/hadith?id=11176" title="Sahih Muslim 2436">Muslim 2436</a> <a class="cite" href="/hadith?id=3140" title="Sahih al-Bukhari 3818">al-Bukhari 3818</a></p></li><li id="revelation"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">610 CE</p><h2>The first revelation</h2><p>In the Cave of Hira, at about forty years of age, he is met by the angel Jibril and receives the first words of the Quran. Khadijah comforts him: Allah would never disgrace one who keeps family ties, helps the weak and honours the guest.</p><p class="tl-refs"><a class="cite" href="/surahs/96#v1">Quran 96:1</a> <a class="cite" href="/hadith?id=66303" title="Sahih al-Bukhari 3">al-Bukhari 3</a></p></li><li id="public-call"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">c. 613 CE<span>approximate</span></p><h2>The public call</h2><p>After a period of private teaching he is commanded to call people openly. Many of the leaders of Quraysh oppose him, and the weaker Muslims are persecuted.</p><p class="tl-refs"><a class="cite" href="/surahs/26#v214">Quran 26:214</a> <a class="cite" href="/surahs/15#v94">Quran 15:94</a></p></li><li id="abyssinia"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">c. 615 CE<span>approximate</span></p><h2>Refuge in Abyssinia</h2><p>A group of Muslims migrate to Abyssinia, where a just Christian king, the Negus, protects them. Years later the Prophet <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span> leads the funeral prayer for him.</p><p class="tl-refs"><a class="cite" href="/hadith?id=4851" title="Agreed upon: al-Bukhari and Muslim">Agreed upon</a></p></li><li id="sorrow"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">c. 619 CE<span>approximate</span></p><h2>The year of sorrow and Ta’if</h2><p>Khadijah and Abu Talib die within a short time of each other. The people of Ta’if reject him harshly. Offered the punishment of those who harmed him, he hopes instead that their descendants will worship Allah alone.</p><p class="tl-refs"><a class="cite" href="/hadith?id=6406" title="Sahih al-Bukhari 3231; Sahih Muslim 1795">al-Bukhari 3231</a></p></li><li id="night-journey"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">Before the Hijrah<span>date differed over</span></p><h2>The Night Journey</h2><p>He is taken by night from Makkah to Jerusalem and then raised through the heavens. The five daily prayers are given to the Muslims. Scholars differ on the exact date.</p><p class="tl-refs"><a class="cite" href="/surahs/17#v1">Quran 17:1</a></p></li><li id="hijrah"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">622 CE · 1 AH</p><h2>The Hijrah to Madinah</h2><p>He migrates to Yathrib, later known as Madinah, with Abu Bakr. When they are hiding in the cave he reassures his companion that Allah is with them. The Islamic calendar is later dated from this year.</p><p class="tl-refs"><a class="cite" href="/surahs/9#v40">Quran 9:40</a> <a class="cite" href="/hadith?id=3447" title="Sahih Muslim 2381">Muslim 2381</a></p></li><li id="badr"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">624 CE · 2 AH</p><h2>Badr</h2><p>The Muslims, few and poorly equipped, meet the army of Quraysh at Badr and are given victory. Fasting in Ramadan is made obligatory in the same year.</p><p class="tl-refs"><a class="cite" href="/surahs/3#v123">Quran 3:123</a> <a class="cite" href="/hadith?id=4925" title="Sahih al-Bukhari 3992">al-Bukhari 3992</a></p></li><li id="uhud"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">625 CE · 3 AH</p><h2>Uhud</h2><p>The Muslims suffer a painful setback at Uhud and the Prophet <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span> is wounded. The verses that follow teach patience, consultation and forgiveness.</p><p class="tl-refs"><a class="cite" href="/surahs/3#v139">Quran 3:139</a> <a class="cite" href="/surahs/3#v159">Quran 3:159</a></p></li><li id="trench"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">627 CE · 5 AH</p><h2>The Trench</h2><p>An alliance besieges Madinah. On the advice of Salman the Persian the Muslims dig a trench, and the siege fails.</p><p class="tl-refs"><a class="cite" href="/surahs/33#v9">Quran 33:9</a></p></li><li id="hudaybiyyah"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">628 CE · 6 AH</p><h2>The Treaty of Hudaybiyyah</h2><p>Prevented from making umrah, the Prophet <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span> accepts a truce on terms that seem hard. The Quran calls it a clear victory, and many people enter Islam in the peace that follows.</p><p class="tl-refs"><a class="cite" href="/surahs/48#v1">Quran 48:1</a> <a class="cite" href="/hadith?id=65787" title="Sahih Muslim 1786a">Muslim 1786a</a></p></li><li id="conquest"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">630 CE · 8 AH</p><h2>The opening of Makkah</h2><p>After the treaty is broken he returns to Makkah with thousands of Companions. The city is taken with little fighting, the idols around the Ka’aba are removed, and he grants a general pardon to its people.</p><p class="tl-refs"><a class="cite" href="/surahs/110#v1">Quran 110:1</a> <a class="cite" href="/surahs/17#v81">Quran 17:81</a></p></li><li id="farewell"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">632 CE · 10 AH</p><h2>The Farewell Pilgrimage</h2><p>He leads the Hajj and reminds the people that their lives, property and honour are sacred. A verse declaring the religion complete is revealed at Arafah.</p><p class="tl-refs"><a class="cite" href="/surahs/5#v3">Quran 5:3</a> <a class="cite" href="/hadith?id=65298" title="Sahih al-Bukhari 45">al-Bukhari 45</a></p></li><li id="death"><svg class="tl-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L3.22 -7.78L7.78 -7.78L7.78 -3.22L11 0L7.78 3.22L7.78 7.78L3.22 7.78L0 11L-3.22 7.78L-7.78 7.78L-7.78 3.22L-11 0L-7.78 -3.22L-7.78 -7.78L-3.22 -7.78Z"/></svg><p class="tl-year">632 CE · 11 AH</p><h2>His passing</h2><p>He dies in Madinah, in the room of Aishah, may Allah be pleased with her. Abu Bakr steadies the people by reciting that Muhammad is but a messenger, and that messengers passed away before him.</p><p class="tl-refs"><a class="cite" href="/surahs/3#v144">Quran 3:144</a> <a class="cite" href="/surahs/39#v30">Quran 39:30</a></p></li></ol>
+<nav class="next-up" aria-label="Continue learning"><h2>Continue</h2><div><a href="/aboutislam#quran-and-sunnah"><strong>The Quran and the Sunnah</strong><span>How his teaching reached us</span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#right"/></svg></a><a href="/hadith"><strong>Hadith library</strong><span>Read his words</span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#right"/></svg></a></div></nav></div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand"><a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a><p>Learn Islam from the Quran and graded hadith, with every source one tap away.</p></div>
+      <div><h2>Learn</h2><ul><li><a href="/learn">30-day introduction</a></li><li><a href="/aboutislam">About Islam</a></li><li><a href="/thepillars">The Pillars</a></li><li><a href="/fiqh">Fiqh basics</a></li><li><a href="/seerah">The Seerah</a></li><li><a href="/theka3ba">The Ka’aba</a></li><li><a href="/quiz">Quiz</a></li></ul></div>
+      <div><h2>Read and practise</h2><ul><li><a href="/aboutquran">Quran</a></li><li><a href="/hadith">Hadith</a></li><li><a href="/duas">Duas and adhkar</a></li><li><a href="/prayer">Prayer times and qibla</a></li><li><a href="/calendar">Islamic calendar</a></li><li><a href="/journey">My journey</a></li></ul></div>
+      <div><h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/sources">Our sources</a></li><li><a href="/guide">A.D.S Guide</a></li><li><a href="/support">Support the project</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms">Terms of Service</a></li></ul></div>
+    </div>
+    <div class="foot-base">
+      <p class="founder">Founded by Ali Mohamed</p>
+      <p>© 2023–2026 A.D.S Islam. Quran text from <a href="https://tanzil.net" rel="noopener external">Tanzil</a>, hadith from <a href="https://hadeethenc.com/en" rel="noopener external">HadeethEnc</a>.</p>
+    </div>
+  </div>
+</footer>
+<nav class="tabbar" aria-label="Quick links"><a href="/"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#home"/></svg>Home</a><a href="/aboutquran"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg>Quran</a><a href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Guide</a><a href="/prayer"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#mosque"/></svg>Prayer</a><a href="/journey"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#path"/></svg>Journey</a></nav>
 </body>
-
 </html>

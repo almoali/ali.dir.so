@@ -1,302 +1,153 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fussilat | A.D.S Islam</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="https://alquran.cloud/public/css/font-all.css" rel="stylesheet">
-    
-    <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="../aboutquran.css">
-    <style>
-        .surah-viewer {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 40px 20px;
-        }
-
-        .surah-header {
-            text-align: center;
-            margin-bottom: 40px;
-            padding: 30px;
-            background: linear-gradient(135deg, rgba(102, 51, 153, 0.1), rgba(138, 43, 226, 0.1));
-            border-radius: 15px;
-        }
-
-        .surah-header h1 {
-            font-size: 2.5em;
-            margin: 10px 0;
-            color: #064E3B;
-            font-family: 'Playfair Display', serif;
-        }
-
-        .surah-header p {
-            font-size: 1.1em;
-            color: #666;
-            margin: 5px 0;
-        }
-
-        .verses-container {
-            background: #f9f9f9;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-        }
-
-        .verse {
-            margin-bottom: 25px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        .verse:last-child {
-            border-bottom: none;
-        }
-
-        .verse-number {
-            color: #064E3B;
-            font-weight: bold;
-            font-size: 0.9em;
-            margin-bottom: 8px;
-        }
-
-        .verse-text-arabic {
-            font-size: 1.5em;
-            text-align: right;
-            direction: rtl;
-            margin-bottom: 12px;
-            line-height: 2.2;
-            color: #333;
-            font-family: 'Arabic Text', 'Arial Unicode MS', sans-serif;
-        }
-
-        .verse-text-translation {
-            font-size: 1em;
-            line-height: 1.6;
-            color: #555;
-            font-style: italic;
-            padding-left: 15px;
-            border-left: 3px solid #064E3B;
-        }
-
-        .surah-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #e0e0e0;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .nav-button {
-            padding: 12px 20px;
-            background: #064E3B;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background 0.3s;
-            font-weight: 600;
-        }
-
-        .nav-button:hover {
-            background: #0d5e47;
-        }
-
-        .nav-button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #064E3B;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .back-link:hover {
-            text-decoration: underline;
-        }
-
-        .menu-toggle {
-            display: none;
-            cursor: pointer;
-            font-size: 1.5rem;
-            color: var(--primary);
-        }
-
-        @media (max-width: 768px) {
-            .surah-header h1 {
-                font-size: 1.8em;
-            }
-
-            .verse-text-arabic {
-                font-size: 1.2em;
-            }
-
-            .nav-button {
-                padding: 10px 15px;
-                font-size: 0.9em;
-            }
-
-            .surah-nav {
-                justify-content: center;
-                text-align: center;
-            }
-
-            .menu-toggle {
-                display: block;
-            }
-        }
-    </style>
-
-    <link rel="shortcut icon" href="../assets/logo-simple.png" type="image/png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://ali-dir-so.onrender.com https://api.web3forms.com; media-src https://cdn.islamic.network; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Surah Fussilat (41) | A.D.S Islam</title>
+<meta name="description" content="Read Surah Fussilat (Explained in Detail) in Arabic with English translation. 54 verses, Meccan.">
+<link rel="canonical" href="https://ali.dir.so/surahs/41">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A.D.S Islam">
+<meta property="og:title" content="Surah Fussilat (41) | A.D.S Islam">
+<meta property="og:description" content="Read Surah Fussilat (Explained in Detail) in Arabic with English translation. 54 verses, Meccan.">
+<meta property="og:url" content="https://ali.dir.so/surahs/41">
+<meta property="og:image" content="https://ali.dir.so/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#022c22">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/theme.js"></script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","name":"Surah Fussilat","position":41,"inLanguage":["ar","en"],"url":"https://ali.dir.so/surahs/41","isPartOf":{"@type":"Book","name":"The Quran"}}</script>
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/reader.js"></script>
 </head>
-
-<body>
-    <header class="main-header">
-        <nav class="nav-container">
-            <a href="../index" class="logo">
-                <img src="../assets/logo-icon.png" alt="A.D.S Islam Logo">
-                A.D.S <span>ISLAM</span>
-            </a>
-            <div class="nav-links" id="navLinks">
-                <a href="../index">Home</a>
-                <a href="../aboutislam">About Islam</a>
-                <a href="../thepillars">Pillars</a>
-                <a href="../theka3ba">The Ka'aba</a>
-                <a href="../contact">Contact</a>
-            </div>
-            <div class="menu-toggle" onclick="toggleNav()">
-                <i class="fas fa-bars"></i>
-            </div>
-        </nav>
-    </header>
-
-    <main>
-        <section class="surah-viewer">
-            <a href="../aboutquran" class="back-link">← Back to All Surahs</a>
-            
-            <div id="surahContent" class="verses-container"></div>
-
-            <div class="surah-nav">
-                <a id="prevBtn" class="nav-button" href="#">← Previous Surah</a>
-                <span id="surahCounter" style="color: #666;"></span>
-                <a id="nextBtn" class="nav-button" href="#">Next Surah →</a>
-            </div>
-        </section>
-    </main>
-
-    <footer class="main-footer">
-        <p>&copy; 2023-2026 A.D.S Islam. All Rights Reserved.</p>
-    </footer>
-
-    <script>
-        const SURAH_ID = 41;
-        const SURAH_NAME = "Fussilat";
-        const TOTAL_SURAHS = 114;
-
-        document.addEventListener("DOMContentLoaded", function() {
-            loadSurah(SURAH_ID);
-            setupNavigation();
-        });
-
-        function loadSurah(id) {
-            const loading = document.getElementById("surahContent");
-            loading.innerHTML = '<p style="text-align: center; padding: 20px;">Loading Surah...</p>';
-            
-            // Fetch from alquran.cloud API with better CORS support
-            // Get translation and Arabic text from different endpoints
-            Promise.all([
-                fetch(`https://api.alquran.cloud/v1/surah/${id}/en.asad`)
-                    .then(response => {
-                        if (!response.ok) throw new Error('API response error');
-                        return response.json();
-                    }),
-                fetch(`https://api.alquran.cloud/v1/surah/${id}`)
-                    .then(response => {
-                        if (!response.ok) throw new Error('API response error');
-                        return response.json();
-                    })
-            ])
-            .then(([translationData, arabicData]) => {
-                if (translationData.status !== 'OK') throw new Error('Invalid API response');
-                
-                // Merge data: use translation text but add Arabic from other endpoint
-                const merged = translationData.data;
-                if (arabicData.status === 'OK') {
-                    arabicData.data.ayahs.forEach((arabicAyah, index) => {
-                        if (merged.ayahs[index]) {
-                            merged.ayahs[index].arabicText = arabicAyah.text;
-                        }
-                    });
-                }
-                renderSurah(merged);
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                loading.innerHTML = '<p style="text-align: center; color: #d32f2f; padding: 20px;">Error loading Surah. Please try again later.</p>';
-            });
-        }
-
-        function renderSurah(surah) {
-            const surahContent = document.getElementById("surahContent");
-            let html = `
-                <div class="surah-header">
-                    <p class="eyebrow">Surah ${surah.number} of ${TOTAL_SURAHS}</p>
-                    <h1>${surah.englishName}</h1>
-                    <p>${surah.englishNameTranslation}</p>
-                    <p>${surah.numberOfAyahs} Verses • ${surah.revelationType}</p>
-                </div>
-            `;
-
-            surah.ayahs.forEach(ayah => {
-                html += `
-                    <div class="verse">
-                        <div class="verse-number">Verse ${ayah.numberInSurah}</div>
-                        <div class="verse-text-arabic">${ayah.arabicText || ''}</div>
-                        <div class="verse-text-translation">${ayah.text}</div>
-                    </div>
-                `;
-            });
-
-            surahContent.innerHTML = html;
-
-            // Update counter
-            document.getElementById("surahCounter").textContent = `Surah ${SURAH_ID} of ${TOTAL_SURAHS}`;
-        }
-
-        function setupNavigation() {
-            const prevBtn = document.getElementById("prevBtn");
-            const nextBtn = document.getElementById("nextBtn");
-
-            if (SURAH_ID > 1) {
-                prevBtn.href = `${SURAH_ID - 1}`;
-            } else {
-                prevBtn.style.visibility = "hidden";
-            }
-
-            if (SURAH_ID < TOTAL_SURAHS) {
-                nextBtn.href = `${SURAH_ID + 1}`;
-            } else {
-                nextBtn.style.visibility = "hidden";
-            }
-        }
-
-        function toggleNav() {
-            const nav = document.getElementById('navLinks');
-            nav.style.display = (nav.style.display === 'flex') ? 'none' : 'flex';
-            nav.style.flexDirection = 'column';
-        }
-    </script>
+<body class="reading">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a>
+    <nav class="nav" aria-label="Main">
+      <div class="nav-group"><button type="button" class="nav-link" aria-expanded="false" aria-controls="nav-0">Learn<svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#down"/></svg></button><div class="nav-panel" id="nav-0" hidden><a href="/learn"><strong>30-day introduction</strong><span>A short reading and one small step each day</span></a><a href="/aboutislam"><strong>About Islam</strong><span>Belief, the prophets, life after death</span></a><a href="/thepillars"><strong>The Pillars</strong><span>Five pillars and six articles of faith</span></a><a href="/fiqh"><strong>Fiqh basics</strong><span>Wudu, prayer, fasting, step by step</span></a><a href="/seerah"><strong>The Seerah</strong><span>The life of Prophet Muhammad ﷺ</span></a><a href="/theka3ba"><strong>The Ka’aba</strong><span>Explore a model of the Sacred House</span></a><a href="/quiz"><strong>Quiz</strong><span>Check what you know, with explanations</span></a></div></div>
+      <a class="nav-link is-current" href="/aboutquran">Quran</a>
+      <a class="nav-link" href="/hadith">Hadith</a>
+      <div class="nav-group"><button type="button" class="nav-link" aria-expanded="false" aria-controls="nav-3">Daily<svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#down"/></svg></button><div class="nav-panel" id="nav-3" hidden><a href="/prayer"><strong>Prayer times and qibla</strong><span>Calculated on your device</span></a><a href="/duas"><strong>Duas and adhkar</strong><span>With Arabic, meaning and source</span></a><a href="/calendar"><strong>Islamic calendar</strong><span>Hijri dates and the Ramadan companion</span></a><a href="/journey"><strong>My journey</strong><span>Your progress, prayers and intentions</span></a></div></div>
+    </nav>
+    <div class="bar-actions">
+      <a class="icon-btn" href="/search" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#search"/></svg></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Night mode"><svg class="icon when-light" aria-hidden="true"><use href="/assets/img/icons.svg#moon"/></svg><svg class="icon when-dark" aria-hidden="true"><use href="/assets/img/icons.svg#sun"/></svg></button>
+      <a class="btn btn-gold btn-small guide-link" href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>A.D.S Guide</a>
+      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-top"><a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#close"/></svg></button></div>
+  <nav aria-label="All pages">
+    <a class="menu-guide" href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg><span><strong>Ask A.D.S Guide</strong>Answers with sources you can check</span></a>
+    <h2>Read</h2><ul><li><a href="/aboutquran">Quran</a></li><li><a href="/hadith">Hadith</a></li><li><a href="/search">Search</a></li></ul>
+    <h2>Learn</h2><ul><li><a href="/learn">30-day introduction</a></li><li><a href="/aboutislam">About Islam</a></li><li><a href="/thepillars">The Pillars</a></li><li><a href="/fiqh">Fiqh basics</a></li><li><a href="/seerah">The Seerah</a></li><li><a href="/theka3ba">The Ka’aba</a></li><li><a href="/quiz">Quiz</a></li></ul><h2>Daily</h2><ul><li><a href="/prayer">Prayer times and qibla</a></li><li><a href="/duas">Duas and adhkar</a></li><li><a href="/calendar">Islamic calendar</a></li><li><a href="/journey">My journey</a></li></ul>
+    <h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/sources">Our sources</a></li><li><a href="/contact">Contact</a></li></ul>
+  </nav>
+</dialog>
+<main id="main" tabindex="-1">
+<div class="surah-head"><div class="wrap narrow">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/aboutquran"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#left"/></svg>All surahs</a></nav>
+  <p class="surah-ar" lang="ar" dir="rtl">فصلت</p>
+  <h1>Fussilat</h1><p class="surah-meta">Explained in Detail · 54 verses · Meccan</p>
+</div></div>
+<div class="reader-bar" data-reader-bar><div class="wrap narrow">
+  <button class="btn btn-primary btn-small" type="button" data-play-all><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg><span>Listen</span></button>
+  <label class="jump">Verse <input type="number" min="1" max="54" inputmode="numeric" data-jump aria-label="Go to verse, 1 to 54" placeholder="1"></label>
+  <span class="reader-progress" data-progress aria-live="off"></span>
+  <button class="icon-btn" type="button" data-reader-settings aria-expanded="false" aria-controls="reader-settings" aria-label="Reading settings"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#text"/></svg></button>
+</div>
+<div class="reader-settings wrap narrow" id="reader-settings" hidden>
+  <div class="setting"><span id="ts">Arabic size</span><input type="range" min="1.4" max="3.2" step="0.1" value="2" data-size aria-labelledby="ts"></div>
+  <div class="setting"><label for="tr">Translation</label><select id="tr" data-translation><option value="saheeh">Saheeh International</option><option value="pickthall">Pickthall (1930)</option><option value="none">Arabic only</option></select></div>
+</div></div>
+<div class="wrap narrow reader" data-surah="41" data-name="Fussilat" data-count="54" data-offset="4218">
+  <p class="basmala quran" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
+  <ol class="ayahs"><li class="ayah" id="v1" data-a="1"><p class="ayah-pos">Page 477</p><p class="quran" lang="ar" dir="rtl">حمٓ <span class="ayah-end">١</span></p><p class="translation">Ha, Meem</p><div class="ayah-tools"><a class="ayah-no" href="#v1">41:1</a><button type="button" data-act="play" aria-label="Listen to verse 1"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 1"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 1"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 1"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v2" data-a="2"><p class="quran" lang="ar" dir="rtl">تَنزِيلٌ مِّنَ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ <span class="ayah-end">٢</span></p><p class="translation">[This is] a revelation from the Entirely Merciful, the Especially Merciful</p><div class="ayah-tools"><a class="ayah-no" href="#v2">41:2</a><button type="button" data-act="play" aria-label="Listen to verse 2"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 2"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 2"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 2"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v3" data-a="3"><p class="quran" lang="ar" dir="rtl">كِتَـٰبٌ فُصِّلَتْ ءَايَـٰتُهُۥ قُرْءَانًا عَرَبِيًّا لِّقَوْمٍ يَعْلَمُونَ <span class="ayah-end">٣</span></p><p class="translation">A Book whose verses have been detailed, an Arabic Qur&#39;an for a people who know</p><div class="ayah-tools"><a class="ayah-no" href="#v3">41:3</a><button type="button" data-act="play" aria-label="Listen to verse 3"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 3"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 3"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 3"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v4" data-a="4"><p class="quran" lang="ar" dir="rtl">بَشِيرًا وَنَذِيرًا فَأَعْرَضَ أَكْثَرُهُمْ فَهُمْ لَا يَسْمَعُونَ <span class="ayah-end">٤</span></p><p class="translation">As a giver of good tidings and a warner; but most of them turn away, so they do not hear</p><div class="ayah-tools"><a class="ayah-no" href="#v4">41:4</a><button type="button" data-act="play" aria-label="Listen to verse 4"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 4"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 4"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 4"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v5" data-a="5"><p class="quran" lang="ar" dir="rtl">وَقَالُوا۟ قُلُوبُنَا فِىٓ أَكِنَّةٍ مِّمَّا تَدْعُونَآ إِلَيْهِ وَفِىٓ ءَاذَانِنَا وَقْرٌ وَمِنۢ بَيْنِنَا وَبَيْنِكَ حِجَابٌ فَٱعْمَلْ إِنَّنَا عَـٰمِلُونَ <span class="ayah-end">٥</span></p><p class="translation">And they say, &quot;Our hearts are within coverings from that to which you invite us, and in our ears is deafness, and between us and you is a partition, so work; indeed, we are working</p><div class="ayah-tools"><a class="ayah-no" href="#v5">41:5</a><button type="button" data-act="play" aria-label="Listen to verse 5"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 5"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 5"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 5"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v6" data-a="6"><p class="quran" lang="ar" dir="rtl">قُلْ إِنَّمَآ أَنَا۠ بَشَرٌ مِّثْلُكُمْ يُوحَىٰٓ إِلَىَّ أَنَّمَآ إِلَـٰهُكُمْ إِلَـٰهٌ وَٰحِدٌ فَٱسْتَقِيمُوٓا۟ إِلَيْهِ وَٱسْتَغْفِرُوهُ ۗ وَوَيْلٌ لِّلْمُشْرِكِينَ <span class="ayah-end">٦</span></p><p class="translation">Say, O [Muhammad], &quot;I am only a man like you to whom it has been revealed that your god is but one God; so take a straight course to Him and seek His forgiveness.&quot; And woe to those who associate others with Allah</p><div class="ayah-tools"><a class="ayah-no" href="#v6">41:6</a><button type="button" data-act="play" aria-label="Listen to verse 6"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 6"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 6"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 6"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v7" data-a="7"><p class="quran" lang="ar" dir="rtl">ٱلَّذِينَ لَا يُؤْتُونَ ٱلزَّكَوٰةَ وَهُم بِٱلْـَٔاخِرَةِ هُمْ كَـٰفِرُونَ <span class="ayah-end">٧</span></p><p class="translation">Those who do not give zakah, and in the Hereafter they are disbelievers</p><div class="ayah-tools"><a class="ayah-no" href="#v7">41:7</a><button type="button" data-act="play" aria-label="Listen to verse 7"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 7"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 7"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 7"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v8" data-a="8"><p class="quran" lang="ar" dir="rtl">إِنَّ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ لَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍ <span class="ayah-end">٨</span></p><p class="translation">Indeed, those who believe and do righteous deeds - for them is a reward uninterrupted</p><div class="ayah-tools"><a class="ayah-no" href="#v8">41:8</a><button type="button" data-act="play" aria-label="Listen to verse 8"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 8"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 8"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 8"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v9" data-a="9"><p class="quran" lang="ar" dir="rtl">قُلْ أَئِنَّكُمْ لَتَكْفُرُونَ بِٱلَّذِى خَلَقَ ٱلْأَرْضَ فِى يَوْمَيْنِ وَتَجْعَلُونَ لَهُۥٓ أَندَادًا ۚ ذَٰلِكَ رَبُّ ٱلْعَـٰلَمِينَ <span class="ayah-end">٩</span></p><p class="translation">Say, &quot;Do you indeed disbelieve in He who created the earth in two days and attribute to Him equals? That is the Lord of the worlds</p><div class="ayah-tools"><a class="ayah-no" href="#v9">41:9</a><button type="button" data-act="play" aria-label="Listen to verse 9"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 9"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 9"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 9"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v10" data-a="10"><p class="quran" lang="ar" dir="rtl">وَجَعَلَ فِيهَا رَوَٰسِىَ مِن فَوْقِهَا وَبَـٰرَكَ فِيهَا وَقَدَّرَ فِيهَآ أَقْوَٰتَهَا فِىٓ أَرْبَعَةِ أَيَّامٍ سَوَآءً لِّلسَّآئِلِينَ <span class="ayah-end">١٠</span></p><p class="translation">And He placed on the earth firmly set mountains over its surface, and He blessed it and determined therein its [creatures&#39;] sustenance in four days without distinction - for [the information] of those who ask</p><div class="ayah-tools"><a class="ayah-no" href="#v10">41:10</a><button type="button" data-act="play" aria-label="Listen to verse 10"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 10"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 10"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 10"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v11" data-a="11"><p class="quran" lang="ar" dir="rtl">ثُمَّ ٱسْتَوَىٰٓ إِلَى ٱلسَّمَآءِ وَهِىَ دُخَانٌ فَقَالَ لَهَا وَلِلْأَرْضِ ٱئْتِيَا طَوْعًا أَوْ كَرْهًا قَالَتَآ أَتَيْنَا طَآئِعِينَ <span class="ayah-end">١١</span></p><p class="translation">Then He directed Himself to the heaven while it was smoke and said to it and to the earth, &quot;Come [into being], willingly or by compulsion.&quot; They said, &quot;We have come willingly</p><div class="ayah-tools"><a class="ayah-no" href="#v11">41:11</a><button type="button" data-act="play" aria-label="Listen to verse 11"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 11"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 11"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 11"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v12" data-a="12"><p class="ayah-pos">Page 478</p><p class="quran" lang="ar" dir="rtl">فَقَضَىٰهُنَّ سَبْعَ سَمَـٰوَاتٍ فِى يَوْمَيْنِ وَأَوْحَىٰ فِى كُلِّ سَمَآءٍ أَمْرَهَا ۚ وَزَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِمَصَـٰبِيحَ وَحِفْظًا ۚ ذَٰلِكَ تَقْدِيرُ ٱلْعَزِيزِ ٱلْعَلِيمِ <span class="ayah-end">١٢</span></p><p class="translation">And He completed them as seven heavens within two days and inspired in each heaven its command. And We adorned the nearest heaven with lamps and as protection. That is the determination of the Exalted in Might, the Knowing</p><div class="ayah-tools"><a class="ayah-no" href="#v12">41:12</a><button type="button" data-act="play" aria-label="Listen to verse 12"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 12"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 12"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 12"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v13" data-a="13"><p class="quran" lang="ar" dir="rtl">فَإِنْ أَعْرَضُوا۟ فَقُلْ أَنذَرْتُكُمْ صَـٰعِقَةً مِّثْلَ صَـٰعِقَةِ عَادٍ وَثَمُودَ <span class="ayah-end">١٣</span></p><p class="translation">But if they turn away, then say, &quot;I have warned you of a thunderbolt like the thunderbolt [that struck] &#39;Aad and Thamud</p><div class="ayah-tools"><a class="ayah-no" href="#v13">41:13</a><button type="button" data-act="play" aria-label="Listen to verse 13"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 13"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 13"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 13"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v14" data-a="14"><p class="quran" lang="ar" dir="rtl">إِذْ جَآءَتْهُمُ ٱلرُّسُلُ مِنۢ بَيْنِ أَيْدِيهِمْ وَمِنْ خَلْفِهِمْ أَلَّا تَعْبُدُوٓا۟ إِلَّا ٱللَّهَ ۖ قَالُوا۟ لَوْ شَآءَ رَبُّنَا لَأَنزَلَ مَلَـٰٓئِكَةً فَإِنَّا بِمَآ أُرْسِلْتُم بِهِۦ كَـٰفِرُونَ <span class="ayah-end">١٤</span></p><p class="translation">[That occurred] when the messengers had come to them before them and after them, [saying], &quot;Worship not except Allah.&quot; They said, &quot;If our Lord had willed, He would have sent down the angels, so indeed we, in that with which you have been sent, are disbelievers</p><div class="ayah-tools"><a class="ayah-no" href="#v14">41:14</a><button type="button" data-act="play" aria-label="Listen to verse 14"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 14"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 14"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 14"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v15" data-a="15"><p class="quran" lang="ar" dir="rtl">فَأَمَّا عَادٌ فَٱسْتَكْبَرُوا۟ فِى ٱلْأَرْضِ بِغَيْرِ ٱلْحَقِّ وَقَالُوا۟ مَنْ أَشَدُّ مِنَّا قُوَّةً ۖ أَوَلَمْ يَرَوْا۟ أَنَّ ٱللَّهَ ٱلَّذِى خَلَقَهُمْ هُوَ أَشَدُّ مِنْهُمْ قُوَّةً ۖ وَكَانُوا۟ بِـَٔايَـٰتِنَا يَجْحَدُونَ <span class="ayah-end">١٥</span></p><p class="translation">As for &#39;Aad, they were arrogant upon the earth without right and said, &quot;Who is greater than us in strength?&quot; Did they not consider that Allah who created them was greater than them in strength? But they were rejecting Our signs</p><div class="ayah-tools"><a class="ayah-no" href="#v15">41:15</a><button type="button" data-act="play" aria-label="Listen to verse 15"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 15"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 15"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 15"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v16" data-a="16"><p class="quran" lang="ar" dir="rtl">فَأَرْسَلْنَا عَلَيْهِمْ رِيحًا صَرْصَرًا فِىٓ أَيَّامٍ نَّحِسَاتٍ لِّنُذِيقَهُمْ عَذَابَ ٱلْخِزْىِ فِى ٱلْحَيَوٰةِ ٱلدُّنْيَا ۖ وَلَعَذَابُ ٱلْـَٔاخِرَةِ أَخْزَىٰ ۖ وَهُمْ لَا يُنصَرُونَ <span class="ayah-end">١٦</span></p><p class="translation">So We sent upon them a screaming wind during days of misfortune to make them taste the punishment of disgrace in the worldly life; but the punishment of the Hereafter is more disgracing, and they will not be helped</p><div class="ayah-tools"><a class="ayah-no" href="#v16">41:16</a><button type="button" data-act="play" aria-label="Listen to verse 16"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 16"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 16"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 16"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v17" data-a="17"><p class="quran" lang="ar" dir="rtl">وَأَمَّا ثَمُودُ فَهَدَيْنَـٰهُمْ فَٱسْتَحَبُّوا۟ ٱلْعَمَىٰ عَلَى ٱلْهُدَىٰ فَأَخَذَتْهُمْ صَـٰعِقَةُ ٱلْعَذَابِ ٱلْهُونِ بِمَا كَانُوا۟ يَكْسِبُونَ <span class="ayah-end">١٧</span></p><p class="translation">And as for Thamud, We guided them, but they preferred blindness over guidance, so the thunderbolt of humiliating punishment seized them for what they used to earn</p><div class="ayah-tools"><a class="ayah-no" href="#v17">41:17</a><button type="button" data-act="play" aria-label="Listen to verse 17"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 17"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 17"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 17"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v18" data-a="18"><p class="quran" lang="ar" dir="rtl">وَنَجَّيْنَا ٱلَّذِينَ ءَامَنُوا۟ وَكَانُوا۟ يَتَّقُونَ <span class="ayah-end">١٨</span></p><p class="translation">And We saved those who believed and used to fear Allah</p><div class="ayah-tools"><a class="ayah-no" href="#v18">41:18</a><button type="button" data-act="play" aria-label="Listen to verse 18"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 18"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 18"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 18"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v19" data-a="19"><p class="quran" lang="ar" dir="rtl">وَيَوْمَ يُحْشَرُ أَعْدَآءُ ٱللَّهِ إِلَى ٱلنَّارِ فَهُمْ يُوزَعُونَ <span class="ayah-end">١٩</span></p><p class="translation">And [mention, O Muhammad], the Day when the enemies of Allah will be gathered to the Fire while they are [driven] assembled in rows</p><div class="ayah-tools"><a class="ayah-no" href="#v19">41:19</a><button type="button" data-act="play" aria-label="Listen to verse 19"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 19"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 19"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 19"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v20" data-a="20"><p class="quran" lang="ar" dir="rtl">حَتَّىٰٓ إِذَا مَا جَآءُوهَا شَهِدَ عَلَيْهِمْ سَمْعُهُمْ وَأَبْصَـٰرُهُمْ وَجُلُودُهُم بِمَا كَانُوا۟ يَعْمَلُونَ <span class="ayah-end">٢٠</span></p><p class="translation">Until, when they reach it, their hearing and their eyes and their skins will testify against them of what they used to do</p><div class="ayah-tools"><a class="ayah-no" href="#v20">41:20</a><button type="button" data-act="play" aria-label="Listen to verse 20"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 20"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 20"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 20"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v21" data-a="21"><p class="ayah-pos">Page 479</p><p class="quran" lang="ar" dir="rtl">وَقَالُوا۟ لِجُلُودِهِمْ لِمَ شَهِدتُّمْ عَلَيْنَا ۖ قَالُوٓا۟ أَنطَقَنَا ٱللَّهُ ٱلَّذِىٓ أَنطَقَ كُلَّ شَىْءٍ وَهُوَ خَلَقَكُمْ أَوَّلَ مَرَّةٍ وَإِلَيْهِ تُرْجَعُونَ <span class="ayah-end">٢١</span></p><p class="translation">And they will say to their skins, &quot;Why have you testified against us?&quot; They will say, &quot;We were made to speak by Allah, who has made everything speak; and He created you the first time, and to Him you are returned</p><div class="ayah-tools"><a class="ayah-no" href="#v21">41:21</a><button type="button" data-act="play" aria-label="Listen to verse 21"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 21"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 21"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 21"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v22" data-a="22"><p class="quran" lang="ar" dir="rtl">وَمَا كُنتُمْ تَسْتَتِرُونَ أَن يَشْهَدَ عَلَيْكُمْ سَمْعُكُمْ وَلَآ أَبْصَـٰرُكُمْ وَلَا جُلُودُكُمْ وَلَـٰكِن ظَنَنتُمْ أَنَّ ٱللَّهَ لَا يَعْلَمُ كَثِيرًا مِّمَّا تَعْمَلُونَ <span class="ayah-end">٢٢</span></p><p class="translation">And you were not covering yourselves, lest your hearing testify against you or your sight or your skins, but you assumed that Allah does not know much of what you do</p><div class="ayah-tools"><a class="ayah-no" href="#v22">41:22</a><button type="button" data-act="play" aria-label="Listen to verse 22"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 22"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 22"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 22"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v23" data-a="23"><p class="quran" lang="ar" dir="rtl">وَذَٰلِكُمْ ظَنُّكُمُ ٱلَّذِى ظَنَنتُم بِرَبِّكُمْ أَرْدَىٰكُمْ فَأَصْبَحْتُم مِّنَ ٱلْخَـٰسِرِينَ <span class="ayah-end">٢٣</span></p><p class="translation">And that was your assumption which you assumed about your Lord. It has brought you to ruin, and you have become among the losers</p><div class="ayah-tools"><a class="ayah-no" href="#v23">41:23</a><button type="button" data-act="play" aria-label="Listen to verse 23"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 23"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 23"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 23"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v24" data-a="24"><p class="quran" lang="ar" dir="rtl">فَإِن يَصْبِرُوا۟ فَٱلنَّارُ مَثْوًى لَّهُمْ ۖ وَإِن يَسْتَعْتِبُوا۟ فَمَا هُم مِّنَ ٱلْمُعْتَبِينَ <span class="ayah-end">٢٤</span></p><p class="translation">So [even] if they are patient, the Fire is a residence for them; and if they ask to appease [Allah], they will not be of those who are allowed to appease</p><div class="ayah-tools"><a class="ayah-no" href="#v24">41:24</a><button type="button" data-act="play" aria-label="Listen to verse 24"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 24"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 24"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 24"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v25" data-a="25"><p class="quran" lang="ar" dir="rtl">وَقَيَّضْنَا لَهُمْ قُرَنَآءَ فَزَيَّنُوا۟ لَهُم مَّا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَحَقَّ عَلَيْهِمُ ٱلْقَوْلُ فِىٓ أُمَمٍ قَدْ خَلَتْ مِن قَبْلِهِم مِّنَ ٱلْجِنِّ وَٱلْإِنسِ ۖ إِنَّهُمْ كَانُوا۟ خَـٰسِرِينَ <span class="ayah-end">٢٥</span></p><p class="translation">And We appointed for them companions who made attractive to them what was before them and what was behind them [of sin], and the word has come into effect upon them among nations which had passed on before them of jinn and men. Indeed, they [all] were losers</p><div class="ayah-tools"><a class="ayah-no" href="#v25">41:25</a><button type="button" data-act="play" aria-label="Listen to verse 25"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 25"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 25"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 25"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v26" data-a="26"><p class="quran" lang="ar" dir="rtl">وَقَالَ ٱلَّذِينَ كَفَرُوا۟ لَا تَسْمَعُوا۟ لِهَـٰذَا ٱلْقُرْءَانِ وَٱلْغَوْا۟ فِيهِ لَعَلَّكُمْ تَغْلِبُونَ <span class="ayah-end">٢٦</span></p><p class="translation">And those who disbelieve say, &quot;Do not listen to this Qur&#39;an and speak noisily during [the recitation of] it that perhaps you will overcome</p><div class="ayah-tools"><a class="ayah-no" href="#v26">41:26</a><button type="button" data-act="play" aria-label="Listen to verse 26"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 26"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 26"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 26"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v27" data-a="27"><p class="quran" lang="ar" dir="rtl">فَلَنُذِيقَنَّ ٱلَّذِينَ كَفَرُوا۟ عَذَابًا شَدِيدًا وَلَنَجْزِيَنَّهُمْ أَسْوَأَ ٱلَّذِى كَانُوا۟ يَعْمَلُونَ <span class="ayah-end">٢٧</span></p><p class="translation">But We will surely cause those who disbelieve to taste a severe punishment, and We will surely recompense them for the worst of what they had been doing</p><div class="ayah-tools"><a class="ayah-no" href="#v27">41:27</a><button type="button" data-act="play" aria-label="Listen to verse 27"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 27"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 27"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 27"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v28" data-a="28"><p class="quran" lang="ar" dir="rtl">ذَٰلِكَ جَزَآءُ أَعْدَآءِ ٱللَّهِ ٱلنَّارُ ۖ لَهُمْ فِيهَا دَارُ ٱلْخُلْدِ ۖ جَزَآءًۢ بِمَا كَانُوا۟ بِـَٔايَـٰتِنَا يَجْحَدُونَ <span class="ayah-end">٢٨</span></p><p class="translation">That is the recompense of the enemies of Allah - the Fire. For them therein is the home of eternity as recompense for what they, of Our verses, were rejecting</p><div class="ayah-tools"><a class="ayah-no" href="#v28">41:28</a><button type="button" data-act="play" aria-label="Listen to verse 28"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 28"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 28"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 28"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v29" data-a="29"><p class="quran" lang="ar" dir="rtl">وَقَالَ ٱلَّذِينَ كَفَرُوا۟ رَبَّنَآ أَرِنَا ٱلَّذَيْنِ أَضَلَّانَا مِنَ ٱلْجِنِّ وَٱلْإِنسِ نَجْعَلْهُمَا تَحْتَ أَقْدَامِنَا لِيَكُونَا مِنَ ٱلْأَسْفَلِينَ <span class="ayah-end">٢٩</span></p><p class="translation">And those who disbelieved will [then] say, &quot;Our Lord, show us those who misled us of the jinn and men [so] we may put them under our feet that they will be among the lowest</p><div class="ayah-tools"><a class="ayah-no" href="#v29">41:29</a><button type="button" data-act="play" aria-label="Listen to verse 29"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 29"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 29"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 29"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v30" data-a="30"><p class="ayah-pos">Page 480</p><p class="quran" lang="ar" dir="rtl">إِنَّ ٱلَّذِينَ قَالُوا۟ رَبُّنَا ٱللَّهُ ثُمَّ ٱسْتَقَـٰمُوا۟ تَتَنَزَّلُ عَلَيْهِمُ ٱلْمَلَـٰٓئِكَةُ أَلَّا تَخَافُوا۟ وَلَا تَحْزَنُوا۟ وَأَبْشِرُوا۟ بِٱلْجَنَّةِ ٱلَّتِى كُنتُمْ تُوعَدُونَ <span class="ayah-end">٣٠</span></p><p class="translation">Indeed, those who have said, &quot;Our Lord is Allah &quot; and then remained on a right course - the angels will descend upon them, [saying], &quot;Do not fear and do not grieve but receive good tidings of Paradise, which you were promised</p><div class="ayah-tools"><a class="ayah-no" href="#v30">41:30</a><button type="button" data-act="play" aria-label="Listen to verse 30"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 30"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 30"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 30"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v31" data-a="31"><p class="quran" lang="ar" dir="rtl">نَحْنُ أَوْلِيَآؤُكُمْ فِى ٱلْحَيَوٰةِ ٱلدُّنْيَا وَفِى ٱلْـَٔاخِرَةِ ۖ وَلَكُمْ فِيهَا مَا تَشْتَهِىٓ أَنفُسُكُمْ وَلَكُمْ فِيهَا مَا تَدَّعُونَ <span class="ayah-end">٣١</span></p><p class="translation">We [angels] were your allies in worldly life and [are so] in the Hereafter. And you will have therein whatever your souls desire, and you will have therein whatever you request [or wish]</p><div class="ayah-tools"><a class="ayah-no" href="#v31">41:31</a><button type="button" data-act="play" aria-label="Listen to verse 31"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 31"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 31"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 31"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v32" data-a="32"><p class="quran" lang="ar" dir="rtl">نُزُلًا مِّنْ غَفُورٍ رَّحِيمٍ <span class="ayah-end">٣٢</span></p><p class="translation">As accommodation from a [Lord who is] Forgiving and Merciful</p><div class="ayah-tools"><a class="ayah-no" href="#v32">41:32</a><button type="button" data-act="play" aria-label="Listen to verse 32"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 32"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 32"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 32"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v33" data-a="33"><p class="quran" lang="ar" dir="rtl">وَمَنْ أَحْسَنُ قَوْلًا مِّمَّن دَعَآ إِلَى ٱللَّهِ وَعَمِلَ صَـٰلِحًا وَقَالَ إِنَّنِى مِنَ ٱلْمُسْلِمِينَ <span class="ayah-end">٣٣</span></p><p class="translation">And who is better in speech than one who invites to Allah and does righteousness and says, &quot;Indeed, I am of the Muslims</p><div class="ayah-tools"><a class="ayah-no" href="#v33">41:33</a><button type="button" data-act="play" aria-label="Listen to verse 33"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 33"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 33"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 33"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v34" data-a="34"><p class="quran" lang="ar" dir="rtl">وَلَا تَسْتَوِى ٱلْحَسَنَةُ وَلَا ٱلسَّيِّئَةُ ۚ ٱدْفَعْ بِٱلَّتِى هِىَ أَحْسَنُ فَإِذَا ٱلَّذِى بَيْنَكَ وَبَيْنَهُۥ عَدَٰوَةٌ كَأَنَّهُۥ وَلِىٌّ حَمِيمٌ <span class="ayah-end">٣٤</span></p><p class="translation">And not equal are the good deed and the bad. Repel [evil] by that [deed] which is better; and thereupon the one whom between you and him is enmity [will become] as though he was a devoted friend</p><div class="ayah-tools"><a class="ayah-no" href="#v34">41:34</a><button type="button" data-act="play" aria-label="Listen to verse 34"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 34"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 34"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 34"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v35" data-a="35"><p class="quran" lang="ar" dir="rtl">وَمَا يُلَقَّىٰهَآ إِلَّا ٱلَّذِينَ صَبَرُوا۟ وَمَا يُلَقَّىٰهَآ إِلَّا ذُو حَظٍّ عَظِيمٍ <span class="ayah-end">٣٥</span></p><p class="translation">But none is granted it except those who are patient, and none is granted it except one having a great portion [of good]</p><div class="ayah-tools"><a class="ayah-no" href="#v35">41:35</a><button type="button" data-act="play" aria-label="Listen to verse 35"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 35"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 35"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 35"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v36" data-a="36"><p class="quran" lang="ar" dir="rtl">وَإِمَّا يَنزَغَنَّكَ مِنَ ٱلشَّيْطَـٰنِ نَزْغٌ فَٱسْتَعِذْ بِٱللَّهِ ۖ إِنَّهُۥ هُوَ ٱلسَّمِيعُ ٱلْعَلِيمُ <span class="ayah-end">٣٦</span></p><p class="translation">And if there comes to you from Satan an evil suggestion, then seek refuge in Allah. Indeed, He is the Hearing, the Knowing</p><div class="ayah-tools"><a class="ayah-no" href="#v36">41:36</a><button type="button" data-act="play" aria-label="Listen to verse 36"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 36"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 36"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 36"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v37" data-a="37"><p class="quran" lang="ar" dir="rtl">وَمِنْ ءَايَـٰتِهِ ٱلَّيْلُ وَٱلنَّهَارُ وَٱلشَّمْسُ وَٱلْقَمَرُ ۚ لَا تَسْجُدُوا۟ لِلشَّمْسِ وَلَا لِلْقَمَرِ وَٱسْجُدُوا۟ لِلَّهِ ٱلَّذِى خَلَقَهُنَّ إِن كُنتُمْ إِيَّاهُ تَعْبُدُونَ <span class="ayah-end">٣٧</span></p><p class="translation">And of His signs are the night and day and the sun and moon. Do not prostrate to the sun or to the moon, but prostate to Allah, who created them, if it should be Him that you worship</p><div class="ayah-tools"><a class="ayah-no" href="#v37">41:37</a><button type="button" data-act="play" aria-label="Listen to verse 37"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 37"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 37"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 37"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v38" data-a="38"><p class="quran" lang="ar" dir="rtl">فَإِنِ ٱسْتَكْبَرُوا۟ فَٱلَّذِينَ عِندَ رَبِّكَ يُسَبِّحُونَ لَهُۥ بِٱلَّيْلِ وَٱلنَّهَارِ وَهُمْ لَا يَسْـَٔمُونَ ۩ <span class="ayah-end">٣٨</span></p><p class="translation">But if they are arrogant - then those who are near your Lord exalt Him by night and by day, and they do not become weary</p><p class="sajda">Verse of prostration</p><div class="ayah-tools"><a class="ayah-no" href="#v38">41:38</a><button type="button" data-act="play" aria-label="Listen to verse 38"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 38"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 38"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 38"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v39" data-a="39"><p class="ayah-pos">Page 481</p><p class="quran" lang="ar" dir="rtl">وَمِنْ ءَايَـٰتِهِۦٓ أَنَّكَ تَرَى ٱلْأَرْضَ خَـٰشِعَةً فَإِذَآ أَنزَلْنَا عَلَيْهَا ٱلْمَآءَ ٱهْتَزَّتْ وَرَبَتْ ۚ إِنَّ ٱلَّذِىٓ أَحْيَاهَا لَمُحْىِ ٱلْمَوْتَىٰٓ ۚ إِنَّهُۥ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ <span class="ayah-end">٣٩</span></p><p class="translation">And of His signs is that you see the earth stilled, but when We send down upon it rain, it quivers and grows. Indeed, He who has given it life is the Giver of Life to the dead. Indeed, He is over all things competent</p><div class="ayah-tools"><a class="ayah-no" href="#v39">41:39</a><button type="button" data-act="play" aria-label="Listen to verse 39"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 39"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 39"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 39"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v40" data-a="40"><p class="quran" lang="ar" dir="rtl">إِنَّ ٱلَّذِينَ يُلْحِدُونَ فِىٓ ءَايَـٰتِنَا لَا يَخْفَوْنَ عَلَيْنَآ ۗ أَفَمَن يُلْقَىٰ فِى ٱلنَّارِ خَيْرٌ أَم مَّن يَأْتِىٓ ءَامِنًا يَوْمَ ٱلْقِيَـٰمَةِ ۚ ٱعْمَلُوا۟ مَا شِئْتُمْ ۖ إِنَّهُۥ بِمَا تَعْمَلُونَ بَصِيرٌ <span class="ayah-end">٤٠</span></p><p class="translation">Indeed, those who inject deviation into Our verses are not concealed from Us. So, is he who is cast into the Fire better or he who comes secure on the Day of Resurrection? Do whatever you will; indeed, He is Seeing of what you do</p><div class="ayah-tools"><a class="ayah-no" href="#v40">41:40</a><button type="button" data-act="play" aria-label="Listen to verse 40"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 40"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 40"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 40"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v41" data-a="41"><p class="quran" lang="ar" dir="rtl">إِنَّ ٱلَّذِينَ كَفَرُوا۟ بِٱلذِّكْرِ لَمَّا جَآءَهُمْ ۖ وَإِنَّهُۥ لَكِتَـٰبٌ عَزِيزٌ <span class="ayah-end">٤١</span></p><p class="translation">Indeed, those who disbelieve in the message after it has come to them... And indeed, it is a mighty Book</p><div class="ayah-tools"><a class="ayah-no" href="#v41">41:41</a><button type="button" data-act="play" aria-label="Listen to verse 41"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 41"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 41"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 41"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v42" data-a="42"><p class="quran" lang="ar" dir="rtl">لَّا يَأْتِيهِ ٱلْبَـٰطِلُ مِنۢ بَيْنِ يَدَيْهِ وَلَا مِنْ خَلْفِهِۦ ۖ تَنزِيلٌ مِّنْ حَكِيمٍ حَمِيدٍ <span class="ayah-end">٤٢</span></p><p class="translation">Falsehood cannot approach it from before it or from behind it; [it is] a revelation from a [Lord who is] Wise and Praiseworthy</p><div class="ayah-tools"><a class="ayah-no" href="#v42">41:42</a><button type="button" data-act="play" aria-label="Listen to verse 42"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 42"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 42"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 42"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v43" data-a="43"><p class="quran" lang="ar" dir="rtl">مَّا يُقَالُ لَكَ إِلَّا مَا قَدْ قِيلَ لِلرُّسُلِ مِن قَبْلِكَ ۚ إِنَّ رَبَّكَ لَذُو مَغْفِرَةٍ وَذُو عِقَابٍ أَلِيمٍ <span class="ayah-end">٤٣</span></p><p class="translation">Nothing is said to you, [O Muhammad], except what was already said to the messengers before you. Indeed, your Lord is a possessor of forgiveness and a possessor of painful penalty</p><div class="ayah-tools"><a class="ayah-no" href="#v43">41:43</a><button type="button" data-act="play" aria-label="Listen to verse 43"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 43"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 43"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 43"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v44" data-a="44"><p class="quran" lang="ar" dir="rtl">وَلَوْ جَعَلْنَـٰهُ قُرْءَانًا أَعْجَمِيًّا لَّقَالُوا۟ لَوْلَا فُصِّلَتْ ءَايَـٰتُهُۥٓ ۖ ءَا۬عْجَمِىٌّ وَعَرَبِىٌّ ۗ قُلْ هُوَ لِلَّذِينَ ءَامَنُوا۟ هُدًى وَشِفَآءٌ ۖ وَٱلَّذِينَ لَا يُؤْمِنُونَ فِىٓ ءَاذَانِهِمْ وَقْرٌ وَهُوَ عَلَيْهِمْ عَمًى ۚ أُو۟لَـٰٓئِكَ يُنَادَوْنَ مِن مَّكَانٍۭ بَعِيدٍ <span class="ayah-end">٤٤</span></p><p class="translation">And if We had made it a non-Arabic Qur&#39;an, they would have said, &quot;Why are its verses not explained in detail [in our language]? Is it a foreign [recitation] and an Arab [messenger]?&quot; Say, &quot;It is, for those who believe, a guidance and cure.&quot; And those who do not believe - in their ears is deafness, and it is upon them blindness. Those are being called from a distant place</p><div class="ayah-tools"><a class="ayah-no" href="#v44">41:44</a><button type="button" data-act="play" aria-label="Listen to verse 44"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 44"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 44"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 44"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v45" data-a="45"><p class="quran" lang="ar" dir="rtl">وَلَقَدْ ءَاتَيْنَا مُوسَى ٱلْكِتَـٰبَ فَٱخْتُلِفَ فِيهِ ۗ وَلَوْلَا كَلِمَةٌ سَبَقَتْ مِن رَّبِّكَ لَقُضِىَ بَيْنَهُمْ ۚ وَإِنَّهُمْ لَفِى شَكٍّ مِّنْهُ مُرِيبٍ <span class="ayah-end">٤٥</span></p><p class="translation">And We had already given Moses the Scripture, but it came under disagreement. And if not for a word that preceded from your Lord, it would have been concluded between them. And indeed they are, concerning the Qur&#39;an, in disquieting doubt</p><div class="ayah-tools"><a class="ayah-no" href="#v45">41:45</a><button type="button" data-act="play" aria-label="Listen to verse 45"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 45"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 45"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 45"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v46" data-a="46"><p class="quran" lang="ar" dir="rtl">مَّنْ عَمِلَ صَـٰلِحًا فَلِنَفْسِهِۦ ۖ وَمَنْ أَسَآءَ فَعَلَيْهَا ۗ وَمَا رَبُّكَ بِظَلَّـٰمٍ لِّلْعَبِيدِ <span class="ayah-end">٤٦</span></p><p class="translation">Whoever does righteousness - it is for his [own] soul; and whoever does evil [does so] against it. And your Lord is not ever unjust to [His] servants</p><div class="ayah-tools"><a class="ayah-no" href="#v46">41:46</a><button type="button" data-act="play" aria-label="Listen to verse 46"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 46"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 46"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 46"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v47" data-a="47"><p class="ayah-pos">Juz 25, Page 482</p><p class="quran" lang="ar" dir="rtl">إِلَيْهِ يُرَدُّ عِلْمُ ٱلسَّاعَةِ ۚ وَمَا تَخْرُجُ مِن ثَمَرَٰتٍ مِّنْ أَكْمَامِهَا وَمَا تَحْمِلُ مِنْ أُنثَىٰ وَلَا تَضَعُ إِلَّا بِعِلْمِهِۦ ۚ وَيَوْمَ يُنَادِيهِمْ أَيْنَ شُرَكَآءِى قَالُوٓا۟ ءَاذَنَّـٰكَ مَا مِنَّا مِن شَهِيدٍ <span class="ayah-end">٤٧</span></p><p class="translation">To him [alone] is attributed knowledge of the Hour. And fruits emerge not from their coverings nor does a female conceive or give birth except with His knowledge. And the Day He will call to them, &quot;Where are My &#39;partners&#39;?&quot; they will say, &quot;We announce to You that there is [no longer] among us any witness [to that]</p><div class="ayah-tools"><a class="ayah-no" href="#v47">41:47</a><button type="button" data-act="play" aria-label="Listen to verse 47"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 47"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 47"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 47"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v48" data-a="48"><p class="quran" lang="ar" dir="rtl">وَضَلَّ عَنْهُم مَّا كَانُوا۟ يَدْعُونَ مِن قَبْلُ ۖ وَظَنُّوا۟ مَا لَهُم مِّن مَّحِيصٍ <span class="ayah-end">٤٨</span></p><p class="translation">And lost from them will be those they were invoking before, and they will be certain that they have no place of escape</p><div class="ayah-tools"><a class="ayah-no" href="#v48">41:48</a><button type="button" data-act="play" aria-label="Listen to verse 48"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 48"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 48"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 48"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v49" data-a="49"><p class="quran" lang="ar" dir="rtl">لَّا يَسْـَٔمُ ٱلْإِنسَـٰنُ مِن دُعَآءِ ٱلْخَيْرِ وَإِن مَّسَّهُ ٱلشَّرُّ فَيَـُٔوسٌ قَنُوطٌ <span class="ayah-end">٤٩</span></p><p class="translation">Man is not weary of supplication for good [things], but if evil touches him, he is hopeless and despairing</p><div class="ayah-tools"><a class="ayah-no" href="#v49">41:49</a><button type="button" data-act="play" aria-label="Listen to verse 49"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 49"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 49"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 49"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v50" data-a="50"><p class="quran" lang="ar" dir="rtl">وَلَئِنْ أَذَقْنَـٰهُ رَحْمَةً مِّنَّا مِنۢ بَعْدِ ضَرَّآءَ مَسَّتْهُ لَيَقُولَنَّ هَـٰذَا لِى وَمَآ أَظُنُّ ٱلسَّاعَةَ قَآئِمَةً وَلَئِن رُّجِعْتُ إِلَىٰ رَبِّىٓ إِنَّ لِى عِندَهُۥ لَلْحُسْنَىٰ ۚ فَلَنُنَبِّئَنَّ ٱلَّذِينَ كَفَرُوا۟ بِمَا عَمِلُوا۟ وَلَنُذِيقَنَّهُم مِّنْ عَذَابٍ غَلِيظٍ <span class="ayah-end">٥٠</span></p><p class="translation">And if We let him taste mercy from Us after an adversity which has touched him, he will surely say, &quot;This is [due] to me, and I do not think the Hour will occur; and [even] if I should be returned to my Lord, indeed, for me there will be with Him the best.&quot; But We will surely inform those who disbelieved about what they did, and We will surely make them taste a massive punishment</p><div class="ayah-tools"><a class="ayah-no" href="#v50">41:50</a><button type="button" data-act="play" aria-label="Listen to verse 50"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 50"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 50"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 50"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v51" data-a="51"><p class="quran" lang="ar" dir="rtl">وَإِذَآ أَنْعَمْنَا عَلَى ٱلْإِنسَـٰنِ أَعْرَضَ وَنَـَٔا بِجَانِبِهِۦ وَإِذَا مَسَّهُ ٱلشَّرُّ فَذُو دُعَآءٍ عَرِيضٍ <span class="ayah-end">٥١</span></p><p class="translation">And when We bestow favor upon man, he turns away and distances himself; but when evil touches him, then he is full of extensive supplication</p><div class="ayah-tools"><a class="ayah-no" href="#v51">41:51</a><button type="button" data-act="play" aria-label="Listen to verse 51"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 51"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 51"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 51"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v52" data-a="52"><p class="quran" lang="ar" dir="rtl">قُلْ أَرَءَيْتُمْ إِن كَانَ مِنْ عِندِ ٱللَّهِ ثُمَّ كَفَرْتُم بِهِۦ مَنْ أَضَلُّ مِمَّنْ هُوَ فِى شِقَاقٍۭ بَعِيدٍ <span class="ayah-end">٥٢</span></p><p class="translation">Say, &quot;Have you considered: if the Qur&#39;an is from Allah and you disbelieved in it, who would be more astray than one who is in extreme dissension</p><div class="ayah-tools"><a class="ayah-no" href="#v52">41:52</a><button type="button" data-act="play" aria-label="Listen to verse 52"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 52"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 52"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 52"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v53" data-a="53"><p class="quran" lang="ar" dir="rtl">سَنُرِيهِمْ ءَايَـٰتِنَا فِى ٱلْـَٔافَاقِ وَفِىٓ أَنفُسِهِمْ حَتَّىٰ يَتَبَيَّنَ لَهُمْ أَنَّهُ ٱلْحَقُّ ۗ أَوَلَمْ يَكْفِ بِرَبِّكَ أَنَّهُۥ عَلَىٰ كُلِّ شَىْءٍ شَهِيدٌ <span class="ayah-end">٥٣</span></p><p class="translation">We will show them Our signs in the horizons and within themselves until it becomes clear to them that it is the truth. But is it not sufficient concerning your Lord that He is, over all things, a Witness</p><div class="ayah-tools"><a class="ayah-no" href="#v53">41:53</a><button type="button" data-act="play" aria-label="Listen to verse 53"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 53"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 53"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 53"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li>
+<li class="ayah" id="v54" data-a="54"><p class="quran" lang="ar" dir="rtl">أَلَآ إِنَّهُمْ فِى مِرْيَةٍ مِّن لِّقَآءِ رَبِّهِمْ ۗ أَلَآ إِنَّهُۥ بِكُلِّ شَىْءٍ مُّحِيطٌۢ <span class="ayah-end">٥٤</span></p><p class="translation">Unquestionably, they are in doubt about the meeting with their Lord. Unquestionably He is, of all things, encompassing</p><div class="ayah-tools"><a class="ayah-no" href="#v54">41:54</a><button type="button" data-act="play" aria-label="Listen to verse 54"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#play"/></svg></button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse 54"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg></button><button type="button" data-act="copy" aria-label="Copy verse 54"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#copy"/></svg></button><button type="button" data-act="more" aria-label="Tafsir and links for verse 54"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg></button></div></li></ol>
+  <nav class="surah-nav" aria-label="Surahs"><a href="/surahs/40" rel="prev"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#left"/></svg><span>Previous<strong>Ghafir</strong></span></a><a href="/surahs/42" rel="next"><span>Next<strong>Ash-Shura</strong></span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#right"/></svg></a></nav>
+  <p class="data-credit">Arabic: <a href="https://tanzil.net" rel="noopener external">Tanzil Project</a>. English: <span data-credit>Saheeh International</span>. <a href="/sources">About these sources</a></p>
+</div>
+<div class="player" data-player hidden role="region" aria-label="Audio player"><button class="icon-btn" type="button" data-player-toggle aria-label="Pause"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#pause"/></svg></button><p><strong data-player-title></strong><span>Mishary Rashid Alafasy</span></p><button class="icon-btn" type="button" data-player-stop aria-label="Stop and close the player"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#close"/></svg></button></div>
+<dialog class="sheet" id="verse-more" aria-labelledby="vm-title"><div class="sheet-top"><h2 id="vm-title">Verse</h2><button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#close"/></svg></button></div><div data-vm-body></div></dialog>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand"><a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a><p>Learn Islam from the Quran and graded hadith, with every source one tap away.</p></div>
+      <div><h2>Learn</h2><ul><li><a href="/learn">30-day introduction</a></li><li><a href="/aboutislam">About Islam</a></li><li><a href="/thepillars">The Pillars</a></li><li><a href="/fiqh">Fiqh basics</a></li><li><a href="/seerah">The Seerah</a></li><li><a href="/theka3ba">The Ka’aba</a></li><li><a href="/quiz">Quiz</a></li></ul></div>
+      <div><h2>Read and practise</h2><ul><li><a href="/aboutquran">Quran</a></li><li><a href="/hadith">Hadith</a></li><li><a href="/duas">Duas and adhkar</a></li><li><a href="/prayer">Prayer times and qibla</a></li><li><a href="/calendar">Islamic calendar</a></li><li><a href="/journey">My journey</a></li></ul></div>
+      <div><h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/sources">Our sources</a></li><li><a href="/guide">A.D.S Guide</a></li><li><a href="/support">Support the project</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms">Terms of Service</a></li></ul></div>
+    </div>
+    <div class="foot-base">
+      <p class="founder">Founded by Ali Mohamed</p>
+      <p>© 2023–2026 A.D.S Islam. Quran text from <a href="https://tanzil.net" rel="noopener external">Tanzil</a>, hadith from <a href="https://hadeethenc.com/en" rel="noopener external">HadeethEnc</a>.</p>
+    </div>
+  </div>
+</footer>
+<nav class="tabbar" aria-label="Quick links"><a href="/"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#home"/></svg>Home</a><a href="/aboutquran" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg>Quran</a><a href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Guide</a><a href="/prayer"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#mosque"/></svg>Prayer</a><a href="/journey"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#path"/></svg>Journey</a></nav>
 </body>
 </html>
-

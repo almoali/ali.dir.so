@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /journey
+Disallow: /search
+
+Sitemap: https://ali.dir.so/sitemap.xml

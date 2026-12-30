@@ -34,7 +34,7 @@ export function tokenize(text) {
 }
 
 export class SearchIndex {
-  #docs = []; #postings = new Map(); #len = []; #avg = 0;
+  #docs = []; #heads = []; #postings = new Map(); #len = []; #avg = 0;
 
   /** fields: [[text, weight], ...] */
   add(id, type, fields) {
@@ -48,6 +48,7 @@ export class SearchIndex {
       for (const t of toks) tf.set(t, (tf.get(t) ?? 0) + weight);
     }
     this.#docs.push({ id, type });
+    this.#heads.push(new Set(tokenize(fields[0]?.[0] ?? '')));
     this.#len.push(len);
     for (const [t, f] of tf) (this.#postings.get(t) ?? this.#postings.set(t, []).get(t)).push(n, f);
   }
@@ -76,11 +77,14 @@ export class SearchIndex {
         if (type && this.#docs[d].type !== type) continue;
         const f = p[i + 1];
         const s = (idf * w * f * 2.2) / (f + 1.2 * (0.35 + (0.65 * this.#len[d]) / this.#avg));
-        const cur = scores.get(d) ?? { score: 0, hit: 0 };
+        const cur = scores.get(d) ?? { score: 0, hit: 0, head: 0 };
+        if (this.#heads[d].has(t)) cur.head += w;
         cur.score += s; cur.hit += idf * w; scores.set(d, cur);
       }
     }
-    return [...scores].map(([d, s]) => ({ ...this.#docs[d], score: s.score, coverage: max ? s.hit / max : 0 }))
+    // A title that is mostly about the query beats one that only mentions it.
+    const focus = (d, head) => 1 + (0.7 * head) / Math.max(1.5, this.#heads[d].size);
+    return [...scores].map(([d, s]) => ({ ...this.#docs[d], score: s.score * focus(d, s.head), coverage: max ? s.hit / max : 0 }))
       .sort((a, b) => b.score - a.score).slice(0, limit);
   }
 }

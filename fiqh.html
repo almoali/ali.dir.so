@@ -1,63 +1,170 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <title>Fiqh | A.D.S Islam</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .page-hero {
-            padding: 4rem 2rem;
-            background: var(--bg-surface);
-            text-align: center;
-        }
-
-        .main-content {
-            max-width: 800px;
-            margin: 2rem auto;
-            padding: 0 2rem;
-            text-align: center;
-        }
-    </style>
-
-    <link rel="shortcut icon" href="assets/logo-simple.png" type="image/png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://ali-dir-so.onrender.com https://api.web3forms.com; media-src https://cdn.islamic.network; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Fiqh basics | A.D.S Islam</title>
+<meta name="description" content="Practical Islamic guidance: wudu, ghusl, how to pray step by step, what invalidates salah, and what breaks the fast, with differences between the schools.">
+<link rel="canonical" href="https://ali.dir.so/fiqh">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A.D.S Islam">
+<meta property="og:title" content="Fiqh basics | A.D.S Islam">
+<meta property="og:description" content="Practical Islamic guidance: wudu, ghusl, how to pray step by step, what invalidates salah, and what breaks the fast, with differences between the schools.">
+<meta property="og:url" content="https://ali.dir.so/fiqh">
+<meta property="og:image" content="https://ali.dir.so/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#022c22">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/theme.js"></script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ali.dir.so/"},{"@type":"ListItem","position":2,"name":"Fiqh basics","item":"https://ali.dir.so/fiqh"}]}</script>
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/article.js"></script>
 </head>
-
 <body>
-    <header class="main-header">
-        <nav class="nav-container">
-            <a href="index" class="logo">
-                <img src="assets/logo-icon.png" alt="A.D.S Islam Logo">
-                A.D.S <span>ISLAM</span>
-            </a>
-            <div class="nav-links" id="navLinks">
-                <a href="index">Home</a>
-                <a href="aboutislam">About Islam</a>
-                <a href="aboutquran">Quran</a>
-            </div>
-            <div class="menu-toggle" onclick="toggleMenu()">
-                <i class="fas fa-bars"></i>
-            </div>
-        </nav>
-    </header>
-
-    <div class="page-hero">
-        <h1>Islamic Jurisprudence (Fiqh)</h1>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a>
+    <nav class="nav" aria-label="Main">
+      <div class="nav-group"><button type="button" class="nav-link is-current" aria-expanded="false" aria-controls="nav-0">Learn<svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#down"/></svg></button><div class="nav-panel" id="nav-0" hidden><a href="/learn"><strong>30-day introduction</strong><span>A short reading and one small step each day</span></a><a href="/aboutislam"><strong>About Islam</strong><span>Belief, the prophets, life after death</span></a><a href="/thepillars"><strong>The Pillars</strong><span>Five pillars and six articles of faith</span></a><a href="/fiqh" aria-current="page"><strong>Fiqh basics</strong><span>Wudu, prayer, fasting, step by step</span></a><a href="/seerah"><strong>The Seerah</strong><span>The life of Prophet Muhammad ﷺ</span></a><a href="/theka3ba"><strong>The Ka’aba</strong><span>Explore a model of the Sacred House</span></a><a href="/quiz"><strong>Quiz</strong><span>Check what you know, with explanations</span></a></div></div>
+      <a class="nav-link" href="/aboutquran">Quran</a>
+      <a class="nav-link" href="/hadith">Hadith</a>
+      <div class="nav-group"><button type="button" class="nav-link" aria-expanded="false" aria-controls="nav-3">Daily<svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#down"/></svg></button><div class="nav-panel" id="nav-3" hidden><a href="/prayer"><strong>Prayer times and qibla</strong><span>Calculated on your device</span></a><a href="/duas"><strong>Duas and adhkar</strong><span>With Arabic, meaning and source</span></a><a href="/calendar"><strong>Islamic calendar</strong><span>Hijri dates and the Ramadan companion</span></a><a href="/journey"><strong>My journey</strong><span>Your progress, prayers and intentions</span></a></div></div>
+    </nav>
+    <div class="bar-actions">
+      <a class="icon-btn" href="/search" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#search"/></svg></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Night mode"><svg class="icon when-light" aria-hidden="true"><use href="/assets/img/icons.svg#moon"/></svg><svg class="icon when-dark" aria-hidden="true"><use href="/assets/img/icons.svg#sun"/></svg></button>
+      <a class="btn btn-gold btn-small guide-link" href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>A.D.S Guide</a>
+      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#menu"/></svg></button>
     </div>
-
-    <main class="main-content">
-        <i class="fas fa-gavel" style="font-size: 4rem; color: var(--primary); margin-bottom: 2rem;"></i>
-        <h2>Coming Soon</h2>
-        <p>We are currently compiling a comprehensive simplified guide to Fiqh. Please check back later.</p>
-        <a href="index" style="display:inline-block; margin-top:2rem; color: var(--accent); font-weight:bold;">Return
-            Home</a>
-    </main>
-
-    <script src="script.js"></script>
+  </div>
+</header>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-top"><a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#close"/></svg></button></div>
+  <nav aria-label="All pages">
+    <a class="menu-guide" href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg><span><strong>Ask A.D.S Guide</strong>Answers with sources you can check</span></a>
+    <h2>Read</h2><ul><li><a href="/aboutquran">Quran</a></li><li><a href="/hadith">Hadith</a></li><li><a href="/search">Search</a></li></ul>
+    <h2>Learn</h2><ul><li><a href="/learn">30-day introduction</a></li><li><a href="/aboutislam">About Islam</a></li><li><a href="/thepillars">The Pillars</a></li><li><a href="/fiqh" aria-current="page">Fiqh basics</a></li><li><a href="/seerah">The Seerah</a></li><li><a href="/theka3ba">The Ka’aba</a></li><li><a href="/quiz">Quiz</a></li></ul><h2>Daily</h2><ul><li><a href="/prayer">Prayer times and qibla</a></li><li><a href="/duas">Duas and adhkar</a></li><li><a href="/calendar">Islamic calendar</a></li><li><a href="/journey">My journey</a></li></ul>
+    <h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/sources">Our sources</a></li><li><a href="/contact">Contact</a></li></ul>
+  </nav>
+</dialog>
+<main id="main" tabindex="-1">
+<div class="page-head"><div class="wrap">
+  
+  <h1>Fiqh basics</h1><p class="lead">How to purify, pray and fast, step by step. Where the four schools of law differ, we name the difference.</p>
+</div></div><div class="wrap read-grid"><nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#what-is-fiqh">What is fiqh?</a></li><li><a href="#rulings">Fard, sunnah and the five rulings</a></li><li><a href="#wudu">How to perform wudu (ablution)</a></li><li><a href="#breaks-wudu">What breaks wudu?</a></li><li><a href="#ghusl">Ghusl</a></li><li><a href="#salah">How to pray, step by step</a></li><li><a href="#invalidates-salah">What invalidates salah?</a></li><li><a href="#prayer-times">When is each prayer?</a></li><li><a href="#fasting">What breaks the fast?</a></li></ul></nav><div class="prose"><p class="review-note"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#info"/></svg><span>Written from the sources cited on this page. Not yet reviewed by a qualified scholar. <a href="/contact?topic=correction">Report a mistake</a></span></p><section class="article" id="what-is-fiqh" data-article="what-is-fiqh">
+  <h2>What is fiqh?</h2>
+  <p class="summary">Fiqh is the human effort to understand how Allah wants us to live, drawn from the Quran and Sunnah.</p>
+  <p><em>Fiqh</em> literally means deep understanding. In practice it is knowledge of how Islamic guidance applies to actions such as praying, fasting, trading and marrying.</p>
+<p>Scholars derive rulings from the <strong>Quran</strong> and the <strong>Sunnah</strong>, then from <strong>scholarly consensus</strong> (<em>ijma</em>) and <strong>analogy</strong> (<em>qiyas</em>), using careful methods.</p>
+<p>Four Sunni schools of law (<em>madhhabs</em>) are followed around the world: <strong>Hanafi, Maliki, Shafi’i and Hanbali</strong>. They agree on the foundations and differ on many details. Those differences come from honest effort to understand the same sources. The Prophet <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span> said that a judge who strives and is right has two rewards, and one who strives and is mistaken has one. <a class="cite" href="/hadith?id=64682" title="Sahih al-Bukhari 7352; Sahih Muslim 1716a">al-Bukhari 7352</a></p>
+<p>If you are new, a practical approach is to learn the basics from one trustworthy teacher or school, and to be gracious towards people who learned another.</p>
+  <p class="article-foot"><a class="text-link" href="/guide?q=What%20is%20fiqh%3F"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Ask A.D.S Guide about this</a></p>
+</section>
+<section class="article" id="rulings" data-article="fard-and-sunnah">
+  <h2>Fard, sunnah and the five rulings</h2>
+  <p class="summary">Fard is required; sunnah is recommended. Every action falls under one of five rulings.</p>
+  <p>Scholars place actions into five categories:</p>
+<ul><li><strong>Fard</strong> or <strong>wajib</strong> (required): rewarded when done, sinful to leave without an excuse. Example: the five daily prayers.</li><li><strong>Sunnah</strong> or <strong>mustahabb</strong> (recommended): rewarded when done, no sin when left. Example: the voluntary prayers before and after the obligatory ones.</li><li><strong>Mubah</strong> (permitted): neutral in itself. Example: choosing between two lawful foods.</li><li><strong>Makruh</strong> (disliked): better to avoid.</li><li><strong>Haram</strong> (forbidden): sinful to do, rewarded when left for the sake of Allah.</li></ul>
+<p>So the difference between fard and sunnah is one of obligation. A man asked the Prophet <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span> what was required of him. Each time he asked whether he owed anything more, the answer was no, unless he chose to volunteer. <a class="cite" href="/hadith?id=3700" title="Agreed upon: al-Bukhari and Muslim">Agreed upon</a></p>
+<p>The word <em>Sunnah</em> also has a wider meaning: the whole way of the Prophet <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span>, which includes acts that are obligatory. Context tells you which meaning is intended.</p>
+<aside class="differ"><h3><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#scales"/></svg>Where scholars differ</h3><p>The Hanafi school separates <em>fard</em> (established by definitive evidence) from <em>wajib</em> (required, but established by less than definitive evidence). In the other three schools the two words generally mean the same thing.</p></aside>
+  <p class="article-foot"><a class="text-link" href="/guide?q=Fard%2C%20sunnah%20and%20the%20five%20rulings"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Ask A.D.S Guide about this</a></p>
+</section>
+<section class="article" id="wudu" data-article="wudu">
+  <h2>How to perform wudu (ablution)</h2>
+  <p class="summary">Wudu is washing the face and arms, wiping the head and washing the feet, with intention, before prayer.</p>
+  <p>Wudu is required before prayer. The Quran names its four essential parts.</p>
+<figure class="source source-quran">
+  <blockquote><p class="quran" lang="ar" dir="rtl">يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِذَا قُمْتُمْ إِلَى ٱلصَّلَوٰةِ فَٱغْسِلُوا۟ وُجُوهَكُمْ وَأَيْدِيَكُمْ إِلَى ٱلْمَرَافِقِ وَٱمْسَحُوا۟ بِرُءُوسِكُمْ وَأَرْجُلَكُمْ إِلَى ٱلْكَعْبَيْنِ ۚ وَإِن كُنتُمْ جُنُبًا فَٱطَّهَّرُوا۟ ۚ وَإِن كُنتُم مَّرْضَىٰٓ أَوْ عَلَىٰ سَفَرٍ أَوْ جَآءَ أَحَدٌ مِّنكُم مِّنَ ٱلْغَآئِطِ أَوْ لَـٰمَسْتُمُ ٱلنِّسَآءَ فَلَمْ تَجِدُوا۟ مَآءً فَتَيَمَّمُوا۟ صَعِيدًا طَيِّبًا فَٱمْسَحُوا۟ بِوُجُوهِكُمْ وَأَيْدِيكُم مِّنْهُ ۚ مَا يُرِيدُ ٱللَّهُ لِيَجْعَلَ عَلَيْكُم مِّنْ حَرَجٍ وَلَـٰكِن يُرِيدُ لِيُطَهِّرَكُمْ وَلِيُتِمَّ نِعْمَتَهُۥ عَلَيْكُمْ لَعَلَّكُمْ تَشْكُرُونَ</p><p class="translation">O you who have believed, when you rise to [perform] prayer, wash your faces and your forearms to the elbows and wipe over your heads and wash your feet to the ankles. And if you are in a state of janabah, then purify yourselves. But if you are ill or on a journey or one of you comes from the place of relieving himself or you have contacted women and do not find water, then seek clean earth and wipe over your faces and hands with it. Allah does not intend to make difficulty for you, but He intends to purify you and complete His favor upon you that you may be grateful</p></blockquote>
+  <figcaption><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg><a class="ref" href="/surahs/5#v6">Quran Al-Ma&#39;idah 5:6</a><span class="by">Saheeh International</span><a class="verify" href="https://quran.com/5/6" rel="noopener external">Verify<span class="sr"> Quran 5:6 on quran.com</span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#external"/></svg></a></figcaption>
+</figure>
+<p>A complete wudu, following the way the Companions described it <a class="cite" href="/hadith?id=3313" title="Sahih al-Bukhari 164">al-Bukhari 164</a>:</p>
+<ol class="steps"><li><strong>Intend</strong> in your heart to make wudu for the sake of Allah, and say <em>Bismillah</em>.</li><li><strong>Wash your hands</strong> to the wrists three times.</li><li><strong>Rinse your mouth and nose</strong> three times.</li><li><strong>Wash your face</strong> three times, from the hairline to the chin and from ear to ear.</li><li><strong>Wash your arms</strong> up to and including the elbows three times, right then left.</li><li><strong>Wipe your head</strong> once with wet hands, and wipe your ears.</li><li><strong>Wash your feet</strong> up to and including the ankles three times, right then left.</li></ol>
+<p>Washing each part once is enough, and washing twice or three times is also from the Sunnah. <a class="cite" href="/hadith?id=65081" title="Narrated by al-Bukhari">al-Bukhari</a> <a class="cite" href="/hadith?id=65082" title="Narrated by al-Bukhari">al-Bukhari</a> Make sure water reaches everywhere: the Prophet <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span> told a man who had left a spot the size of a fingernail dry on his foot to go back and do his wudu well. <a class="cite" href="/hadith?id=8386" title="Sahih Muslim 243">Muslim 243</a></p>
+<p>Afterwards it is recommended to say the shahadah.</p>
+<aside class="differ"><h3><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#scales"/></svg>Where scholars differ</h3><p>The schools agree on the four parts named in the verse. They differ on how much of the head must be wiped (all of it for the Malikis and Hanbalis, a quarter for the Hanafis, any part for the Shafi’is), and on whether intention, order, continuity and saying <em>Bismillah</em> are required or recommended. Following the full method above satisfies all of them.</p></aside>
+  <p class="article-foot"><a class="text-link" href="/guide?q=How%20to%20perform%20wudu%20(ablution)"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Ask A.D.S Guide about this</a></p>
+</section>
+<section class="article" id="breaks-wudu" data-article="what-breaks-wudu">
+  <h2>What breaks wudu?</h2>
+  <p class="summary">Using the toilet, passing wind and losing consciousness break wudu. The schools differ on some other causes.</p>
+  <p>Scholars agree that wudu is broken by:</p>
+<ul><li>anything that normally leaves the body from the private parts: urine, stool or wind <a class="cite" href="/hadith?id=3534" title="Sahih al-Bukhari 6954">al-Bukhari 6954</a></li><li>losing consciousness, such as fainting. Deep sleep is treated in a similar way, though the details differ</li></ul>
+<p><strong>Doubt does not break wudu.</strong> If you are not sure whether you passed wind, you still have wudu until you are certain. <a class="cite" href="/hadith?id=3064" title="Sahih al-Bukhari 137">al-Bukhari 137</a></p>
+<aside class="differ"><h3><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#scales"/></svg>Where scholars differ</h3><p><strong>Touching the private parts</strong> directly breaks wudu in the Maliki, Shafi’i and Hanbali schools under their respective conditions, but not in the Hanafi school. <strong>Skin contact between a man and a woman</strong> breaks it in the Shafi’i school, breaks it only with desire for the Malikis and Hanbalis, and does not in itself break it for the Hanafis. <strong>Flowing blood</strong> breaks it for the Hanafis. <strong>Eating camel meat</strong> breaks it for the Hanbalis.</p></aside>
+  <p class="article-foot"><a class="text-link" href="/guide?q=What%20breaks%20wudu%3F"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Ask A.D.S Guide about this</a></p>
+</section>
+<section class="article" id="ghusl" data-article="ghusl">
+  <h2>Ghusl: the full wash</h2>
+  <p class="summary">Ghusl is washing the whole body with intention. It is required after certain states before praying.</p>
+  <p>Ghusl is required after marital relations, after ejaculation, and when menstruation or post-natal bleeding ends. It is recommended before the Friday prayer.</p>
+<p>The essential part is to <strong>intend</strong> it and let water reach the <strong>whole body</strong>, including the roots of the hair. The Prophet’s own way was to wash his hands, wash his private parts, make wudu, and then pour water over his head and the rest of his body. <a class="cite" href="/hadith?id=10032" title="Sahih Muslim 316a">Muslim 316a</a></p>
+<p>When water is not available or would cause harm, <strong>tayammum</strong> (wiping the face and hands with clean earth) takes the place of both wudu and ghusl. <a class="cite" href="/surahs/5#v6">Quran 5:6</a> <a class="cite" href="/hadith?id=3461" title="Sahih Muslim 368a">Muslim 368a</a></p>
+  <p class="article-foot"><a class="text-link" href="/guide?q=Ghusl%3A%20the%20full%20wash"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Ask A.D.S Guide about this</a></p>
+</section>
+<section class="article" id="salah" data-article="salah">
+  <h2>How to pray, step by step</h2>
+  <p class="summary">Prepare, face the qiblah, say Allahu Akbar, recite al-Fatihah, bow, prostrate, and finish with the tashahhud and salam.</p>
+  <p><strong>Before you begin:</strong> the prayer’s time has started, you have wudu, your body, clothes and place are clean, you are covered properly, and you are facing the qiblah. Know in your heart which prayer you are praying.</p>
+<ol class="steps"><li><strong>Opening takbir.</strong> Stand, raise your hands and say <em>Allahu akbar</em> (Allah is the Greatest).</li><li><strong>Recite al-Fatihah.</strong> It is essential to the prayer. <a class="cite" href="/hadith?id=5378" title="Sahih al-Bukhari 756; Sahih Muslim 394a">al-Bukhari 756</a> In the first two rak’ahs, add another short surah or some verses.</li><li><strong>Bow (ruku).</strong> Say <em>Allahu akbar</em>, bow with a level back, and say <em>Subhana rabbiya al-azim</em> three times.</li><li><strong>Stand up straight.</strong> Say <em>Sami’a Allahu liman hamidah</em>, then <em>Rabbana wa laka al-hamd</em>.</li><li><strong>Prostrate (sujud).</strong> Rest on the forehead with the nose, both palms, both knees and the toes of both feet. <a class="cite" href="/hadith?id=10925" title="Sahih al-Bukhari 812">al-Bukhari 812</a> Say <em>Subhana rabbiya al-a’la</em> three times.</li><li><strong>Sit briefly.</strong> Say <em>Rabbi ighfir li</em> (My Lord, forgive me). <a class="cite" href="/hadith?id=65104" title="Narrated by Abu Dawud, an-Nasa&#39;i, Ibn Majah and Ahmad">Abu Dawud, an-Nasa&#39;i, Ibn Majah and Ahmad</a></li><li><strong>Prostrate a second time.</strong> That completes one rak’ah.</li><li><strong>Sit for the tashahhud</strong> after every second rak’ah and at the end. <a class="cite" href="/hadith?id=10943" title="Sahih Muslim 403a">Muslim 403a</a> In the final sitting, send blessings on the Prophet <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span>. <a class="cite" href="/hadith?id=5377" title="Sahih al-Bukhari 6357; Sahih Muslim 406a">al-Bukhari 6357</a></li><li><strong>Finish with salam.</strong> Turn your head to the right and then the left, saying <em>As-salamu alaykum wa rahmatullah</em>.</li></ol>
+<p><strong>Obligatory rak’ahs:</strong> Fajr 2, Dhuhr 4, Asr 4, Maghrib 3, Isha 4.</p>
+<p>Do not rush. The Prophet <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span> told a man who prayed quickly to go back and pray, because he had not prayed, and then taught him to be still in every position. <a class="cite" href="/hadith?id=3185" title="Sahih al-Bukhari 757; Sahih Muslim 397a">al-Bukhari 757</a></p>
+<p>If you are new and have not memorised the words yet, start now with what you can and keep learning. Praying beside someone experienced is the fastest way to learn.</p>
+<aside class="differ"><h3><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#scales"/></svg>Where scholars differ</h3><p>Recognised differences include where to place the hands while standing, whether to raise them when bowing <a class="cite" href="/hadith?id=3095" title="Sahih al-Bukhari 735; Sahih Muslim 675a">al-Bukhari 735</a>, whether to say <em>Ameen</em> aloud, and whether to recite al-Fatihah behind an imam. The prayer is valid in each school’s way. Follow what you were taught, and do not argue over it.</p></aside>
+  <p class="article-foot"><a class="text-link" href="/guide?q=How%20to%20pray%2C%20step%20by%20step"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Ask A.D.S Guide about this</a></p>
+</section>
+<section class="article" id="invalidates-salah" data-article="what-invalidates-salah">
+  <h2>What invalidates salah?</h2>
+  <p class="summary">Losing wudu, deliberate talking, eating or drinking, or leaving out an essential part without an excuse.</p>
+  <p>Scholars agree that these break the prayer:</p>
+<ul><li>losing your wudu <a class="cite" href="/hadith?id=3534" title="Sahih al-Bukhari 6954">al-Bukhari 6954</a></li><li><strong>speaking deliberately</strong> about something outside the prayer. The Companions used to talk during prayer until they were commanded to be silent <a class="cite" href="/hadith?id=5204" title="Sahih Muslim 539a">Muslim 539a</a> <a class="cite" href="/surahs/2#v238">Quran 2:238</a></li><li><strong>eating or drinking</strong> deliberately in an obligatory prayer</li><li><strong>laughing</strong> out loud</li><li>deliberately <strong>leaving out an essential part</strong>, such as bowing or prostrating</li><li>deliberately uncovering what must be covered, or turning the body away from the qiblah without need</li><li>a lot of continuous movement that has nothing to do with the prayer</li></ul>
+<p>These do <strong>not</strong> break it: a passing thought, crying from awe of Allah, or a small necessary movement. If you forget something, the <em>prostration of forgetfulness</em> (<em>sujud as-sahw</em>) usually puts it right.</p>
+<p>If you missed a prayer through sleep or forgetfulness, pray it as soon as you remember. <a class="cite" href="/hadith?id=65088" title="Sahih al-Bukhari 597">al-Bukhari 597</a></p>
+<aside class="differ"><h3><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#scales"/></svg>Where scholars differ</h3><p>Speaking briefly by mistake or out of ignorance invalidates the prayer in the Hanafi school, but not in the view of most others. Schools also differ on how much movement counts as “a lot”.</p></aside>
+  <p class="article-foot"><a class="text-link" href="/guide?q=What%20invalidates%20salah%3F"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Ask A.D.S Guide about this</a></p>
+</section>
+<section class="article" id="prayer-times" data-article="prayer-times">
+  <h2>When is each prayer?</h2>
+  <p class="summary">Each prayer has a window set by the position of the sun.</p>
+  <p>The Prophet <span class="saw" lang="ar" title="peace and blessings be upon him" aria-label="peace and blessings be upon him" role="img">ﷺ</span> explained the start and end of each prayer. <a class="cite" href="/hadith?id=10596" title="Sahih Muslim 612d">Muslim 612d</a></p>
+<ul><li><strong>Fajr:</strong> from true dawn until sunrise.</li><li><strong>Dhuhr:</strong> from just after the sun passes its highest point until Asr begins.</li><li><strong>Asr:</strong> from when an object’s shadow equals its length (plus the short midday shadow) until sunset. Avoid delaying it until the sun turns yellow.</li><li><strong>Maghrib:</strong> from sunset until the red twilight fades.</li><li><strong>Isha:</strong> from the end of twilight until the middle of the night. Many scholars allow it until dawn in case of need.</li></ul>
+<p>Timetables differ by some minutes because Fajr and Isha are calculated from the sun’s angle below the horizon, and authorities use different angles. Our <a href="/prayer">prayer times</a> page lets you choose the method your local mosque uses.</p>
+<aside class="differ"><h3><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#scales"/></svg>Where scholars differ</h3><p>In the Hanafi school’s main view, Asr begins later, when the shadow is <strong>twice</strong> the object’s length.</p></aside>
+  <p class="article-foot"><a class="text-link" href="/guide?q=When%20is%20each%20prayer%3F"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Ask A.D.S Guide about this</a></p>
+</section>
+<section class="article" id="fasting" data-article="fasting-basics">
+  <h2>What breaks the fast?</h2>
+  <p class="summary">Deliberately eating, drinking or marital relations between dawn and sunset. Forgetting does not.</p>
+  <p>The fast runs from true dawn to sunset. It is broken by deliberately eating or drinking, marital relations, deliberate vomiting, and the start of menstruation.</p>
+<p><strong>If you eat or drink because you forgot, carry on fasting.</strong> It was Allah who fed you and gave you drink. <a class="cite" href="/hadith?id=4525" title="Sahih Muslim 1155">Muslim 1155</a></p>
+<p>It is recommended to eat the pre-dawn meal, <em>suhur</em>, because there is blessing in it <a class="cite" href="/hadith?id=4498" title="Sahih al-Bukhari 1923">al-Bukhari 1923</a>, and not to delay breaking the fast once the sun has set. <a class="cite" href="/hadith?id=4438" title="Sahih al-Bukhari 1957; Sahih Muslim 1098a">al-Bukhari 1957</a></p>
+<p>Fasting is also about conduct: guarding the tongue and temper is part of it. <a class="cite" href="/hadith?id=3546" title="Sahih al-Bukhari 1904">al-Bukhari 1904</a></p>
+<aside class="differ"><h3><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#scales"/></svg>Where scholars differ</h3><p>Scholars differ on some modern matters such as inhalers, injections and drops. If you need medication, ask a scholar who understands the medical question, and never stop treatment without speaking to your doctor.</p></aside>
+  <p class="article-foot"><a class="text-link" href="/guide?q=What%20breaks%20the%20fast%3F"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Ask A.D.S Guide about this</a></p>
+</section><aside class="callout"><h3><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#hand"/></svg>Your situation may be different</h3><p>These pages cover general guidance. For marriage, divorce, inheritance, illness or anything personal, please speak to a qualified scholar. You can also <a href="/contact#private">send us a private question</a>.</p></aside><nav class="next-up" aria-label="Continue learning"><h2>Continue</h2><div><a href="/prayer"><strong>Prayer times</strong><span>For where you are now</span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#right"/></svg></a><a href="/duas"><strong>Duas and adhkar</strong><span>What to say after prayer</span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#right"/></svg></a></div></nav></div></div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand"><a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a><p>Learn Islam from the Quran and graded hadith, with every source one tap away.</p></div>
+      <div><h2>Learn</h2><ul><li><a href="/learn">30-day introduction</a></li><li><a href="/aboutislam">About Islam</a></li><li><a href="/thepillars">The Pillars</a></li><li><a href="/fiqh">Fiqh basics</a></li><li><a href="/seerah">The Seerah</a></li><li><a href="/theka3ba">The Ka’aba</a></li><li><a href="/quiz">Quiz</a></li></ul></div>
+      <div><h2>Read and practise</h2><ul><li><a href="/aboutquran">Quran</a></li><li><a href="/hadith">Hadith</a></li><li><a href="/duas">Duas and adhkar</a></li><li><a href="/prayer">Prayer times and qibla</a></li><li><a href="/calendar">Islamic calendar</a></li><li><a href="/journey">My journey</a></li></ul></div>
+      <div><h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/sources">Our sources</a></li><li><a href="/guide">A.D.S Guide</a></li><li><a href="/support">Support the project</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms">Terms of Service</a></li></ul></div>
+    </div>
+    <div class="foot-base">
+      <p class="founder">Founded by Ali Mohamed</p>
+      <p>© 2023–2026 A.D.S Islam. Quran text from <a href="https://tanzil.net" rel="noopener external">Tanzil</a>, hadith from <a href="https://hadeethenc.com/en" rel="noopener external">HadeethEnc</a>.</p>
+    </div>
+  </div>
+</footer>
+<nav class="tabbar" aria-label="Quick links"><a href="/"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#home"/></svg>Home</a><a href="/aboutquran"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#book"/></svg>Quran</a><a href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>Guide</a><a href="/prayer"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#mosque"/></svg>Prayer</a><a href="/journey"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#path"/></svg>Journey</a></nav>
 </body>
-
 </html>

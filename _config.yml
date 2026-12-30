@@ -1,0 +1,15 @@
+# GitHub Pages settings: publish the website only, not its source, data pipeline or server.
+exclude:
+  - src
+  - server
+  - scripts
+  - tests
+  - docs
+  - data
+  - brand
+  - node_modules
+  - package.json
+  - package-lock.json
+  - playwright.config.mjs
+  - render.yaml
+  - README.md

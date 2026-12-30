@@ -37,7 +37,7 @@ export function loadQuran() {
 /** Number of characters taken up by a leading basmala (four words), or 0. */
 function basmalaLength(text) {
   const words = text.split(' ');
-  const bare = (w) => w.replace(/[^\u0621-\u064A\u0671]/g, '');
+  const bare = (w) => w.replace(/[^\u0621-\u063A\u0641-\u064A\u0671]/g, '');
   const want = ['بسم', 'ٱلله', 'ٱلرحمن', 'ٱلرحيم'];
   if (words.length <= 4 || !want.every((w, i) => bare(words[i] ?? '') === w)) return 0;
   return words.slice(0, 4).join(' ').length;
