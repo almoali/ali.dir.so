@@ -13,6 +13,9 @@
     "serve": "node scripts/serve.mjs",
     "start": "npm --prefix server start",
     "test": "npm run check && node --test \"tests/site/*.test.mjs\" && npm --prefix server test",
-    "test:browser": "node --test --test-force-exit \"tests/browser/*.test.mjs\""
+    "test:browser": "node --test --test-force-exit --test-timeout=60000 \"tests/browser/*.test.mjs\""
+  },
+  "devDependencies": {
+    "axe-core": "^4.11.0"
   }
 }

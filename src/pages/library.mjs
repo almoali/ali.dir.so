@@ -34,7 +34,7 @@ export function duasPage() {
     const refs = [d.h && `h:${d.h}`, d.related && `h:${d.related}`].filter(Boolean);
     const h = d.h && R.hadith(d.h);
     return `<article class="dua" id="${d.id}"><header><h3>${inline(d.title)}</h3>${d.times ? `<span class="times">${d.times} times</span>` : ''}</header>${duaBody(d)}${d.note ? `<p class="dua-note">${inline(d.note)}</p>` : ''}
-    ${d.counter ? `<div class="counters">${d.counter.map(([t, n]) => `<button type="button" class="counter" data-counter="${n}" aria-label="${t}, 0 of ${n}. Tap to count"><b>0</b><span>of ${n}</span>${t}</button>`).join('')}</div>` : d.times ? `<div class="counters"><button type="button" class="counter" data-counter="${d.times}" aria-label="0 of ${d.times}. Tap to count"><b>0</b><span>of ${d.times}</span>Tap to count</button></div>` : ''}
+    ${d.counter ? `<div class="counters">${d.counter.map(([t, n]) => `<button type="button" class="counter" data-counter="${n}"><b>0</b> <span>of ${n}</span> ${t}<span class="sr" data-hint>. Tap to count</span></button>`).join('')}</div>` : d.times ? `<div class="counters"><button type="button" class="counter" data-counter="${d.times}"><b>0</b> <span>of ${d.times}</span> Tap to count</button></div>` : ''}
     ${refs.length ? `<footer>${refs.map(cite).join('')}${h ? gradeBadge(h) : ''}<button type="button" class="copy-dua" data-copy-dua>${icon('copy')}Copy</button></footer>` : ''}</article>`;
   };
   return { path: '/duas', title: 'Duas and adhkar', description: 'Duas for morning, evening, prayer, travel, sleep and hardship with Arabic, transliteration, meaning, source and grade.',

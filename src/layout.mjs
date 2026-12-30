@@ -61,6 +61,8 @@ function header(path) {
 </dialog>`;
 }
 
+const miniFooter = () => `<footer class="site-footer mini"><div class="wrap narrow"><p class="founder">Founded by Ali Mohamed</p><p><a href="/about">About us</a> <a href="/sources">Our sources</a> <a href="/privacy">Privacy Policy</a> <a href="/terms">Terms of Service</a></p></div></footer>`;
+
 function footer() {
   const col = (t, links) => `<div><h2>${t}</h2><ul>${links.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul></div>`;
   return `<footer class="site-footer">
@@ -124,7 +126,7 @@ ${header(path)}
 <main id="main" tabindex="-1"${mainAttrs}>
 ${body}
 </main>
-${plainFooter ? '' : footer()}
+${plainFooter ? miniFooter() : footer()}
 ${tabbar(path)}
 </body>
 </html>

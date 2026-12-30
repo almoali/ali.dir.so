@@ -126,7 +126,7 @@ export function termsPage() {
 }
 
 export function notFound() {
-  return { path: '/404', file: '404.html', title: 'Page not found', noindex: true, description: 'This page does not exist.',
+  return { path: '/404', file: '404.html', title: 'Page not found', noindex: true, description: 'This page does not exist. Search A.D.S Islam or go back to the homepage.',
     body: `<div class="wrap narrow lost"><img src="/assets/img/emblem-192.webp" width="120" height="120" alt=""><h1>We can’t find that page</h1><p class="lead">The link may be old, or there may be a typo in the address.</p><p class="btn-row"><a class="btn btn-primary" href="/">Go to the homepage</a><a class="btn btn-quiet" href="/search">Search the library</a></p></div>` };
 }
 

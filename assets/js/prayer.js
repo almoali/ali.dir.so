@@ -76,7 +76,7 @@ function paint() {
   const now = new Date(); const day = placeDate(place, now); const t = timesFor(place, day); const n = next(place, now);
   $('[data-place]').textContent = place.name; $('[data-day-title]').textContent = long(day); $('[data-day-hijri]').textContent = hijriText(day) ?? '';
   const key = store.dayKey(day); const done = store.get('prayers', {})[key] ?? {};
-  $('[data-times-list]').innerHTML = Object.keys(NAMES).map((k) => `<li class="${n.key === k && !n.tomorrow ? 'is-next' : ''}"><span class="t-name">${NAMES[k]}</span><time>${clock(t[k], place)}</time>${k === 'sunrise' ? '' : `<button type="button" data-p="${k}" aria-pressed="${!!done[k]}" aria-label="${NAMES[k]} prayed"${t[k] > now ? ' disabled hidden' : ''}>${icon('check')}<span>${done[k] ? 'Prayed' : 'Log'}</span></button>`}</li>`).join('');
+  $('[data-times-list]').innerHTML = Object.keys(NAMES).map((k) => `<li class="${n.key === k && !n.tomorrow ? 'is-next' : ''}"><span class="t-name">${NAMES[k]}</span><time>${clock(t[k], place)}</time>${k === 'sunrise' ? '' : `<button type="button" data-p="${k}" aria-pressed="${!!done[k]}" aria-label="${done[k] ? 'Prayed' : 'Log'} ${NAMES[k]}"${t[k] > now ? ' disabled hidden' : ''}>${icon('check')}<span>${done[k] ? 'Prayed' : 'Log'}</span></button>`}</li>`).join('');
   const c = Object.values(done).filter(Boolean).length;
   $('[data-tracked]').textContent = c ? `${c} of 5 logged today. Kept on this device only.` : '';
   arc(place, t, now);

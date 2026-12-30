@@ -22,7 +22,7 @@ if (!hijri(today)) {
       body += `<tr>${cells.slice(i, i + 7).map((d) => {
         if (!d) return '<td></td>';
         const x = hijri(d); const k = store.dayKey(d); const ev = eventFor(x);
-        return `<td><button type="button" data-k="${k}" aria-pressed="${!!fasts[k]}" class="${k === todayKey ? 'is-today ' : ''}${ev ? 'is-event' : ''}" aria-label="${x.d} ${MONTHS[x.m - 1]}, ${long(d)}${ev ? `, ${esc(ev.title)}` : ''}${fasts[k] ? ', fast logged' : ''}"><b>${x.d}</b><span>${d.getDate()}/${d.getMonth() + 1}</span></button></td>`;
+        return `<td><button type="button" data-k="${k}" aria-pressed="${!!fasts[k]}" class="${k === todayKey ? 'is-today ' : ''}${ev ? 'is-event' : ''}"><b>${x.d}</b><span>${d.getDate()}/${d.getMonth() + 1}</span><span class="sr"> ${MONTHS[x.m - 1]}, ${long(d)}${ev ? `, ${esc(ev.title)}` : ''}${fasts[k] ? ', fast logged' : ''}</span></button></td>`;
       }).join('')}</tr>`;
     }
     $('[data-cal]').innerHTML = `<caption class="sr">${MONTHS[h.m - 1]} ${h.y}</caption><thead><tr>${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((n) => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${body}</tbody>`;
