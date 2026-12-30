@@ -10,7 +10,7 @@ Comparison pictures: [desktop](images/before-after-desktop.jpg), [phone](images/
 
 | Problem | Result |
 |---|---|
-| Gemini key, sign-in secret and two user accounts were public on GitHub | Removed from the current files. The key must still be revoked. See [SECURITY.md](SECURITY.md) |
+| Gemini key, sign-in secret and two user accounts were public on GitHub | Removed from the current files. The old key must be revoked if that is not done yet. See [SECURITY.md](SECURITY.md) |
 | The live website lets anyone download that user database | Stops when the new version is published |
 | A.D.S Guide could not work: no server is running at its Render address, and the code used a retired Gemini model | Rebuilt. A server must be created |
 | The server published its own source files | Fixed |
@@ -69,7 +69,7 @@ Comparison pictures: [desktop](images/before-after-desktop.jpg), [phone](images/
 
 | Checks | Result |
 |---|---|
-| Server: limits, consent, invented references, Gemini failures, accounts | 50 of 50 pass |
+| Server: limits, consent, invented references, Gemini failures, accounts | 61 of 61 pass |
 | Website: every internal link, sources, dates, prayer times, titles, no secrets | 21 of 21 pass |
 | Features in a real browser, including the Guide's screens | 25 of 25 pass |
 | 27 page types, each on five combinations of size and theme, with automatic accessibility checks | 27 of 27 pass |
@@ -78,7 +78,7 @@ Prayer times were compared with a published almanac and qibla directions with kn
 
 **Not tested, because it was not possible from the workspace:**
 
-- Real answers from Gemini. The Guide was tested with a stand-in that returned both good and deliberately bad answers. No real key was available.
+- Gemini 3.8 Flash, the larger model. It was overloaded at Google every time it was tried. All real answers so far come from Gemini 3.5 Flash-Lite, now the default.
 - Real email and a real hosted database. No server exists yet at `ali-dir-so.onrender.com`.
 - Recitation audio, which comes from a website that was not reachable.
 - The new version on the live address, real phones and screen readers. A test browser stood in for phones. The live website was compared on 30 December 2026: it is still the old version, and every old page address exists in the new one.
@@ -87,7 +87,7 @@ Prayer times were compared with a published almanac and qibla directions with kn
 
 - No article has been reviewed by a scholar yet, and every article says so.
 - The Guide proves that a source exists and is quoted exactly. It cannot prove that the AI understood it.
-- 880 of the 2,328 hadiths have no number, because none could be matched safely.
+- 908 of the 2,328 hadiths have no number, because none could be matched safely.
 - The Saheeh International file does not state its version. See [SOURCES.md](SOURCES.md).
 - The website itself is in English. Only the Guide, the Quran, the hadith and the duas include Arabic.
 - Tafsir is linked, not included.
@@ -99,12 +99,12 @@ Prayer times were compared with a published almanac and qibla directions with kn
 
 | | What | Why |
 |---|---|---|
-| 1 | Revoke the old Gemini key | It is public |
-| 2 | A new Gemini key with billing | Switches on the Guide |
+| 1 | Revoke the old Gemini key, if not done yet | It is public |
+| 2 | Billing on the new Gemini key, in Google AI Studio | The key works but is on the free tier: about 7 questions a minute, and Google's terms do not allow the free tier for a public service in the UK, EEA or Switzerland |
 | 3 | Resend account and DNS records for ali.dir.so | Switches on private questions |
 | 4 | A server on Render from `render.yaml` | Runs both |
 | 5 | A qualified person to review the articles and real Guide answers | Trust |
-| 6 | Approval to publish | Merging to `main` puts the new website live |
+| 6 | Approval for each later update | Merging to `main` publishes it |
 | 7 | Later: donation details, legal check, audio permission, database for accounts | Only for those features |
 
 Steps are in [SETUP.md](SETUP.md).

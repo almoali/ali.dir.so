@@ -101,7 +101,7 @@ for (const [name, attributed] of Object.entries(COLLECTIONS)) {
     const pool = same.length ? same : options.filter((o) => o.kin && o.whole >= WHOLE);
     if (options.length && !pool.length) { const o = options.sort((a, b) => b.whole - a.whole)[0]; (other[name] ??= []).push({ id: r[F.id], number: o.n, named: who.map((n) => n.trim()), whole: o.whole.toFixed(2), book: rows.find((h) => label(name, h) === o.n).text.slice(0, 260) }); }
     const top = Math.max(...pool.map((o) => o.whole));
-    const best = pool.filter((o) => o.whole >= top - 0.1).sort((a, b) => b.close - a.close)[0];
+    const best = pool.filter((o) => o.whole >= top - 0.03).sort((a, b) => b.close - a.close)[0];
     const found = options.length;
     const long = normalizeArabic(said).replace(HONORIFIC, ' ').split(' ').filter(Boolean).length >= LONG;
     if (best && (long || best.whole >= WHOLE || (found === 1 && best.whole >= ONLY))) { matched++; if (!same.length) (other.kin ??= []).push({ id: r[F.id], number: `${name} ${best.n}`, named: who.map((n) => n.trim()), whole: best.whole.toFixed(2), book: rows.find((h) => label(name, h) === best.n).text.slice(0, 420) }); (result[r[F.id]] ??= {})[name] = best.n; }

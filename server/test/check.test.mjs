@@ -103,5 +103,5 @@ test('an honest sentence keeps its sense when a reference is taken out', () => {
 test('every published hadith number belongs to the hadith it stands on', () => {
   // Found while reading the first answers: a short phrase shared by many hadiths had matched the wrong ones.
   for (const [id, wrong] of [[3095, 'muslim:675a'], [3773, 'bukhari:6414'], [4963, 'bukhari:6436'], [4965, 'bukhari:6014'], [65043, 'bukhari:1291'], [4528, 'muslim:1205b']]) assert.notEqual(String(library.byNumber.get(wrong)), String(id), wrong);
-  assert.equal(String(library.byNumber.get('bukhari:735')), '3095');
+  assert.equal(String(library.byNumber.get('bukhari:735')), '3095'); assert.equal(String(library.byNumber.get('bukhari:5334')), '6091');
 });
