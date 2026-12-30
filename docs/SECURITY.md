@@ -4,6 +4,8 @@
 
 The public GitHub repository contained a file, `server/.env`, with a Gemini API key and a sign-in secret. It also contained `server/database.sqlite` with two user accounts: email addresses and scrambled (bcrypt) passwords. Both files are removed from the current code, but **they remain in the repository's history, where anyone can read them**.
 
+The database is also still downloadable from the live website, at `/server/database.sqlite` (checked on 30 December 2026). Publishing the new version stops that, because `_config.yml` keeps the `server` folder off the website.
+
 1. **Revoke the Gemini key** at [aistudio.google.com/apikey](https://aistudio.google.com/apikey). This is the step that ends the risk. Then check past usage and billing.
 2. **Do not reuse the old sign-in secret.** The new server refuses to run accounts without a new one.
 3. **Tell the two account holders**, unless both accounts are yours, that their email address and scrambled password were public, and to change that password anywhere else they used it.

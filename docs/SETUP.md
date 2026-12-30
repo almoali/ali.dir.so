@@ -23,10 +23,10 @@ Google's terms also say the API may only be used by people aged 18 or over, and 
 
 ## 3. Start the server on Render
 
-The website expects the server at `https://ali-dir-so.onrender.com`. If yours has another address, change `API` in `src/layout.mjs`, run `npm run build` and publish.
+The website expects the server at `https://ali-dir-so.onrender.com`. No server was running there on 30 December 2026, so you need to create one. If yours gets another address, change `API` in `src/layout.mjs`, run `npm run build` and publish.
 
 - **New service:** in Render choose New, then Blueprint, and select this repository. `render.yaml` fills in everything except the secrets.
-- **Existing service:** set the build command to `cd server && npm ci --omit=dev`, the start command to `cd server && npm start`, and the health check path to `/api/health`.
+- **If you already have a service under another name:** set the build command to `cd server && npm ci --omit=dev`, the start command to `cd server && npm start`, and the health check path to `/api/health`.
 
 Under Environment, add:
 

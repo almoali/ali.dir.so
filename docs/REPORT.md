@@ -11,7 +11,8 @@ Comparison pictures: [desktop](images/before-after-desktop.jpg), [phone](images/
 | Problem | Result |
 |---|---|
 | Gemini key, sign-in secret and two user accounts were public on GitHub | Removed from the current files. The key must still be revoked. See [SECURITY.md](SECURITY.md) |
-| A.D.S Guide could not work: it used a retired Gemini model and an outdated library | Rebuilt |
+| The live website lets anyone download that user database | Stops when the new version is published |
+| A.D.S Guide could not work: no server is running at its Render address, and the code used a retired Gemini model | Rebuilt. A server must be created |
 | The server published its own source files | Fixed |
 
 **Needed rebuilding**
@@ -78,9 +79,9 @@ Prayer times were compared with a published almanac and qibla directions with kn
 **Not tested, because it was not possible from the workspace:**
 
 - Real answers from Gemini. The Guide was tested with a stand-in that returned both good and deliberately bad answers. No real key was available.
-- Real email, the live server and a real hosted database.
+- Real email and a real hosted database. No server exists yet at `ali-dir-so.onrender.com`.
 - Recitation audio, which comes from a website that was not reachable.
-- The live website, real phones and screen readers. A test browser stood in for phones.
+- The new version on the live address, real phones and screen readers. A test browser stood in for phones. The live website was compared on 30 December 2026: it is still the old version, and every old page address exists in the new one.
 
 ## 5. Known limits
 
