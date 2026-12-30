@@ -72,3 +72,7 @@ const T = {
   },
 };
 export const say = (lang) => T[lang === 'ar' ? 'ar' : 'en'];
+
+/** A greeting with no question in it. Answered here, so it works even when Gemini does not. */
+export const GREETING = /^\s*(?:(?:as+|wa ?)?-?\s?salaa?mu?\s?['’]?\s?(?:[au]?laik\w*|alayk\w*)?(?:\s+wa\s?rahmat\w*(?:\s?[iu]?llah\w*)?)?(?:\s+wa\s?barakat\w*)?|hi|hello|hey|good (?:morning|afternoon|evening))[\s.!,]*$/i;
+export const GREETING_AR = /^\s*(?:ال)?سلام(?: عليكم)?(?: ورحمه الله)?(?: وبركاته)?[\s.!،]*$|^\s*(?:مرحبا|اهلا)[\s.!،]*$/;

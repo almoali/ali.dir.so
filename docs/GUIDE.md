@@ -13,6 +13,8 @@ The model may suggest. Only the database can cite.
 7. **Reference check** (`server/src/guide/check.js`). See below.
 8. **Source cards** are filled from the database, never from the model: surah and verse or collection and number, Arabic, translation, grading and a link to verify.
 
+**Slow or busy models.** Planning may take 10 seconds and an answer 25. If the answer model fails or runs out of time, a smaller backup model writes the answer, and the main model is left alone for five minutes so that others do not wait. This was needed on the first day of testing, when Gemini 3.8 Flash was overloaded.
+
 If Gemini is down or the daily limit is reached, the visitor still gets the matching sources and is told why there is no written answer.
 
 ## What the reference check removes

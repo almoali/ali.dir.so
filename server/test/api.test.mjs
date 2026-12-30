@@ -5,7 +5,7 @@ import { start, guideWith, plan, draft, events, library, closeAll } from './help
 import { createMailer } from '../src/mail.js';
 import { createAccounts } from '../src/accounts.js';
 import { createGemini } from '../src/guide/gemini.js';
-import { createGuide } from '../src/guide/guide.js';
+import { createGuide, tidyLists } from '../src/guide/guide.js';
 
 const SITE = { origin: 'https://ali.dir.so' };
 const ask = (s, question, more = {}, headers = SITE) => s.call('POST', '/api/guide', { question, adult: true, ...more }, headers);
@@ -85,6 +85,24 @@ test('the Gemini client asks for no storage, falls back once, and stops on a ref
   assert.equal((await g.answer({ system: 's', input: 'i', schema: {} })).model, 'spare'); assert.ok(seen.every((p) => p.store === false)); assert.equal(seen[0].response_format.mime_type, 'application/json');
   seen.length = 0; g = createGemini(models, client(() => { throw Object.assign(new Error('no'), { status: 403 }); })); await assert.rejects(g.answer({ system: 's', input: 'i', schema: {} })); assert.equal(seen.length, 1); assert.equal(createGemini({ key: null }), null);
 });
+
+test('a model that never answers is cut off, and the next question goes straight to the backup', async () => {
+  const seen = []; const options = []; let t = 0; const hang = { interactions: { create: (p, o) => { seen.push(p.model); options.push(o); return p.model === 'big' ? new Promise(() => {}) : Promise.resolve({ output_text: '{"answer":"ok"}' }); } } };
+  const g = createGemini({ answerModel: 'big', plannerModel: 'big', fallbackModel: 'spare' }, hang, { planMs: 40, answerMs: 40, now: () => t }); const q = { system: 's', input: 'i', schema: {} };
+  const began = Date.now(); assert.equal((await g.answer(q)).model, 'spare'); assert.ok(Date.now() - began < 2000); assert.equal((await g.answer(q)).model, 'spare'); assert.deepEqual(seen, ['big', 'spare', 'spare']);
+  t = 6 * 60_000; await g.answer(q); assert.deepEqual(seen.slice(3), ['big', 'spare'], 'the main model is tried again later'); await assert.rejects(g.plan(q)); assert.ok(options.every((o) => o.retries.strategy === 'none'));
+});
+
+test('a greeting is returned without the model, and a greeting with a question is not cut short', async () => {
+  const down = { plan: async () => { throw new Error('down'); }, answer: async () => { throw new Error('down'); } }; const g = createGuide({ gemini: down, library });
+  for (const q of ['Assalamu alaykum', 'As-salamu alaikum wa rahmatullahi wa barakatuh!', 'salam', 'Hello', 'السلام عليكم ورحمة الله وبركاته', 'مرحبا']) { const a = await g.ask({ question: q }); assert.equal(a.mode, 'answer', q); assert.match(a.text, /welcome|أهلًا/, q); }
+  for (const q of ['Salam, what breaks wudu?', 'hello how do I pray', 'السلام عليكم، كيف أتوضأ؟']) assert.equal((await g.ask({ question: q })).mode, 'sources', q);
+});
+test('a list written on one line is split, and ordinary text is left alone', () => {
+  assert.equal(tidyLists('Begin so: 1. Wash [A:x]. 2. Rinse. 3. Wipe.'), 'Begin so:\n1. Wash [A:x].\n2. Rinse.\n3. Wipe.'); assert.equal(tidyLists('Causes: - Wind [A:x]. - Fainting.'), 'Causes:\n- Wind [A:x].\n- Fainting.');
+  for (const t of ['He was born in 570. 2. is odd', 'The night prayer is long - and good. It has 11 units.', 'One\n\nTwo']) assert.equal(tidyLists(t), t);
+});
+test('the same hadith is never offered twice', () => { const r = library.retrieve({ questions: ['actions are judged by intentions'] }).filter((x) => x.kind === 'hadith').map((x) => library.card(x, 'en').label).filter((l) => /\d/.test(l)); assert.equal(new Set(r).size, r.length); assert.ok(r.some((l) => /Bukhari 1;/.test(l))); });
 
 // ---------- Mail
 const Q = { question: 'I would like help with a family matter.', consent: true, elapsed: 9000 };

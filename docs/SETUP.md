@@ -17,6 +17,7 @@ The old key was public on GitHub. Open [Google AI Studio, API keys](https://aist
 
 1. In [AI Studio](https://aistudio.google.com/apikey), create a new key in a project used only for this website.
 2. Turn on billing for the project. Google's [terms](https://ai.google.dev/gemini-api/terms) require the paid service if you offer the Guide to people in the UK, the European Economic Area or Switzerland. On the unpaid service Google may also use what people type to improve its products, which is wrong for religious questions.
+   You can tell which service a key uses from its limits. A free key answers only about 7 questions a minute for all visitors together (15 requests a minute, and each question needs two), and then shows sources without a written answer.
 3. Set a budget alert in Google Cloud Billing. An alert only warns you. The hard limit is `GUIDE_DAILY_TOTAL` below.
 
 Google's terms also say the API may only be used by people aged 18 or over, and not in services likely to be used by under-18s. The Guide asks each visitor to confirm this.
@@ -83,5 +84,7 @@ Then run the Guide's question set with the real key. It asks 28 questions in Eng
 ```bash
 GEMINI_API_KEY=your-key node scripts/evaluate-guide.mjs
 ```
+
+On a free key add `--per-minute=6`, or most questions will hit Google's limit.
 
 The automatic checks catch broken behaviour. Please ask a knowledgeable person to read the answers before you announce the Guide.

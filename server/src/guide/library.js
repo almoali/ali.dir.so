@@ -84,8 +84,13 @@ export function createLibrary() {
     return [...merged.values()].sort((a, b) => b.score - a.score).slice(0, limit).map((r) => ({ ...r, id: type === 'A' ? `A:${r.id}` : `${type}${r.id}` }));
   }
 
+  // HadeethEnc has about 20 hadiths twice, worded slightly differently. Only one copy of each is offered.
+  const numbered = (id) => { const n = card(get(id), 'en').label; return /\d/.test(n) ? n : null; };
+  const first = new Map(); for (const h of byNumber.values()) { const n = numbered(`H${h}`); if (n && !first.has(n)) first.set(n, `H${h}`); }
+  const single = (id) => (id[0] === 'H' && get(id) ? first.get(numbered(id)) ?? id : id);
+
   function retrieve({ questions, quranQueries = [], hadithQueries = [], quranRefs = [], pinned = [] }) {
-    const ids = new Map(); const add = (id, coverage = 1) => { const r = get(id); if (r && !ids.has(r.id)) ids.set(r.id, coverage); };
+    const ids = new Map(); const add = (id, coverage = 1) => { const r = get(single(id)); if (r && !ids.has(r.id)) ids.set(r.id, coverage); };
     pinned.forEach((id) => add(id));
     const arts = search('A', questions, 3).filter((a) => a.coverage > 0.3);
     arts.forEach((a) => add(a.id, a.coverage));

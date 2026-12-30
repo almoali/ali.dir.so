@@ -2,13 +2,23 @@
 import { createLibrary } from './library.js';
 import { createChecker } from './check.js';
 import { PLANNER, PLAN_SCHEMA, ANSWER, ANSWER_SCHEMA, plannerInput, answerInput } from './prompts.js';
-import { CRISIS, CRISIS_AR, HARM, sensitivityOf, say } from './messages.js';
+import { CRISIS, CRISIS_AR, HARM, GREETING, GREETING_AR, sensitivityOf, say } from './messages.js';
 import { hasArabic, normalizeArabic } from '../lib/text.js';
 import { unavailable } from '../errors.js';
 
 const strings = (a, n, max) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim().slice(0, max)).slice(0, n) : []);
 const arabicFirst = (s) => (s.match(/[\u0621-\u064A]/g) ?? []).length > (s.match(/[A-Za-z]/g) ?? []).length;
 const SENSITIVE = PLAN_SCHEMA.properties.sensitivity.enum;
+
+/** The model sometimes writes a whole list on one line. Give each item its own. */
+export function tidyLists(text) {
+  if (typeof text !== 'string') return text;
+  return text.split('\n').map((line) => {
+    if (/(?:^|[:.!?\]]) *1\. \S/.test(line) && /[:.!?\]] +2\. \S/.test(line)) return line.replace(/([:.!?\]]) +(?=\d{1,2}\. \S)/g, '$1\n');
+    if ((line.match(/[:.!?\]] +[-*•] \S/g) ?? []).length > 1) return line.replace(/([:.!?\]]) +(?=[-*•] \S)/g, '$1\n');
+    return line;
+  }).join('\n');
+}
 
 export function createGuide({ gemini, library = createLibrary(), log = () => {} }) {
   const check = createChecker(library);
@@ -37,6 +47,7 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
     // Decided here, without sending the message anywhere.
     if (CRISIS.some((re) => re.test(question)) || CRISIS_AR.test(normalizeArabic(question))) { log({ mode: 'crisis' }); return crisis(lang0); }
     if (!gemini) throw unavailable('The Guide is not switched on yet.');
+    if (GREETING.test(question) || GREETING_AR.test(normalizeArabic(question))) return reply({ lang: lang0, text: say(lang0).greeting });
 
     stage('understanding');
     let plan; let planned = true;
@@ -68,7 +79,7 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
 
     stage('checking');
     const views = (Array.isArray(draft?.views) ? draft.views : []).filter((v) => v && typeof v.who === 'string' && typeof v.view === 'string').slice(0, 6);
-    const { texts: [text, ...viewTexts], used, stats } = check({ texts: [draft?.answer, ...views.map((v) => v.view)], sources, question, lang, personal });
+    const { texts: [text, ...viewTexts], used, stats } = check({ texts: [tidyLists(draft?.answer), ...views.map((v) => v.view)], sources, question, lang, personal });
     const soft = check({ texts: [...strings(draft?.unsupported, 4, 300), ...strings(draft?.follow_ups, 3, 120)], sources: [], question, lang, personal }).texts;
     const nUnsupported = strings(draft?.unsupported, 4, 300).length;
     log({ mode: 'answer', ms: Date.now() - started, sources: sources.length, ...stats, tokensIn: usage?.total_input_tokens, tokensOut: usage?.total_output_tokens });
