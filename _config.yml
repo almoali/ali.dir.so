@@ -5,6 +5,7 @@ exclude:
   - scripts
   - tests
   - docs
+  - evaluation
   - data
   - brand
   - node_modules

@@ -1,9 +1,9 @@
 import { esc, icon } from './html.mjs';
 
 export const SITE = 'https://ali.dir.so';
+/** Address of the server in server/. If yours is different, change it here, run `npm run build`, and publish. */
 export const API = 'https://ali-dir-so.onrender.com';
 export const CONTACT_EMAIL = 'admin@ali.dir.so';
-const YEAR = new Date().getUTCFullYear();
 
 const NAV = [
   { label: 'Learn', items: [
@@ -75,7 +75,7 @@ function footer() {
     </div>
     <div class="foot-base">
       <p class="founder">Founded by Ali Mohamed</p>
-      <p>© 2023–${YEAR} A.D.S Islam. Quran text from <a href="https://tanzil.net" rel="noopener external">Tanzil</a>, hadith from <a href="https://hadeethenc.com/en" rel="noopener external">HadeethEnc</a>.</p>
+      <p>© 2023 A.D.S Islam. Quran text from <a href="https://tanzil.net" rel="noopener external">Tanzil</a>, hadith from <a href="https://hadeethenc.com/en" rel="noopener external">HadeethEnc</a>.</p>
     </div>
   </div>
 </footer>`;
@@ -95,6 +95,7 @@ export function page({ path, title, description, body, scripts = [], schema, bod
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="ads-api" content="${API}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <title>${esc(full)}</title>

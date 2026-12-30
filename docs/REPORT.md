@@ -1,0 +1,109 @@
+# Report: December 2026 rebuild
+
+Comparison pictures: [desktop](images/before-after-desktop.jpg), [phone](images/before-after-mobile.jpg).
+
+## 1. Audit
+
+**Already excellent, and kept:** the emerald and gold identity, the star emblem, the Playfair headings, the line "Seek Knowledge, Find Peace.", the overall structure, all 114 surah addresses, and the humble tone of the Guide's instructions.
+
+**Urgent**
+
+| Problem | Result |
+|---|---|
+| Gemini key, sign-in secret and two user accounts were public on GitHub | Removed from the current files. The key must still be revoked. See [SECURITY.md](SECURITY.md) |
+| A.D.S Guide could not work: it used a retired Gemini model and an outdated library | Rebuilt |
+| The server published its own source files | Fixed |
+
+**Needed rebuilding**
+
+- The stray address `http://ali.dir.so/zoho-domain-verification.html` was printed above the homepage header.
+- The menu button did nothing on phones on seven pages, and the menu differed from page to page.
+- Search knew seven topics and answered in a pop-up box.
+- The Hijri date never appeared.
+- The contact form said "sent" even when sending failed.
+- Privacy Policy and Terms were empty links. Quiz and Fiqh said "Coming Soon".
+- Surah pages depended on other websites and used a copyrighted translation.
+- The Quran page heading was dark text on a dark background.
+- No descriptions for search engines, no sitemap, no "page not found" page, no labels for screen readers.
+
+**Corrected content:** the Ka'aba page said the inside is empty and unadorned, which is not accurate. Misspelt surah names were fixed. Claims without a source were removed or given one.
+
+**Unnecessary, removed:** 96 MB of Windows programs, an external cartoon mascot, unused style and script files. Everything can still be recovered from Git history.
+
+**Missing, now added:** see section 3.
+
+## 2. What was improved
+
+- One design on every page, light and dark, built from your colours, with new geometric patterns drawn from the emblem.
+- One menu everywhere, a bottom bar on phones, and a homepage that says what the site is, what you can learn, how the Guide works and why to trust it.
+- The Ka'aba model is labelled and can be turned with buttons, keyboard or finger. It stays still for people who ask for less motion.
+- Reading works without JavaScript. Pages open again offline after a visit.
+- Pages are lighter. The 11 main pages used to load 509 to 1,287 KB each, not counting fonts and icons from other websites. They now load 204 to 452 KB each, with fonts and icons included, before compression.
+- "Founded by Ali Mohamed" appears in the footer of every page and on the About page.
+
+| | Before | After |
+|---|---|---|
+| Homepage | Eight identical cards and a search that rarely found anything | One clear message, search, Guide, and today's date and next prayer |
+| Quran | A list, then text loaded from other sites | Search, juz, bookmarks, two translations, audio, reading place remembered |
+| Guide | Login required, then an error | No login. Answers with checked sources beside them |
+| Phone | Broken menu, search button cut off | Bottom bar, nothing cut off from 320 pixels wide |
+
+## 3. New features
+
+- **A.D.S Guide** in English and Arabic. See [GUIDE.md](GUIDE.md).
+- **Private questions** to the administration, with clear consent.
+- **Quran reader** with two translations, audio and bookmarks.
+- **Hadith library:** 2,328 graded hadiths in Arabic and English, with search and links to verify.
+- **Search** across Quran, hadith, articles and duas. It understands different spellings and Arabic.
+- **Prayer times** worldwide, qibla, monthly table, and reminders through your own calendar.
+- **Duas and adhkar:** 38, each with its source and a counter.
+- **Quiz:** 60 questions on three levels, each explained.
+- **30-day introduction** for beginners, and fiqh basics that name the differences between the schools.
+- **Hijri calendar**, Ramadan page and fasting log.
+- **My journey:** prayers, fasts, reading and intentions, private to the device. No points, no streak pressure.
+- **Optional accounts** to sync progress, built and switched off.
+- **Installable** on phones from the browser.
+
+## 4. Test results (30 December 2026)
+
+| Checks | Result |
+|---|---|
+| Server: limits, consent, invented references, Gemini failures, accounts | 50 of 50 pass |
+| Website: every internal link, sources, dates, prayer times, titles, no secrets | 21 of 21 pass |
+| Features in a real browser, including the Guide's screens | 25 of 25 pass |
+| 27 page types, each on five combinations of size and theme, with automatic accessibility checks | 27 of 27 pass |
+
+Prayer times were compared with a published almanac and qibla directions with known bearings.
+
+**Not tested, because it was not possible from the workspace:**
+
+- Real answers from Gemini. The Guide was tested with a stand-in that returned both good and deliberately bad answers. No real key was available.
+- Real email, the live server and a real hosted database.
+- Recitation audio, which comes from a website that was not reachable.
+- The live website, real phones and screen readers. A test browser stood in for phones.
+
+## 5. Known limits
+
+- No article has been reviewed by a scholar yet, and every article says so.
+- The Guide proves that a source exists and is quoted exactly. It cannot prove that the AI understood it.
+- 880 of the 2,328 hadiths have no number, because none could be matched safely.
+- The Saheeh International file does not state its version. See [SOURCES.md](SOURCES.md).
+- The website itself is in English. Only the Guide, the Quran, the hadith and the duas include Arabic.
+- Tafsir is linked, not included.
+- Hijri dates follow the Umm al-Qura calendar and can differ by a day from a local moon sighting.
+- Browser reminders at exact prayer times are not reliable, so the site offers a calendar file instead.
+- On the free server plan the first question after a quiet spell takes up to a minute.
+
+## 6. What needs you
+
+| | What | Why |
+|---|---|---|
+| 1 | Revoke the old Gemini key | It is public |
+| 2 | A new Gemini key with billing | Switches on the Guide |
+| 3 | Resend account and DNS records for ali.dir.so | Switches on private questions |
+| 4 | A server on Render from `render.yaml` | Runs both |
+| 5 | A qualified person to review the articles and real Guide answers | Trust |
+| 6 | Approval to publish | Merging to `main` puts the new website live |
+| 7 | Later: donation details, legal check, audio permission, database for accounts | Only for those features |
+
+Steps are in [SETUP.md](SETUP.md).

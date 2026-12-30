@@ -56,7 +56,7 @@ export function createLibrary() {
       const { h } = r; const [first] = h.refs;
       return { kind: 'hadith', label: ar ? (h.refs.map((x) => `${COLLECTION_AR[x.collection]} ${x.number}`).join('؛ ') || h.attributionAr) : hadithCitation(h), short: first ? (ar ? `${COLLECTION_AR[first.collection]} ${first.number}` : `${SHORT[first.collection]} ${first.number}`) : (ar ? 'حديث' : 'Hadith'), ar: h.ar, en: h.en, grade: h.grade, gradeText: ar ? h.gradeAr : h.gradeOriginal, credit: `Text and grading: HadeethEnc.com, English ${version}.`, url: `/hadith?id=${h.id}`, verify: first?.url ?? h.url, verifyName: first ? 'Sunnah.com' : 'HadeethEnc.com' };
     }
-    return { kind: 'article', label: r.a.title, short: r.a.title.length > 26 ? 'Our article' : r.a.title, ar: '', en: r.a.summary, credit: r.a.reviewedBy ? `Reviewed by ${r.a.reviewedBy}.` : 'A.D.S Islam article. Not yet reviewed by a scholar.', url: r.a.url };
+    return { kind: 'article', label: r.a.title, short: r.a.title.length > 26 ? 'Our article' : r.a.title, ar: '', en: r.a.summary, credit: r.a.reviewedBy ? `Reviewed by ${r.a.reviewedBy.name}, ${r.a.reviewedBy.date}.` : 'A.D.S Islam article. Not yet reviewed by a scholar.', url: r.a.url };
   }
 
   /** References the visitor typed themselves, split into ones we hold and ones we cannot verify. */

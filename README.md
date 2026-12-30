@@ -1,0 +1,58 @@
+# A.D.S Islam
+
+The website at [ali.dir.so](https://ali.dir.so) and the server behind A.D.S Guide.
+Founded by Ali Mohamed.
+
+| Folder | What it holds |
+|---|---|
+| `src/` | Page templates and all written content (articles, duas, quiz, 30-day introduction) |
+| `data/` | Quran and hadith source files, unchanged, with their licences and checksums |
+| `assets/` | Styles, scripts, fonts, images and generated data |
+| `server/` | The API: A.D.S Guide, private questions, contact form, optional accounts |
+| `tests/` | Website, browser and accessibility checks. Server checks are in `server/test/` |
+| `docs/` | Reports and setup guides |
+
+The `.html` files in the main folder and in `surahs/` are **generated**. Edit `src/`, then build. Changes made directly to those files are lost at the next build.
+
+## Work on it
+
+You need Node.js 22 or later.
+
+```bash
+npm install && npm --prefix server install
+```
+
+```bash
+npm run build
+```
+
+Website and server together, at http://localhost:3000 (copy `server/.env.example` to `server/.env` first if you want the Guide to answer):
+
+```bash
+npm --prefix server run dev
+```
+
+Checks:
+
+```bash
+npm test
+```
+
+```bash
+npm run test:browser
+```
+
+The browser checks also need Playwright with Chromium: `npm install --no-save playwright && npx playwright install chromium`.
+
+## Publish
+
+GitHub Pages serves the `main` branch, so merging to `main` publishes the website. The server runs separately on Render. See [docs/SETUP.md](docs/SETUP.md).
+
+## Documents
+
+- [REPORT.md](docs/REPORT.md): audit, what changed, new features, test results, known limits
+- [GUIDE.md](docs/GUIDE.md): how A.D.S Guide works and how references are checked
+- [SETUP.md](docs/SETUP.md): Gemini, email, server and accounts, step by step
+- [SOURCES.md](docs/SOURCES.md): Quran, hadith and other sources, with licences
+- [SECURITY.md](docs/SECURITY.md): security, privacy and the leaked key
+- [BUSINESS.md](docs/BUSINESS.md): running costs, income, apps and roadmap

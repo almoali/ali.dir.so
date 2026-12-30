@@ -13,6 +13,9 @@ services:
       # Entered by hand in the Render dashboard, never stored here.
       - key: GEMINI_API_KEY
         sync: false
+      # The most questions answered per day for all visitors together. This caps the Gemini bill.
+      - key: GUIDE_DAILY_TOTAL
+        value: "150"
       - key: RESEND_API_KEY
         sync: false
       - key: MAIL_FROM

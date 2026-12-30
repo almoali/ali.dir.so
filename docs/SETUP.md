@@ -1,0 +1,87 @@
+# Setup
+
+The website works without any of this. Each part below switches on one feature. Until it is set up, the website says so plainly and offers something that does work.
+
+| Feature | Needs | Until then |
+|---|---|---|
+| A.D.S Guide | Gemini key | Shows matching sources from the library, without an AI answer |
+| Private questions | Resend key and `MAIL_FROM` | Says it was not sent and offers a ready-made email |
+| Contact form | Resend key and `MAIL_FROM` | Uses the existing Web3Forms service |
+| Accounts | Database, secret and email | Progress stays on the visitor's device |
+
+## 1. Revoke the old Gemini key first
+
+The old key was public on GitHub. Open [Google AI Studio, API keys](https://aistudio.google.com/apikey), delete that key, then check the project's usage for anything you do not recognise. See [SECURITY.md](SECURITY.md).
+
+## 2. Create a new Gemini key
+
+1. In [AI Studio](https://aistudio.google.com/apikey), create a new key in a project used only for this website.
+2. Turn on billing for the project. Google's [terms](https://ai.google.dev/gemini-api/terms) require the paid service if you offer the Guide to people in the UK, the European Economic Area or Switzerland. On the unpaid service Google may also use what people type to improve its products, which is wrong for religious questions.
+3. Set a budget alert in Google Cloud Billing. An alert only warns you. The hard limit is `GUIDE_DAILY_TOTAL` below.
+
+Google's terms also say the API may only be used by people aged 18 or over, and not in services likely to be used by under-18s. The Guide asks each visitor to confirm this.
+
+## 3. Start the server on Render
+
+The website expects the server at `https://ali-dir-so.onrender.com`. If yours has another address, change `API` in `src/layout.mjs`, run `npm run build` and publish.
+
+- **New service:** in Render choose New, then Blueprint, and select this repository. `render.yaml` fills in everything except the secrets.
+- **Existing service:** set the build command to `cd server && npm ci --omit=dev`, the start command to `cd server && npm start`, and the health check path to `/api/health`.
+
+Under Environment, add:
+
+| Name | Value |
+|---|---|
+| `GEMINI_API_KEY` | Your new key |
+| `RESEND_API_KEY` | From step 4 |
+| `MAIL_FROM` | `A.D.S Islam <website@ali.dir.so>`, once step 4 is done |
+| `MAIL_TO` | `admin@ali.dir.so` |
+
+Optional settings:
+
+| Name | Default | Meaning |
+|---|---|---|
+| `GUIDE_DAILY_TOTAL` | 500 (`render.yaml` sets 150) | Most questions answered per day for everyone. This caps your bill. |
+| `GUIDE_DAILY_PER_VISITOR` | 30 | Per visitor, per day |
+| `GUIDE_PER_MINUTE` | 6 | Per visitor, per minute |
+| `GEMINI_ANSWER_MODEL` | `gemini-3.8-flash` | Writes the answer |
+| `GEMINI_PLANNER_MODEL` | `gemini-3.5-flash-lite` | Works out what is being asked |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used if the answer model is unavailable |
+
+Never put a key in the code, in a GitHub issue or in a chat. `server/.env` is ignored by Git and is only for your own computer.
+
+The free Render plan sleeps after 15 minutes without visitors, and the first question then takes up to a minute. The website tells people when this happens. The Starter plan stays awake.
+
+## 4. Email
+
+1. Create a [Resend](https://resend.com) account and add the domain `ali.dir.so`.
+2. Resend shows a few DNS records. Add them where the domain's DNS is managed. Your current mail provider keeps working: these records are only for sending. If an SPF record already exists for the same name, merge them instead of adding a second one.
+3. When Resend shows the domain as verified, create an API key with sending access only.
+4. Add `RESEND_API_KEY` and `MAIL_FROM` in Render.
+5. Send yourself a test from `/contact#private` and check that it arrives, including in the spam folder.
+
+## 5. Accounts (optional)
+
+Only needed if people should see their progress on more than one device.
+
+1. Create a Postgres database, for example the free plan at [Neon](https://neon.com). Copy the pooled connection address.
+2. Add `DATABASE_URL` in Render.
+3. `ACCOUNT_SECRET` is created for you by `render.yaml`. For an existing service, make one with:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+Tables are created on the first start. Email (step 4) must be working, because sign-in codes are emailed.
+
+## 6. Check that it works
+
+`https://your-server-address/api/status` lists each feature as `true` or `false`.
+
+Then run the Guide's question set with the real key. It asks 28 questions in English and Arabic, including attempts to make it invent hadith, and writes the answers to `evaluation/latest.md`:
+
+```bash
+GEMINI_API_KEY=your-key node scripts/evaluate-guide.mjs
+```
+
+The automatic checks catch broken behaviour. Please ask a knowledgeable person to read the answers before you announce the Guide.

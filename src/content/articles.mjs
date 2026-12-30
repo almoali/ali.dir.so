@@ -4,7 +4,8 @@
 //   {{q:2:255}}  {{h:3313}}   a full source block (Arabic, translation, reference, link)
 //   [[q:5:6]]    [[h:3313]]   an inline reference
 //   > differ: …               a "Where scholars differ" note
-// A reference that does not exist stops the build. `reviewedBy` stays null until a qualified person signs the article off.
+// A reference that does not exist stops the build. Add `reviewedBy: { name, role, date }` to an
+// article only after a qualified person has read and approved it. The page and the Guide then name them.
 
 export const articles = [
   // ───────────────────────────── About Islam

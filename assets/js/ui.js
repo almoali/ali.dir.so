@@ -20,7 +20,8 @@ export function load(path) {
   return cache.get(path);
 }
 // The live website calls the API on Render. Anywhere else (local, preview) the API shares the page's origin.
-export const API = /(^|\.)ali\.dir\.so$|\.github\.io$/.test(location.hostname) ? 'https://ali-dir-so.onrender.com' : '';
+// The live website talks to the server named in src/layout.mjs. Anywhere else, the server that sent the page.
+export const API = /(^|\.)ali\.dir\.so$|\.github\.io$/.test(location.hostname) ? document.querySelector('meta[name="ads-api"]').content : '';
 export async function api(path, { method = 'GET', body, token, timeout = 60000 } = {}) {
   const res = await fetch(`${API}/api${path}`, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(timeout) });
   let json = null;
