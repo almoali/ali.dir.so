@@ -1,6 +1,6 @@
 // Offline support. Pages, styles and scripts come from the network first, so they always match each other.
 // Fonts and images come from the cache first.
-const VERSION = 'de415a85add7';
+const VERSION = '2eb32c5c4b3e';
 const SHELL = ["/","/aboutquran","/prayer","/duas","/journey","/learn","/404.html","/assets/css/site.css","/assets/js/theme.js","/assets/js/site.js","/assets/js/store.js","/assets/img/icons.svg","/assets/img/emblem-96.webp","/assets/fonts/inter-latin.woff2","/assets/fonts/playfair-latin.woff2","/assets/fonts/amiri-quran.woff2"];
 const CACHE = `ads-${VERSION}`;
 const DATA = 'ads-data-1';

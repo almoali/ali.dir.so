@@ -5,7 +5,7 @@ import { start, guideWith, plan, draft, events, library, closeAll } from './help
 import { createMailer } from '../src/mail.js';
 import { createAccounts } from '../src/accounts.js';
 import { createGemini } from '../src/guide/gemini.js';
-import { createGuide, tidyLists } from '../src/guide/guide.js';
+import { createGuide, tidyLists, dropRepeatedViews } from '../src/guide/guide.js';
 
 const SITE = { origin: 'https://ali.dir.so' };
 const ask = (s, question, more = {}, headers = SITE) => s.call('POST', '/api/guide', { question, adult: true, ...more }, headers);
@@ -106,6 +106,18 @@ test('the same hadith is never offered twice', () => { const r = library.retriev
 
 test('abuse and doubt always bring fitting sources, and a lost ﷺ is restored', async () => {
   for (const [sensitivity, want] of [['abuse', 'H6391'], ['doubt', 'H65011']]) { let given; const gemini = { plan: async () => ({ data: plan({ sensitivity }) }), answer: async ({ input }) => { given = input; return { data: draft({ answer: `The Prophet _ was gentle with people in every situation [${want}].` }) }; } }; const a = await createGuide({ gemini, library }).ask({ question: 'something unrelated in wording' }); assert.ok(given.includes(want), want); assert.match(a.text, /Prophet ﷺ was gentle/); assert.ok(a.scholar); }
+});
+
+test('a surah asked for by name, and the basics, always bring their own sources', async () => {
+  const given = async (q) => { let got; const gemini = { plan: async () => ({ data: plan({ standalone_question: q }) }), answer: async ({ input }) => { got = input; return { data: draft({ answer: 'x' }) }; } }; await createGuide({ gemini, library }).ask({ question: q }); return got; };
+  assert.match(await given('ما معنى سورة الإخلاص؟'), /Q112:1-4/); assert.match(await given('Explain Surat an-Nas'), /Q114:1-6/); assert.match(await given('Explain Surah Al-Kahf'), /Q18:1-10/);
+  for (const q of ['What are the five pillars of Islam?', 'ما هي أركان الإسلام؟']) assert.match(await given(q), /H66512[\s\S]*A:pillar-sawm/);
+  assert.match(await given('What are the six pillars of faith?'), /A:faith-decree/);
+});
+test('the schools are listed once', () => {
+  const views = [{ who: "Shafi'i and Hanbali schools", view: 'Raise' }, { who: 'Hanafi school', view: 'Do not' }];
+  assert.equal(dropRepeatedViews("Scholars differ.\n\n- The Shafi'i school raises them\n- The Hanafi school does not\n\nBoth are valid.", views), 'Scholars differ.\n\nBoth are valid.');
+  assert.equal(dropRepeatedViews('Do this:\n- Pray\n- Fast', views), 'Do this:\n- Pray\n- Fast');
 });
 
 // ---------- Mail

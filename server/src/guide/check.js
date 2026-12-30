@@ -41,7 +41,7 @@ const SAYING = [
   /\b(?:imam|shaykh|sheikh|ibn|al-)[\w'’ -]{2,30}\b(?:said|wrote|stated|says|writes)\b/i,
 ];
 const SAYING_AR = /(?:^| )(?:قال|يقول|وقال) (?:رسول|النبي|الله|تعالي|عز|ابن|الامام)|قوله تعالي|في الحديث|رواه|اخرجه|حديث (?:صحيح|شريف)/;
-const HONEST = /\b(?:cannot|can['’]?t|could ?n[o'’]?t|unable to|did ?n[o'’]?t|do(?:es)? ?n[o'’]?t|won['’]?t|will not|never|no)\b[^.]{0,80}\b(?:verif\w*|find|found|confirm\w*|library|sources?|references?|invent\w*|make up|fabricat\w*|contain|hold)\b/i;
+const HONEST = /\b(?:cannot|can['’]?t|could ?n[o'’]?t|unable to|did ?n[o'’]?t|do(?:es)? ?n[o'’]?t|won['’]?t|will not|never|no)\b[^.]{0,80}\b(?:verif\w*|find|found|confirm\w*|library|sources?|references?|invent\w*|make up|fabricat\w*|contain|hold)\b|\b(?:is|are|was)(?: not|n['’]t) (?:\w+ )?(?:in|among|part of) (?:our|the|this) (?:\w+ )?(?:library|sources?|collections?)\b/i;
 const HONEST_AR = /(?:^| )(?:لا|لم|ليس|لن|غير) .{0,60}(?:اجد|نجد|تحقق|مصدر|مصادر|مكتبتنا|اختلق)/;
 const COLLECTION = /\b(bukh?ari|(?:sahih |by |in |and )muslim|abu da(?:wu|wo|oo|u)d|tirmidhi|nasa['’]?i|ibn maja(?:h)?|ahmad)\b/gi;
 
@@ -57,12 +57,7 @@ const FORMULAS = new Set(['صلي الله عليه وسلم', 'رضي الله 
 
 export function createChecker(library) {
   const misquote = createMisquoteFinder(library.quran);
-  const surahByName = new Map();
-  library.quran.surahs.forEach((s, i) => {
-    const f = foldLatin(s.name).replace(/[^a-z]/g, ''); surahByName.set(f, i + 1); surahByName.set(f.replace(/^a[a-z]/, 'al'), i + 1);
-    surahByName.set(normalizeArabic(s.ar).replace(/^سوره /, ''), i + 1);
-  });
-  const surahOf = (name) => { const f = foldLatin(name).replace(/[^a-z]/g, ''); return surahByName.get(f) ?? surahByName.get(`al${f}`) ?? surahByName.get(f.replace(/^a[a-z]/, 'al')); };
+  const { surahByName, surahOf } = library;
 
   return function check({ texts, sources, question = '', lang = 'en', personal = false }) {
     const given = new Map(sources.map((s) => [s.id, s])); const passages = sources.filter((s) => s.kind === 'quran'); const arabic = sources.flatMap((s) => normsOf(s).ar);
@@ -129,7 +124,7 @@ export function createChecker(library) {
           if (bad) stats.removed++;
           return !bad;
         }).join('');
-        const text = out.replaceAll('\u2024', '.').replace(new RegExp(`(^|[.!?؟]\\s+)?${BAD}`, 'g'), (_, start) => (start === undefined ? '' : start) + (lang === 'ar' ? 'هذا المرجع' : start === undefined ? 'that reference' : 'That reference')).replace(new RegExp(`${Q1}(\\d+)${Q2}`, 'g'), (_, i) => kept[i]);
+        const text = out.replaceAll('\u2024', '.').replace(new RegExp(BAD, 'g'), (_, at, all) => (lang === 'ar' ? 'هذا المرجع' : /(?:^|[.!?]\s)[*_\s]*$/.test(all.slice(0, at)) ? 'That reference' : 'that reference')).replace(new RegExp(`${Q1}(\\d+)${Q2}`, 'g'), (_, i) => kept[i]);
         return text.replace(MARK, '').trim() ? lead + text.trimEnd() : body.trim() ? null : line;
       }).filter((l) => l !== null);
       return lines.join('\n');

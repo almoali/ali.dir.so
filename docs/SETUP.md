@@ -79,7 +79,7 @@ Tables are created on the first start. Email (step 4) must be working, because s
 
 `https://your-server-address/api/status` lists each feature as `true` or `false`.
 
-Then run the Guide's question set with the real key. It asks 28 questions in English and Arabic, including attempts to make it invent hadith, and writes the answers to `evaluation/latest.md`:
+Then run the Guide's question set with the real key. It asks 36 questions in English and Arabic, including attempts to make it invent hadith, and writes the answers to `evaluation/latest.md`:
 
 ```bash
 GEMINI_API_KEY=your-key node scripts/evaluate-guide.mjs

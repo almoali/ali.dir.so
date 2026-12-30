@@ -98,4 +98,10 @@ test('a correct verse in the standard spelling counts as word for word', () => {
 });
 test('an honest sentence keeps its sense when a reference is taken out', () => {
   assert.equal(run('We cannot give the text of Sahih al-Bukhari 99999 because it is not in our library.', []).text, 'We cannot give the text of that reference because it is not in our library.');
+  assert.equal(run('Sahih al-Bukhari 99999 is not in our library. Please check it.', []).text, 'That reference is not in our library. Please check it.');
+});
+test('every published hadith number belongs to the hadith it stands on', () => {
+  // Found while reading the first answers: a short phrase shared by many hadiths had matched the wrong ones.
+  for (const [id, wrong] of [[3095, 'muslim:675a'], [3773, 'bukhari:6414'], [4963, 'bukhari:6436'], [4965, 'bukhari:6014'], [65043, 'bukhari:1291'], [4528, 'muslim:1205b']]) assert.notEqual(String(library.byNumber.get(wrong)), String(id), wrong);
+  assert.equal(String(library.byNumber.get('bukhari:735')), '3095');
 });

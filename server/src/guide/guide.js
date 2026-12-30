@@ -3,7 +3,7 @@ import { createLibrary } from './library.js';
 import { createChecker } from './check.js';
 import { PLANNER, PLAN_SCHEMA, ANSWER, ANSWER_SCHEMA, plannerInput, answerInput } from './prompts.js';
 import { CRISIS, CRISIS_AR, HARM, GREETING, GREETING_AR, sensitivityOf, say } from './messages.js';
-import { hasArabic, normalizeArabic } from '../lib/text.js';
+import { foldLatin, hasArabic, normalizeArabic } from '../lib/text.js';
 import { unavailable } from '../errors.js';
 
 const strings = (a, n, max) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim().slice(0, max)).slice(0, n) : []);
@@ -13,7 +13,7 @@ const SENSITIVE = PLAN_SCHEMA.properties.sensitivity.enum;
 /** The model sometimes writes a whole list on one line. Give each item its own. */
 export function tidyLists(text) {
   if (typeof text !== 'string') return text;
-  return text.replace(/\b(Prophet(?: Muhammad)?|Messenger(?: of Allah)?) _(?=[ ,.])/g, '$1 ﷺ').split('\n').map((line) => {
+  return text.replace(/\b(Prophet(?: Muhammad)?|Messenger(?: of Allah)?) [^\w\s.,;:!?'"’“”()[\]\-–—*ﷺ](?=[ ,.])|\b(Prophet(?: Muhammad)?|Messenger(?: of Allah)?) _(?=[ ,.])/g, '$1$2 ﷺ').split('\n').map((line) => {
     if (/(?:^|[:.!?\]]) *1\. \S/.test(line) && /[:.!?\]] +2\. \S/.test(line)) return line.replace(/([:.!?\]]) +(?=\d{1,2}\. \S)/g, '$1\n');
     if ((line.match(/[:.!?\]] +[-*•] \S/g) ?? []).length > 1) return line.replace(/([:.!?\]]) +(?=[-*•] \S)/g, '$1\n');
     return line;
@@ -25,6 +25,21 @@ const COMFORT = {
   abuse: ['H6391', 'H4711', 'H5792', 'Q4:19', 'Q30:21'], // the Prophet never struck a woman; no harm; the best to their wives; live with them in kindness
   doubt: ['H65011', 'H65013', 'H58144', 'Q2:286'], // the Companions had such thoughts too; what to do; passing thoughts are forgiven
 };
+
+// Basic questions with a settled set of sources.
+const BASICS = [
+  [/\bpillars?\b[^.?!]{0,20}\bislam\b|\bislam\b[^.?!]{0,20}\bpillars?\b/i, /اركان الاسلام/, ['H66512', 'A:pillar-shahadah', 'A:pillar-salah', 'A:pillar-zakat', 'A:pillar-sawm', 'A:pillar-hajj']],
+  [/\b(?:pillars?|articles?)\b[^.?!]{0,12}\b(?:faith|iman)\b/i, /اركان الايمان/, ['H4563', 'Q2:285', 'A:faith-allah', 'A:faith-angels', 'A:faith-books', 'A:faith-messengers', 'A:faith-last-day', 'A:faith-decree']],
+];
+const basics = (q) => BASICS.filter(([en, ar]) => en.test(q) || ar.test(normalizeArabic(q))).flatMap(([, , ids]) => ids);
+
+/** When the schools are listed under "views", the same list is not needed again in the answer. */
+export function dropRepeatedViews(answer, views) {
+  if (typeof answer !== 'string' || views.length < 2) return answer;
+  const names = views.map((v) => (foldLatin(v.who).match(/[a-z]{4,}/g) ?? []).filter((w) => !/^(?:school|schools|some|many|most|scholars?|the)$/.test(w))).filter((n) => n.length);
+  const repeated = (line) => /^\s*(?:[-*•]|\d+[.)])\s/.test(line) && names.some((n) => n.some((w) => foldLatin(line).slice(0, 70).includes(w)));
+  const lines = answer.split('\n'); return lines.filter(repeated).length > 1 ? lines.filter((l) => !repeated(l)).join('\n').replace(/\n{3,}/g, '\n\n') : answer;
+}
 
 export function createGuide({ gemini, library = createLibrary(), log = () => {} }) {
   const check = createChecker(library);
@@ -67,7 +82,7 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
     stage('searching');
     const asked = library.askedFor(question);
     const missing = asked.missing.slice(0, 3).map((m) => (m.type === 'surah' ? t.noSurah(m.label) : m.type === 'quran' ? (Number(m.label.split(':')[0]) > 114 || Number(m.label.split(':')[0]) < 1 ? t.noSurah(m.label.split(':')[0]) : t.noVerse(m.label)) : t.unknownHadith(m.label)));
-    const sources = library.retrieve({ questions: [plan.standalone_question, ...(question === plan.standalone_question ? [] : [question]), ...plan.search_en, ...plan.search_ar], quranRefs: plan.quran_refs, pinned: [...asked.found, ...(COMFORT[plan.sensitivity] ?? [])] });
+    const sources = library.retrieve({ questions: [plan.standalone_question, ...(question === plan.standalone_question ? [] : [question]), ...plan.search_en, ...plan.search_ar], quranRefs: plan.quran_refs, pinned: [...asked.found, ...basics(`${question}\n${plan.standalone_question}`), ...(COMFORT[plan.sensitivity] ?? [])] });
     const personal = plan.sensitivity !== 'none';
     const notices = [...missing];
     if (HARM.test(question) || plan.sensitivity === 'abuse') notices.unshift(t.abuse);
@@ -85,7 +100,7 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
 
     stage('checking');
     const views = (Array.isArray(draft?.views) ? draft.views : []).filter((v) => v && typeof v.who === 'string' && typeof v.view === 'string').slice(0, 6);
-    const { texts: [text, ...viewTexts], used, stats } = check({ texts: [tidyLists(draft?.answer), ...views.map((v) => v.view)], sources, question, lang, personal });
+    const { texts: [text, ...viewTexts], used, stats } = check({ texts: [dropRepeatedViews(tidyLists(draft?.answer), views), ...views.map((v) => v.view)], sources, question, lang, personal });
     const soft = check({ texts: [...strings(draft?.unsupported, 4, 300), ...strings(draft?.follow_ups, 3, 120)], sources: [], question, lang, personal }).texts;
     const nUnsupported = strings(draft?.unsupported, 4, 300).length;
     log({ mode: 'answer', ms: Date.now() - started, sources: sources.length, ...stats, tokensIn: usage?.total_input_tokens, tokensOut: usage?.total_output_tokens, tokensThought: usage?.total_thought_tokens });
@@ -93,7 +108,8 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
     // Too little left after checking, so show the evidence instead of a broken answer.
     if (text.replace(/\[\[\d+\]\]|\W/g, '').length < 40 && !(hasArabic(text) && normalizeArabic(text).length > 30)) return reply({ mode: 'sources', lang, sources: closest(), scholar, notice: [...notices, stats.removed ? t.removed : '', t.sourcesOnly].filter(Boolean).join(' ') });
     if (stats.removed || stats.badMarkers) notices.push(t.removed);
-    if (draft.enough_sources === false || !used.length) notices.push(t.noSources);
+    // Said once, and not where a warning or "that reference does not exist" already explains it.
+    if (!notices.length || stats.removed) { if (!used.length) notices.push(t.noSources); else if (draft.enough_sources === false) notices.push(t.partly); }
     const keptViews = views.map((v, i) => ({ who: v.who.replace(/\[[^\]]*\]/g, '').trim().slice(0, 90), view: viewTexts[i] })).filter((v) => v.view && v.who);
     let standing = ['agreed', 'majority', 'differ', 'unclear'].includes(draft.standing) ? draft.standing : null;
     if (keptViews.length > 1 && standing === 'agreed') standing = 'differ';

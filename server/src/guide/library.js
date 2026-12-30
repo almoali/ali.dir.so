@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { loadQuran, loadHadith, hadithCitation, COLLECTIONS } from '../lib/corpus.js';
 import { SearchIndex } from '../lib/search.js';
-import { foldLatin } from '../lib/text.js';
+import { foldLatin, normalizeArabic } from '../lib/text.js';
 
 const COLLECTION_WORDS = [['bukhari', 'bukh?ar[iy]'], ['muslim', 'muslim'], ['abudawud', "ab[iu] ?da(?:wu|wo|oo|u)d"], ['tirmidhi', 'tirmi(?:dh|z|d)[iy]'], ['nasai', "nasa['’]?[iy]"], ['ibnmajah', 'ibn ?maja(?:h)?'], ['malik', 'muwatta(?: malik)?']];
 const SHORT = { bukhari: 'al-Bukhari', muslim: 'Muslim', abudawud: 'Abu Dawud', tirmidhi: 'at-Tirmidhi', nasai: 'an-Nasa’i', ibnmajah: 'Ibn Majah', malik: 'Muwatta Malik' };
@@ -59,6 +59,21 @@ export function createLibrary() {
     return { kind: 'article', label: r.a.title, short: r.a.title.length > 26 ? 'Our article' : r.a.title, ar: '', en: r.a.summary, credit: r.a.reviewedBy ? `Reviewed by ${r.a.reviewedBy.name}, ${r.a.reviewedBy.date}.` : 'A.D.S Islam article. Not yet reviewed by a scholar.', url: r.a.url };
   }
 
+  // Surahs by name: "Al-Ikhlas", "Ikhlas", "Surat an-Nas", "سورة الإخلاص".
+  const surahByName = new Map();
+  quran.surahs.forEach((s, i) => {
+    const f = foldLatin(s.name).replace(/[^a-z]/g, ''); surahByName.set(f, i + 1); surahByName.set(f.replace(/^a[a-z]/, 'al'), i + 1);
+    surahByName.set(normalizeArabic(s.ar).replace(/^سوره /, ''), i + 1);
+  });
+  const surahOf = (name) => { const f = foldLatin(name).replace(/[^a-z]/g, ''); return surahByName.get(f) ?? surahByName.get(`al${f}`) ?? surahByName.get(f.replace(/^a[a-z]/, 'al')); };
+  /** Surahs a question names without a verse number, as a passage: the whole surah if short, else its opening. */
+  function namedSurahs(text) {
+    const out = new Set(); const add = (n) => { if (n) out.add(`Q${n}:1-${Math.min(quran.surahs[n - 1].verses, 10)}`); };
+    for (const m of text.normalize('NFKC').matchAll(/\b(?:surah?|surat|soorah?|chapter)\s+((?:[A-Za-z]+[-'’ ]){0,2}[A-Za-z'’]+)/gi)) { const w = m[1].split(/\s+/); add(surahOf(w.slice(0, 2).join(' ')) ?? surahOf(w[0]) ?? surahOf(w.join(' '))); }
+    for (const m of normalizeArabic(text).matchAll(/(?:^| )(?:ال|ل|ب)?سوره ([\u0621-\u064A]+)(?: ([\u0621-\u064A]+))?/g)) add(surahByName.get(`${m[1]} ${m[2]}`) ?? surahByName.get(m[1]) ?? surahByName.get(`ال${m[1]}`));
+    return [...out];
+  }
+
   /** References the visitor typed themselves, split into ones we hold and ones we cannot verify. */
   function askedFor(text) {
     const found = new Set(); const missing = []; const latin = text.normalize('NFKC');
@@ -71,6 +86,7 @@ export function createLibrary() {
       if (/\b(?:at|by|around|until|from|till|before|after)\s*$/i.test(nonQuran.slice(0, m.index)) && /^\s*\d/.test(m[0])) continue; // a clock time
       const ref = `${Number(m[1])}:${Number(m[2])}${m[3] ? `-${Number(m[3])}` : ''}`; const r = get(`Q${ref}`); if (r) found.add(r.id); else missing.push({ type: 'quran', label: ref }); }
     for (const m of nonQuran.matchAll(/\bsurah?\s+(\d{1,4})\b(?!\s?:)/gi)) if (Number(m[1]) < 1 || Number(m[1]) > 114) missing.push({ type: 'surah', label: m[1] });
+    if (![...found].some((id) => id[0] === 'Q')) namedSurahs(latin).slice(0, 2).forEach((id) => found.add(id));
     return { found: [...found], missing };
   }
 
@@ -101,5 +117,5 @@ export function createLibrary() {
     search('Q', [...questions, ...quranQueries], 6).filter((r) => r.coverage > 0.25).forEach((r) => add(r.id, r.coverage));
     return [...ids].map(([id, coverage]) => ({ ...get(id), coverage }));
   }
-  return { get, card, askedFor, retrieve, search, quran, hadith, articles, byNumber };
+  return { get, card, askedFor, surahByName, surahOf, retrieve, search, quran, hadith, articles, byNumber };
 }

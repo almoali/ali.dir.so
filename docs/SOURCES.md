@@ -9,7 +9,7 @@ Visitors see a plain version of this at `/sources`.
 | Quran, English | Saheeh International through QuranEnc.com | Free to republish unchanged with credit and version | See the note below |
 | Quran, English | Marmaduke Pickthall, 1930 | Public domain | Nothing |
 | Hadith | HadeethEnc.com, English 1.25.0, 2,328 hadiths | Free to republish unchanged. Full terms in `data/hadith/TERMS.md` | Credit, show the version, keep up with new versions, no unsuitable adverts beside it |
-| Hadith numbers | Matched by us against the Arabic text of the collections | Our work | 1,448 matched. The rest show the collection only |
+| Hadith numbers | Matched by us against the Arabic text of the collections | Our work | 1,420 matched, by wording and by the Companion who reports it. The rest show the collection only |
 | Recitation | Mishary Alafasy through cdn.islamic.network | Free for personal and educational use | **Ask permission before earning money from the site** |
 | Tafsir | Links to Quran.com | Links only, nothing copied | Nothing |
 | Prayer times, qibla | Adhan (MIT) | Open source | Keep the licence |
