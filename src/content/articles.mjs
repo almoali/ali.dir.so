@@ -274,7 +274,7 @@ Do not rush. The Prophet ﷺ told a man who prayed quickly to go back and pray, 
 
 If you are new and have not memorised the words yet, start now with what you can and keep learning. Praying beside someone experienced is the fastest way to learn.
 
-> differ: Recognised differences include where to place the hands while standing, whether to raise them when bowing [[h:3095]], whether to say *Ameen* aloud, and whether to recite al-Fatihah behind an imam. The prayer is valid in each school's way. Follow what you were taught, and do not argue over it.`,
+> differ: Recognised differences include where to place the hands while standing, whether to raise them again when bowing and rising [[h:3095]] (the Shafi’i and Hanbali schools do, the Hanafi school does not, and both views are reported among the Malikis), whether to say *Ameen* aloud, and whether to recite al-Fatihah behind an imam. The prayer is valid in each school's way. Follow what you were taught, and do not argue over it.`,
   },
   {
     id: 'what-invalidates-salah', page: 'fiqh', anchor: 'invalidates-salah', title: 'What invalidates salah?',

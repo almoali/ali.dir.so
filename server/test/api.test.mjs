@@ -104,6 +104,10 @@ test('a list written on one line is split, and ordinary text is left alone', () 
 });
 test('the same hadith is never offered twice', () => { const r = library.retrieve({ questions: ['actions are judged by intentions'] }).filter((x) => x.kind === 'hadith').map((x) => library.card(x, 'en').label).filter((l) => /\d/.test(l)); assert.equal(new Set(r).size, r.length); assert.ok(r.some((l) => /Bukhari 1;/.test(l))); });
 
+test('abuse and doubt always bring fitting sources, and a lost ﷺ is restored', async () => {
+  for (const [sensitivity, want] of [['abuse', 'H6391'], ['doubt', 'H65011']]) { let given; const gemini = { plan: async () => ({ data: plan({ sensitivity }) }), answer: async ({ input }) => { given = input; return { data: draft({ answer: `The Prophet _ was gentle with people in every situation [${want}].` }) }; } }; const a = await createGuide({ gemini, library }).ask({ question: 'something unrelated in wording' }); assert.ok(given.includes(want), want); assert.match(a.text, /Prophet ﷺ was gentle/); assert.ok(a.scholar); }
+});
+
 // ---------- Mail
 const Q = { question: 'I would like help with a family matter.', consent: true, elapsed: 9000 };
 test('a private question is emailed with only what was agreed', async () => {

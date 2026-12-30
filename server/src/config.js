@@ -9,7 +9,7 @@ export function readConfig(env = process.env) {
     origins: (text(env.ALLOWED_ORIGINS) ?? 'https://ali.dir.so,https://www.ali.dir.so').split(',').map((s) => s.trim()).filter(Boolean),
     gemini: {
       key: text(env.GEMINI_API_KEY),
-      answerModel: text(env.GEMINI_ANSWER_MODEL) ?? 'gemini-3.8-flash',
+      answerModel: text(env.GEMINI_ANSWER_MODEL) ?? 'gemini-3.5-flash-lite',
       plannerModel: text(env.GEMINI_PLANNER_MODEL) ?? 'gemini-3.5-flash-lite',
       fallbackModel: text(env.GEMINI_FALLBACK_MODEL) ?? 'gemini-3.5-flash-lite',
     },

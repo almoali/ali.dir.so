@@ -31,6 +31,11 @@ export function loadQuran() {
       en: saheeh.surahs[s - 1][a - 1], en2: pickthall.surahs[s - 1][a - 1],
     });
   }
+  // The same verses in the standard modern spelling (الصلاة beside الصلوة). Used to compare, never shown.
+  for (const line of readFileSync(join(DATA, 'quran/quran-simple.txt'), 'utf8').split('\n')) {
+    const m = /^(\d+)\|(\d+)\|(.+)$/.exec(line); if (!m) continue;
+    const v = verses.get(`${m[1]}:${m[2]}`); v.simple = v.basmala ? m[3].split(' ').slice(4).join(' ') : m[3];
+  }
   return { surahs, verses, translations: { saheeh: saheeh.meta, pickthall: pickthall.meta }, basmala: BASMALA };
 }
 

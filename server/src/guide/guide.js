@@ -13,12 +13,18 @@ const SENSITIVE = PLAN_SCHEMA.properties.sensitivity.enum;
 /** The model sometimes writes a whole list on one line. Give each item its own. */
 export function tidyLists(text) {
   if (typeof text !== 'string') return text;
-  return text.split('\n').map((line) => {
+  return text.replace(/\b(Prophet(?: Muhammad)?|Messenger(?: of Allah)?) _(?=[ ,.])/g, '$1 ﷺ').split('\n').map((line) => {
     if (/(?:^|[:.!?\]]) *1\. \S/.test(line) && /[:.!?\]] +2\. \S/.test(line)) return line.replace(/([:.!?\]]) +(?=\d{1,2}\. \S)/g, '$1\n');
     if ((line.match(/[:.!?\]] +[-*•] \S/g) ?? []).length > 1) return line.replace(/([:.!?\]]) +(?=[-*•] \S)/g, '$1\n');
     return line;
   }).join('\n');
 }
+
+// Sources worth offering whenever these come up, whatever words were used.
+const COMFORT = {
+  abuse: ['H6391', 'H4711', 'H5792', 'Q4:19', 'Q30:21'], // the Prophet never struck a woman; no harm; the best to their wives; live with them in kindness
+  doubt: ['H65011', 'H65013', 'H58144', 'Q2:286'], // the Companions had such thoughts too; what to do; passing thoughts are forgiven
+};
 
 export function createGuide({ gemini, library = createLibrary(), log = () => {} }) {
   const check = createChecker(library);
@@ -61,7 +67,7 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
     stage('searching');
     const asked = library.askedFor(question);
     const missing = asked.missing.slice(0, 3).map((m) => (m.type === 'surah' ? t.noSurah(m.label) : m.type === 'quran' ? (Number(m.label.split(':')[0]) > 114 || Number(m.label.split(':')[0]) < 1 ? t.noSurah(m.label.split(':')[0]) : t.noVerse(m.label)) : t.unknownHadith(m.label)));
-    const sources = library.retrieve({ questions: [plan.standalone_question, ...(question === plan.standalone_question ? [] : [question]), ...plan.search_en, ...plan.search_ar], quranRefs: plan.quran_refs, pinned: asked.found });
+    const sources = library.retrieve({ questions: [plan.standalone_question, ...(question === plan.standalone_question ? [] : [question]), ...plan.search_en, ...plan.search_ar], quranRefs: plan.quran_refs, pinned: [...asked.found, ...(COMFORT[plan.sensitivity] ?? [])] });
     const personal = plan.sensitivity !== 'none';
     const notices = [...missing];
     if (HARM.test(question) || plan.sensitivity === 'abuse') notices.unshift(t.abuse);
@@ -82,7 +88,7 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
     const { texts: [text, ...viewTexts], used, stats } = check({ texts: [tidyLists(draft?.answer), ...views.map((v) => v.view)], sources, question, lang, personal });
     const soft = check({ texts: [...strings(draft?.unsupported, 4, 300), ...strings(draft?.follow_ups, 3, 120)], sources: [], question, lang, personal }).texts;
     const nUnsupported = strings(draft?.unsupported, 4, 300).length;
-    log({ mode: 'answer', ms: Date.now() - started, sources: sources.length, ...stats, tokensIn: usage?.total_input_tokens, tokensOut: usage?.total_output_tokens });
+    log({ mode: 'answer', ms: Date.now() - started, sources: sources.length, ...stats, tokensIn: usage?.total_input_tokens, tokensOut: usage?.total_output_tokens, tokensThought: usage?.total_thought_tokens });
 
     // Too little left after checking, so show the evidence instead of a broken answer.
     if (text.replace(/\[\[\d+\]\]|\W/g, '').length < 40 && !(hasArabic(text) && normalizeArabic(text).length > 30)) return reply({ mode: 'sources', lang, sources: closest(), scholar, notice: [...notices, stats.removed ? t.removed : '', t.sourcesOnly].filter(Boolean).join(' ') });

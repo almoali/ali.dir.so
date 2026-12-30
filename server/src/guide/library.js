@@ -38,7 +38,7 @@ export function createLibrary() {
       const vs = passage(key); if (!vs) return null;
       const s = vs[0].surah; const ref = vs.length > 1 ? `${s}:${vs[0].ayah}-${vs.at(-1).ayah}` : vs[0].key;
       const surah = quran.surahs[s - 1];
-      return { id: `Q${ref}`, kind: 'quran', ref, surah, ar: vs.map((v) => v.ar).join(' ۝ '), en: vs.map((v) => (vs.length > 1 ? `${v.en} (${v.ayah})` : v.en)).join(' '), texts: [...vs.flatMap((v) => [v.en, v.en2, v.ar]), vs.map((v) => v.en).join(' '), vs.map((v) => v.ar).join(' ')] };
+      return { id: `Q${ref}`, kind: 'quran', ref, surah, ar: vs.map((v) => v.ar).join(' ۝ '), en: vs.map((v) => (vs.length > 1 ? `${v.en} (${v.ayah})` : v.en)).join(' '), texts: [...vs.flatMap((v) => [v.en, v.en2, v.ar, v.simple]), ...['en', 'ar', 'simple'].map((k) => vs.map((v) => v[k]).join(' '))] };
     }
     if (kind === 'H') { const h = hadith.get(key); return h ? { id: `H${h.id}`, kind: 'hadith', h, ar: h.ar, en: h.en, texts: [h.en, h.ar, h.title, h.titleAr, h.explanation ?? '', h.benefits ?? ''] } : null; }
     if (kind === 'A') { const a = articles.get(key); return a ? { id: `A:${a.id}`, kind: 'article', a, ar: '', en: a.summary, texts: [a.title, a.summary, a.text] } : null; }

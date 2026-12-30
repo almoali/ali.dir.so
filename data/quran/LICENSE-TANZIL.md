@@ -17,3 +17,7 @@ Tanzil's terms of use (https://tanzil.net/docs/Text_License), in summary:
 | `quran-data.js` | tanzil.net/res/text/metadata/quran-data.js | Quran Metadata 1.0 |
 
 The checksums are in `SHA256SUMS`. For updates, see https://tanzil.net/updates/
+
+`quran-simple.txt` is Tanzil's "simple" text (standard modern spelling), taken from the mirror at
+github.com/fawazahmed0/quran-api (edition `ara-quransimple`), one verse per line as `surah|verse|text`.
+The server uses it only to compare Arabic quotations. It is never shown to visitors.

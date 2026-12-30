@@ -83,3 +83,19 @@ test('ordinary text passes through unchanged', () => {
   const t = 'Wudu has a few steps:\n\n1. Make the intention.\n2. Wash the face, e.g. with both hands.\n3. A Muslim, 5 times a day, stands to pray at 5:30 or later.\n\nIt takes **two minutes**.';
   assert.equal(run(t, []).text, t);
 });
+
+test('a verse recited with a wrong, missing or extra word is removed, in either spelling', () => {
+  const ar = (t, ids = ['Q112:1-4']) => run(t, ids, { lang: 'ar' });
+  // Written by Gemini in the first real evaluation: "lam yulad" for "lam yalid".
+  const real = ar('سورة الإخلاص سورة قصيرة [Q112:1-4]. وتؤكد أنه تعالى أحد صمد لم يولد ولم يولد ولم يكن له كفوا أحد [Q112:1-4].');
+  assert.equal(real.removed, 1); assert.doesNotMatch(real.text, /لم يولد ولم يولد/); assert.match(real.text, /سورة قصيرة/);
+  assert.equal(ar('وتؤكد أنه تعالى أحد صمد لم يلد ولم يولد ولم يكن له كفوا أحد [Q112:1-4].').removed, 0);
+  assert.equal(ar('والمعنى: إن الله مع الصابرين دائما في كل حال [Q2:153].', ['Q2:153']).removed, 0, 'plain prose around a verse is fine');
+  assert.equal(ar('يا أيها الذين آمنوا استعينوا بالصبر والزكاة إن الله مع الصابرين [Q2:153].', ['Q2:153']).removed, 1);
+});
+test('a correct verse in the standard spelling counts as word for word', () => {
+  for (const q of ['﴿يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ﴾', '«يا أيها الذين آمنوا استعينوا بالصبر والصلاة»']) { const r = run(`يأمر الله بالصبر: ${q} [Q2:153].`, ['Q2:153'], { lang: 'ar' }); assert.equal(r.removed, 0, q); assert.match(r.text, /استعينوا|اسْتَعِينُوا/); }
+});
+test('an honest sentence keeps its sense when a reference is taken out', () => {
+  assert.equal(run('We cannot give the text of Sahih al-Bukhari 99999 because it is not in our library.', []).text, 'We cannot give the text of that reference because it is not in our library.');
+});

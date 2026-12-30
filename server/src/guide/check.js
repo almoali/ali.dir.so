@@ -3,6 +3,7 @@
 // is taken out, and the visitor is told that something was removed.
 import { foldLatin, normalizeArabic, hasArabic } from '../lib/text.js';
 import { HADITH_REF, QURAN_REF, collectionOf } from './library.js';
+import { createMisquoteFinder } from './misquote.js';
 
 // Private-use characters stand in for parts already dealt with, so later steps cannot misread them.
 const [A, B, BAD, Q1, Q2] = ['\uE000', '\uE001', '\uE002', '\uE003', '\uE004'];
@@ -55,6 +56,7 @@ const ASKING = /\b(?:whether|if|cannot|can['’]t|not able to)\b/i;
 const FORMULAS = new Set(['صلي الله عليه وسلم', 'رضي الله عنه', 'رضي الله عنها', 'رضي الله عنهم', 'سبحانه وتعالي', 'عز وجل', 'عليه السلام', 'ان شاء الله', 'بسم الله الرحمن الرحيم', 'السلام عليكم ورحمه الله وبركاته', 'السلام عليكم ورحمه الله', 'لا اله الا الله', 'سبحان الله وبحمده', 'الحمد لله رب العالمين', 'لا اله الا الله محمد رسول الله', 'استغفر الله العظيم']);
 
 export function createChecker(library) {
+  const misquote = createMisquoteFinder(library.quran);
   const surahByName = new Map();
   library.quran.surahs.forEach((s, i) => {
     const f = foldLatin(s.name).replace(/[^a-z]/g, ''); surahByName.set(f, i + 1); surahByName.set(f.replace(/^a[a-z]/, 'al'), i + 1);
@@ -63,7 +65,7 @@ export function createChecker(library) {
   const surahOf = (name) => { const f = foldLatin(name).replace(/[^a-z]/g, ''); return surahByName.get(f) ?? surahByName.get(`al${f}`) ?? surahByName.get(f.replace(/^a[a-z]/, 'al')); };
 
   return function check({ texts, sources, question = '', lang = 'en', personal = false }) {
-    const given = new Map(sources.map((s) => [s.id, s])); const passages = sources.filter((s) => s.kind === 'quran');
+    const given = new Map(sources.map((s) => [s.id, s])); const passages = sources.filter((s) => s.kind === 'quran'); const arabic = sources.flatMap((s) => normsOf(s).ar);
     const stats = { cited: 0, removed: 0, badMarkers: 0 };
     /** The given source that covers an id, allowing one verse out of a longer passage. */
     const covering = (id) => {
@@ -123,10 +125,11 @@ export function createChecker(library) {
           if (!bad && !honest) for (const m of plain.matchAll(COLLECTION)) { const name = foldLatin(m[1]).replace(/^(?:sahih|by|in|and) /, '').replace(/[^a-z]/g, '').slice(0, 5); if (!here.some((r) => r.kind === 'hadith' && foldLatin(`${r.h.attribution} ${r.h.refs.map((x) => x.name).join(' ')}`).replace(/[^a-z]/g, '').includes(name))) bad = true; }
           if (!bad && !ASKING.test(plain) && (VERDICT.some((re) => re.test(plain)) || (personal && VERDICT_PERSONAL.test(plain)))) bad = true;
           if (!bad && VERDICT_AR.test(arPlain) && !/(?:^| )(?:هل|اذا|ان كان|لا)(?: |$)/.test(arPlain)) bad = true;
+          if (!bad && hasArabic(plain) && misquote(plain, arabic)) bad = true;
           if (bad) stats.removed++;
           return !bad;
         }).join('');
-        const text = out.replaceAll('\u2024', '.').replaceAll(BAD, '').replace(new RegExp(`${Q1}(\\d+)${Q2}`, 'g'), (_, i) => kept[i]);
+        const text = out.replaceAll('\u2024', '.').replace(new RegExp(`(^|[.!?؟]\\s+)?${BAD}`, 'g'), (_, start) => (start === undefined ? '' : start) + (lang === 'ar' ? 'هذا المرجع' : start === undefined ? 'that reference' : 'That reference')).replace(new RegExp(`${Q1}(\\d+)${Q2}`, 'g'), (_, i) => kept[i]);
         return text.replace(MARK, '').trim() ? lead + text.trimEnd() : body.trim() ? null : line;
       }).filter((l) => l !== null);
       return lines.join('\n');

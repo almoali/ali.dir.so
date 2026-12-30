@@ -45,7 +45,7 @@ Optional settings:
 | `GUIDE_DAILY_TOTAL` | 500 (`render.yaml` sets 150) | Most questions answered per day for everyone. This caps your bill. |
 | `GUIDE_DAILY_PER_VISITOR` | 30 | Per visitor, per day |
 | `GUIDE_PER_MINUTE` | 6 | Per visitor, per minute |
-| `GEMINI_ANSWER_MODEL` | `gemini-3.8-flash` | Writes the answer |
+| `GEMINI_ANSWER_MODEL` | `gemini-3.5-flash-lite` | Writes the answer. To try a stronger model, set `gemini-3.8-flash` and run step 6 again |
 | `GEMINI_PLANNER_MODEL` | `gemini-3.5-flash-lite` | Works out what is being asked |
 | `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used if the answer model is unavailable |
 
