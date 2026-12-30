@@ -1,5 +1,21 @@
+# Secrets and local data: never commit these
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.db
+server/.data/
+
+# Dependencies and build noise
 node_modules/
+*.log
+test-results/
+playwright-report/
+
+# Editors and operating systems
 .DS_Store
 Thumbs.db
-*.log
 .vscode/
+.idea/
+.bin/
