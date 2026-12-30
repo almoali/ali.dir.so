@@ -1,0 +1,12 @@
+{
+  "name": "ads-islam",
+  "version": "3.0.0",
+  "private": true,
+  "description": "A.D.S Islam: website, A.D.S Guide and the build that ties them together",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check"
+  }
+}
