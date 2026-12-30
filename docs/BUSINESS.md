@@ -15,14 +15,14 @@ Prices were looked up on 30 December 2026. Check them before you commit to anyth
 
 ### Gemini
 
-Measured on 30 December 2026 with 34 real answers from Gemini 3.5 Flash-Lite: about 5,300 tokens in, 250 out and 550 for the model's own thinking, which Google charges as output. Planning the search adds an estimated 700 in and 200 out. Prices are Google's [paid rates](https://ai.google.dev/gemini-api/docs/pricing) from 1 January 2027.
+Measured on 30 December 2026 over 66 real answers from Gemini 3.5 Flash-Lite: about 5,600 tokens in, 260 out and 520 for the model's own thinking, which Google charges as output. Planning the search adds an estimated 700 in and 200 out. Prices are Google's [paid rates](https://ai.google.dev/gemini-api/docs/pricing) from 1 January 2027.
 
 | Answers written by | Per question | 20 a day | 150 a day (the set limit) | 500 a day |
 |---|---|---|---|---|
-| Gemini 3.5 Flash-Lite (set now) | about 0.4 cents | $3 a month | $19 | $64 |
-| Gemini 3.8 Flash | about 1.5 cents, if it thinks as much | $9 a month | $65 | $218 |
+| Gemini 3.5 Flash-Lite (set now) | about 0.4 cents | $3 a month | $19 | $65 |
+| Gemini 3.8 Flash | about 1.5 cents, if it thinks as much | $9 a month | $67 | $224 |
 
-Gemini 3.8 Flash was overloaded at every try, so its answers have not been compared yet. If they turn out clearly better, the difference is about $46 a month at the set limit.
+Gemini 3.8 Flash was overloaded at every try, so its answers have not been compared yet. If they turn out clearly better, the difference is about $48 a month at the set limit.
 
 ## Recommended approach
 
@@ -74,7 +74,7 @@ Measure only what helps: how many questions the Guide answers a day (Render logs
 
 ## Roadmap
 
-**Next two weeks:** revoke the key, set up Gemini and email, run and read the evaluation, publish.
+**Next two weeks:** revoke the old key, turn on Gemini billing, set up the server and email, have a scholar read the [test answers](../evaluation/2026-12-30.md).
 
 **Before Ramadan:** scholar review of fiqh and pillars first, then the rest. Confirm the Saheeh International version. Quiet launch.
 

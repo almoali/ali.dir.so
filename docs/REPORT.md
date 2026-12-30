@@ -69,10 +69,17 @@ Comparison pictures: [desktop](images/before-after-desktop.jpg), [phone](images/
 
 | Checks | Result |
 |---|---|
-| Server: limits, consent, invented references, Gemini failures, accounts | 63 of 63 pass |
+| Server: limits, consent, invented references, Gemini failures, accounts | 64 of 64 pass |
+| Guide with the real Gemini, 36 questions in English and Arabic | All 36 answers pass, but Google refused five on the first try (overloaded or over the free limit). [Read them](../evaluation/2026-12-30.md) |
 | Website: every internal link, sources, dates, prayer times, titles, no secrets | 21 of 21 pass |
 | Features in a real browser, including the Guide's screens | 25 of 25 pass |
 | 27 page types, each on five combinations of size and theme, with automatic accessibility checks | 27 of 27 pass |
+
+Reading the first real answers by hand was as useful as the automatic checks. It led to these corrections:
+
+- **Wrong hadith numbers.** "Sahih Muslim 675a" stood on a hadith it does not belong to, because a short phrase shared by many hadiths had matched. A number now needs the whole text and the reporting Companion to agree. 50 of 1,617 numbers were removed and 42 replaced.
+- **A misquoted verse.** One Arabic answer had a wrong word in Surah al-Ikhlas. Arabic is now compared with the whole Quran: of 12,472 correct verses none is flagged, and 92 to 99 in 100 altered ones are caught.
+- **Long waits** of more than 90 seconds when a Gemini model hung. There are now firm limits and a separate backup model.
 
 Prayer times were compared with a published almanac and qibla directions with known bearings.
 

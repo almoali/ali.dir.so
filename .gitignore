@@ -19,3 +19,6 @@ Thumbs.db
 .vscode/
 .idea/
 .bin/
+
+# Written by scripts/evaluate-guide.mjs. Copy a run to a dated file to keep it.
+evaluation/latest.md

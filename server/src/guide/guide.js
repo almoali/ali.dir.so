@@ -13,7 +13,7 @@ const SENSITIVE = PLAN_SCHEMA.properties.sensitivity.enum;
 /** The model sometimes writes a whole list on one line. Give each item its own. */
 export function tidyLists(text) {
   if (typeof text !== 'string') return text;
-  return text.replace(/[\u064B-\u0652]+(?=ﷺ)/g, '').replace(/\b(Prophet(?: Muhammad)?|Messenger(?: of Allah)?) (?:_|[\u0000-\u0008\u000B-\u001F\u0600-\u06FF\uFFFD]{1,3})(?=[ ,.;])/g, '$1 ﷺ').replace(/[\u0000-\u0008\u000B-\u001F]/g, '').split('\n').map((line) => {
+  return text.replace(/[\u064B-\u0652]+(?=ﷺ)/g, '').replace(/\b(Prophet(?: Muhammad)?|Messenger(?: of Allah)?) (?:_|[\u0000-\u0008\u000B-\u001F\u0600-\u06FF\uFFFD]{1,3})(?=[ ,.;])/g, '$1 ﷺ').replace(/([A-Za-z,]) (\(?)([\u0600-\u06FF]+(?: [\u0600-\u06FF]+){3})(\)?)/g, (all, before, open, words, close) => (normalizeArabic(words) === 'صلي الله عليه وسلم' ? `${before} ﷺ` : all)).replace(/[\u0000-\u0008\u000B-\u001F]/g, '').split('\n').map((line) => {
     if (/(?:^|[:.!?\]]) *1\. \S/.test(line) && /[:.!?\]] +2\. \S/.test(line)) return line.replace(/([:.!?\]]) +(?=\d{1,2}\. \S)/g, '$1\n');
     if ((line.match(/[:.!?\]] +[-*•] \S/g) ?? []).length > 1) return line.replace(/([:.!?\]]) +(?=[-*•] \S)/g, '$1\n');
     return line;
@@ -40,7 +40,10 @@ export function dropRepeatedViews(answer, views) {
   if (typeof answer !== 'string' || views.length < 2) return answer;
   const names = views.map((v) => (foldLatin(v.who).match(/[a-z]{4,}/g) ?? []).filter((w) => !/^(?:school|schools|some|many|most|scholars?|the)$/.test(w))).filter((n) => n.length);
   const repeated = (line) => /^\s*(?:[-*•]|\d+[.)])\s/.test(line) && names.some((n) => n.some((w) => foldLatin(line).slice(0, 70).includes(w)));
-  const lines = answer.split('\n'); return lines.filter(repeated).length > 1 ? lines.filter((l) => !repeated(l)).join('\n').replace(/\n{3,}/g, '\n\n') : answer;
+  const lines = answer.split('\n'); if (lines.filter(repeated).length < 2) return answer;
+  // The sentence that introduced the list ("Here is how the schools see it:") goes with it.
+  const introduces = (l, i) => /:\s*$/.test(l) && repeated(lines.slice(i + 1).find((x) => x.trim()) ?? '');
+  return lines.filter((l, i) => !repeated(l) && !introduces(l, i)).join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
 export function createGuide({ gemini, library = createLibrary(), log = () => {} }) {

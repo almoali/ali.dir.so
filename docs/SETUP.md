@@ -47,7 +47,7 @@ Optional settings:
 | `GUIDE_PER_MINUTE` | 6 | Per visitor, per minute |
 | `GEMINI_ANSWER_MODEL` | `gemini-3.5-flash-lite` | Writes the answer. To try a stronger model, set `gemini-3.8-flash` and run step 6 again |
 | `GEMINI_PLANNER_MODEL` | `gemini-3.5-flash-lite` | Works out what is being asked |
-| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used if the answer model is unavailable |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3.1-flash-lite` | Used at once when either model above is overloaded, at its limit or retired |
 
 Never put a key in the code, in a GitHub issue or in a chat. `server/.env` is ignored by Git and is only for your own computer.
 

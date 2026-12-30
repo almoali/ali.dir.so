@@ -117,6 +117,7 @@ test('a surah asked for by name, and the basics, always bring their own sources'
 test('the schools are listed once', () => {
   const views = [{ who: "Shafi'i and Hanbali schools", view: 'Raise' }, { who: 'Hanafi school', view: 'Do not' }];
   assert.equal(dropRepeatedViews("Scholars differ.\n\n- The Shafi'i school raises them\n- The Hanafi school does not\n\nBoth are valid.", views), 'Scholars differ.\n\nBoth are valid.');
+  assert.equal(dropRepeatedViews("They differ.\n\nHere is how the schools see it:\n\n- Shafi'i school: raises\n- Hanafi school: does not\n\nDo this:\n- Pray", views), 'They differ.\n\nDo this:\n- Pray');
   assert.equal(dropRepeatedViews('Do this:\n- Pray\n- Fast', views), 'Do this:\n- Pray\n- Fast');
 });
 
@@ -129,8 +130,14 @@ test('a model that is briefly overloaded is asked once more, a slow or refused o
   t = make({ times: 9, status: 429 }); await assert.rejects(t.g.answer(q)); assert.equal(t.calls(), 1, 'a used-up limit is not pressed');
   let clock = 0; t = make({ times: 9, status: 503 }, { now: () => (clock += 7_000) }); await assert.rejects(t.g.answer(q)); assert.equal(t.calls(), 1, 'a slow failure is not repeated');
 });
+test('the backup takes over for planning and answering when the main model is refused, at its limit or retired', async () => {
+  for (const status of [429, 503, 404]) for (const job of ['plan', 'answer']) {
+    const seen = []; const g = createGemini({ answerModel: 'm', plannerModel: 'm', fallbackModel: 'spare' }, { interactions: { create: async (p) => { seen.push(p.model); if (p.model === 'm') throw Object.assign(new Error('x'), { status }); return { output_text: '{"ok":1}' }; } } }, { retryAfter: 1 });
+    await g[job]({ system: 's', input: 'i', schema: {} }); await g[job]({ system: 's', input: 'i', schema: {} }); assert.deepEqual(seen, ['m', 'spare', 'm', 'spare'], `${job} ${status}: a quick refusal does not rest the main model`);
+  }
+});
 test('small slips of the model are tidied before anyone sees them', async () => {
-  for (const [bad, good] of [['The Prophet \u0650\uFDFA stated', 'The Prophet \uFDFA stated'], ['The Prophet \u0650\u0641 taught', 'The Prophet \uFDFA taught'], ['the Prophet \u0010\u0011 taught', 'the Prophet \uFDFA taught'], ['The Messenger of Allah \u06FD taught', 'The Messenger of Allah \uFDFA taught'], ['The Prophet taught', 'The Prophet taught'], ['The Prophet \uFDFA taught', 'The Prophet \uFDFA taught']]) assert.equal(tidyLists(bad), good);
+  for (const [bad, good] of [['The Prophet \u0650\uFDFA stated', 'The Prophet \uFDFA stated'], ['The Prophet \u0650\u0641 taught', 'The Prophet \uFDFA taught'], ['the Prophet \u0010\u0011 taught', 'the Prophet \uFDFA taught'], ['The Messenger of Allah \u06FD taught', 'The Messenger of Allah \uFDFA taught'], ['The Prophet taught', 'The Prophet taught'], ['The Prophet صّلى الله عليه وسلّم taught', 'The Prophet \uFDFA taught'], ['the Prophet (صلى الله عليه وسلم) said', 'the Prophet \uFDFA said'], ['قال النبي صلى الله عليه وسلم', 'قال النبي صلى الله عليه وسلم'], ['The Prophet \uFDFA taught', 'The Prophet \uFDFA taught']]) assert.equal(tidyLists(bad), good);
   const ask = async (question, d, p = {}) => createGuide({ library, gemini: { plan: async () => ({ data: plan({ standalone_question: question, ...p }) }), answer: async () => ({ data: draft(d) }) } }).ask({ question });
   let a = await ask('Explain 2:255', { answer: 'Ayat al-Kursi ([Q2:255] is a very well known verse of the Quran.', unsupported: ['Our library does not contain this.', 'A real point without a source.'] });
   assert.match(a.text, /^Ayat al-Kursi \[\[1\]\] is/); assert.deepEqual(a.unverified, ['A real point without a source.']);

@@ -11,7 +11,7 @@ export function readConfig(env = process.env) {
       key: text(env.GEMINI_API_KEY),
       answerModel: text(env.GEMINI_ANSWER_MODEL) ?? 'gemini-3.5-flash-lite',
       plannerModel: text(env.GEMINI_PLANNER_MODEL) ?? 'gemini-3.5-flash-lite',
-      fallbackModel: text(env.GEMINI_FALLBACK_MODEL) ?? 'gemini-3.5-flash-lite',
+      fallbackModel: text(env.GEMINI_FALLBACK_MODEL) ?? 'gemini-3.1-flash-lite',
     },
     limits: {
       perMinute: int(env.GUIDE_PER_MINUTE, 6),
