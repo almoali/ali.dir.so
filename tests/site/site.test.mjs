@@ -21,8 +21,15 @@ const ids = new Map([...pages].map(([f, h]) => [urlOf(f), new Set([...h.matchAll
 const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
 test('all expected pages exist, including every address the old site had', () => {
-  for (const p of ['index', 'aboutislam', 'thepillars', 'aboutquran', 'theka3ba', 'seerah', 'fiqh', 'quiz', 'contact', 'guide', 'surah', '404', 'hadith', 'duas', 'prayer', 'calendar', 'learn', 'journey', 'search', 'about', 'sources', 'support', 'privacy', 'terms']) assert.ok(pages.has(`${p}.html`), p);
+  for (const p of ['index', 'aboutislam', 'thepillars', 'aboutquran', 'theka3ba', 'seerah', 'fiqh', 'quiz', 'contact', 'guide', 'surah', '404', 'hadith', 'duas', 'prayer', 'calendar', 'learn', 'journey', 'search', 'about', 'privacy', 'terms']) assert.ok(pages.has(`${p}.html`), p);
   for (let n = 1; n <= 114; n++) assert.ok(pages.has(`surahs/${n}.html`), n); assert.equal(read('CNAME').trim(), 'ali.dir.so');
+});
+test('the texts keep the credits their owners require, and the footer has none', () => {
+  const link = (h, u) => h.includes(`href="${u}`); const terms = pages.get('terms.html');
+  for (const f of ['aboutquran.html', 'surahs/1.html', 'surahs/114.html']) assert.ok(link(pages.get(f), 'https://tanzil.net'), f);
+  assert.ok(link(pages.get('hadith.html'), 'https://hadeethenc.com') && /English version \d/.test(pages.get('hadith.html'))); assert.ok(link(pages.get('prayer.html'), 'https://www.geonames.org'));
+  for (const u of ['https://tanzil.net', 'https://quranenc.com', 'https://hadeethenc.com', 'https://www.geonames.org']) assert.ok(link(terms, u), u);
+  for (const [f, h] of pages) assert.doesNotMatch(h.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? '', /tanzil|hadeethenc|\/sources|\/support/i, f);
 });
 test('every internal link, anchor, image, style and script resolves', () => {
   const bad = []; let n = 0;

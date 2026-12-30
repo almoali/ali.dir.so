@@ -29,7 +29,7 @@ const json = (path, value) => emit(path, `${JSON.stringify(value)}\n`);
 
 // ── Pages
 const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(),
-  I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.sourcesPage(), I.supportPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
+  I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
 for (const p of pages) emit(p.file ?? `${p.path.slice(1)}.html`, page(p));
 
 // The old reader address (surah.html?id=2) keeps working.

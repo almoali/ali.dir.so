@@ -30,7 +30,7 @@ Gemini 3.8 Flash was overloaded at every try, so its answers have not been compa
 
 In this order:
 
-1. **Voluntary support** (first). A donation page is ready and says honestly that donations are not open. Before opening it, decide who legally receives the money, publish the running costs, and show how it was spent. The page tells people not to give zakat here. Leave that in place unless a scholar and an adviser both confirm otherwise.
+1. **Voluntary support** (first). The website has no donation page. Before adding one, decide who legally receives the money, publish the running costs, and show how it was spent. Tell people on that page not to give zakat there, unless a scholar and an adviser both confirm otherwise.
 2. **Supporter membership** (once people return regularly). More Guide questions a day and other extras that cost you money to provide.
 3. **Small live courses with qualified teachers** (after the articles are reviewed). This is likely the strongest income, because people pay for a teacher, feedback and a group, not for text.
 4. **Licences for mosques, schools and new-Muslim groups**: a branded page, a class area, printed material.

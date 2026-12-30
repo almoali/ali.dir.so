@@ -71,9 +71,9 @@ Comparison pictures: [desktop](images/before-after-desktop.jpg), [phone](images/
 |---|---|
 | Server: limits, consent, invented references, Gemini failures, accounts | 64 of 64 pass |
 | Guide with the real Gemini, 36 questions in English and Arabic | All 36 answers pass, but Google refused five on the first try (overloaded or over the free limit). [Read them](../evaluation/2026-12-30.md) |
-| Website: every internal link, sources, dates, prayer times, titles, no secrets | 21 of 21 pass |
+| Website: every internal link, sources, dates, prayer times, titles, no secrets | 22 of 22 pass |
 | Features in a real browser, including the Guide's screens | 25 of 25 pass |
-| 27 page types, each on five combinations of size and theme, with automatic accessibility checks | 27 of 27 pass |
+| 25 page types, each on five combinations of size and theme, with automatic accessibility checks | 25 of 25 pass |
 
 Reading the first real answers by hand was as useful as the automatic checks. It led to these corrections:
 

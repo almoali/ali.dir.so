@@ -1,6 +1,6 @@
 # Sources and licences
 
-Visitors see a plain version of this at `/sources`.
+The website has no separate sources page. The credits that the terms below require are the small lines on the Quran, Hadith and Prayer times pages and one paragraph on the Terms page. **Keep those**: they are the condition for using the texts, and `npm test` checks that they are there.
 
 | Material | Source and version | Terms | What we must do |
 |---|---|---|---|
@@ -27,7 +27,7 @@ The old website loaded the Muhammad Asad translation, which is under copyright. 
 
 ## Still to confirm
 
-- The Saheeh International file came through a public mirror that does not state its version, and a few verses have no full stop at the end. Download the current file from [quranenc.com](https://quranenc.com), compare it, and add its version number to `/sources`.
+- The Saheeh International file came through a public mirror that does not state its version, and a few verses have no full stop at the end. Download the current file from [quranenc.com](https://quranenc.com), compare it, and add its version number to the Terms page.
 - **No article has been reviewed by a qualified scholar yet**, and every article says so. To record a review, add `reviewedBy: { name: '…', role: '…', date: '…' }` to that article in `src/content/articles.mjs`. The page shows the reviewer once every article on it has one.
 
 ## Updating

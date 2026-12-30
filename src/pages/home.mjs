@@ -77,7 +77,7 @@ export function home() {
         <li><strong>It answers from what it found.</strong> Where the schools of law differ, it says so and names them.</li>
         <li><strong>Every reference is checked.</strong> Quotes come from our database, never from the AI’s memory. A reference that cannot be matched is removed.</li>
       </ol>
-      <p class="btn-row"><a class="btn btn-primary" href="/guide">Ask a question</a><a class="btn btn-quiet" href="/sources#guide">How it is kept accurate</a></p>
+      <p class="btn-row"><a class="btn btn-primary" href="/guide">Ask a question</a></p>
     </div>
     <div class="example" role="group" aria-label="Example of an answer">
       <p class="example-tag">Example of an answer</p>
@@ -116,7 +116,6 @@ export function home() {
       <div><h3>${icon('lock')}Private by default</h3><p>No adverts and no tracking. Your progress stays on your device unless you choose to sync it.</p></div>
       <div><h3>${icon('info')}Clear about our limits</h3><p>Our articles are written from the sources they cite and have not yet been reviewed by a qualified scholar. We say so on every page.</p></div>
     </div>
-    <p><a class="text-link" href="/sources">See our sources and method${icon('right')}</a></p>
   </div>
 </section>`;
   return {

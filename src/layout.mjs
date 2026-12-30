@@ -56,12 +56,12 @@ function header(path) {
     <a class="menu-guide" href="/guide">${icon('star')}<span><strong>Ask A.D.S Guide</strong>Answers with sources you can check</span></a>
     <h2>Read</h2><ul><li><a href="/aboutquran"${current(path, '/aboutquran')}>Quran</a></li><li><a href="/hadith"${current(path, '/hadith')}>Hadith</a></li><li><a href="/search"${current(path, '/search')}>Search</a></li></ul>
     ${NAV.filter((n) => n.items).map((n) => `<h2>${n.label}</h2><ul>${n.items.map(([h, t]) => `<li><a href="${h}"${current(path, h)}>${esc(t)}</a></li>`).join('')}</ul>`).join('')}
-    <h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/sources">Our sources</a></li><li><a href="/contact">Contact</a></li></ul>
+    <h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/contact">Contact</a></li></ul>
   </nav>
 </dialog>`;
 }
 
-const miniFooter = () => `<footer class="site-footer mini"><div class="wrap narrow"><p class="founder">Founded by Ali Mohamed</p><p><a href="/about">About us</a> <a href="/sources">Our sources</a> <a href="/privacy">Privacy Policy</a> <a href="/terms">Terms of Service</a></p></div></footer>`;
+const miniFooter = () => `<footer class="site-footer mini"><div class="wrap narrow"><p class="founder">Founded by Ali Mohamed</p><p><a href="/about">About us</a> <a href="/privacy">Privacy Policy</a> <a href="/terms">Terms of Service</a></p></div></footer>`;
 
 function footer() {
   const col = (t, links) => `<div><h2>${t}</h2><ul>${links.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul></div>`;
@@ -71,11 +71,11 @@ function footer() {
       <div class="foot-brand">${brand()}<p>Learn Islam from the Quran and graded hadith, with every source one tap away.</p></div>
       ${col('Learn', [['/learn', '30-day introduction'], ['/aboutislam', 'About Islam'], ['/thepillars', 'The Pillars'], ['/fiqh', 'Fiqh basics'], ['/seerah', 'The Seerah'], ['/theka3ba', 'The Ka’aba'], ['/quiz', 'Quiz']])}
       ${col('Read and practise', [['/aboutquran', 'Quran'], ['/hadith', 'Hadith'], ['/duas', 'Duas and adhkar'], ['/prayer', 'Prayer times and qibla'], ['/calendar', 'Islamic calendar'], ['/journey', 'My journey']])}
-      ${col('A.D.S Islam', [['/about', 'About us'], ['/sources', 'Our sources'], ['/guide', 'A.D.S Guide'], ['/support', 'Support the project'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']])}
+      ${col('A.D.S Islam', [['/about', 'About us'], ['/guide', 'A.D.S Guide'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']])}
     </div>
     <div class="foot-base">
       <p class="founder">Founded by Ali Mohamed</p>
-      <p>© 2023 A.D.S Islam. Quran text from <a href="https://tanzil.net" rel="noopener external">Tanzil</a>, hadith from <a href="https://hadeethenc.com/en" rel="noopener external">HadeethEnc</a>.</p>
+      <p>© 2023 A.D.S Islam</p>
     </div>
   </div>
 </footer>`;

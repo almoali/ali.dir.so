@@ -59,7 +59,7 @@ export function surahPage(s) {
   ${first.basmala ? `<p class="basmala quran" lang="ar" dir="rtl">${quran.basmala}</p>` : ''}
   <ol class="ayahs">${verses.join('\n')}</ol>
   <nav class="surah-nav" aria-label="Surahs">${prev ? `<a href="/surahs/${prev.n}" rel="prev">${icon('left')}<span>Previous<strong>${esc(prev.name)}</strong></span></a>` : '<span></span>'}${next ? `<a href="/surahs/${next.n}" rel="next"><span>Next<strong>${esc(next.name)}</strong></span>${icon('right')}</a>` : ''}</nav>
-  <p class="data-credit">Arabic: <a href="https://tanzil.net" rel="noopener external">Tanzil Project</a>. English: <span data-credit>Saheeh International</span>. <a href="/sources">About these sources</a></p>
+  <p class="data-credit">Arabic: <a href="https://tanzil.net" rel="noopener external">Tanzil Project</a>. English: <span data-credit>Saheeh International</span>.</p>
 </div>
 <div class="player" data-player hidden role="region" aria-label="Audio player"><button class="icon-btn" type="button" data-player-toggle aria-label="Pause">${icon('pause')}</button><p><strong data-player-title></strong><span>Mishary Rashid Alafasy</span></p><button class="icon-btn" type="button" data-player-stop aria-label="Stop and close the player">${icon('close')}</button></div>
 <dialog class="sheet" id="verse-more" aria-labelledby="vm-title"><div class="sheet-top"><h2 id="vm-title">Verse</h2><button class="icon-btn" type="button" data-close aria-label="Close">${icon('close')}</button></div><div data-vm-body></div></dialog>`,
