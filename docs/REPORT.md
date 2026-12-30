@@ -69,7 +69,7 @@ Comparison pictures: [desktop](images/before-after-desktop.jpg), [phone](images/
 
 | Checks | Result |
 |---|---|
-| Server: limits, consent, invented references, Gemini failures, accounts | 61 of 61 pass |
+| Server: limits, consent, invented references, Gemini failures, accounts | 63 of 63 pass |
 | Website: every internal link, sources, dates, prayer times, titles, no secrets | 21 of 21 pass |
 | Features in a real browser, including the Guide's screens | 25 of 25 pass |
 | 27 page types, each on five combinations of size and theme, with automatic accessibility checks | 27 of 27 pass |
@@ -86,7 +86,7 @@ Prayer times were compared with a published almanac and qibla directions with kn
 ## 5. Known limits
 
 - No article has been reviewed by a scholar yet, and every article says so.
-- The Guide proves that a source exists and is quoted exactly. It cannot prove that the AI understood it.
+- The Guide proves that a source exists and is quoted exactly. It cannot prove that the AI understood it, or that it picked the best of the sources it was given. In the test answers it sometimes added a source that was only loosely related.
 - 908 of the 2,328 hadiths have no number, because none could be matched safely.
 - The Saheeh International file does not state its version. See [SOURCES.md](SOURCES.md).
 - The website itself is in English. Only the Guide, the Quran, the hadith and the duas include Arabic.

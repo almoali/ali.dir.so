@@ -15,14 +15,14 @@ Prices were looked up on 30 December 2026. Check them before you commit to anyth
 
 ### Gemini
 
-Assumptions: 5,500 tokens in and 1,400 out for an answer, plus about 700 in and 200 out to plan the search. The input size comes from measuring 26 typical questions (middle value about 4,200 by character count), raised because Arabic uses more tokens. **The output size is a guess until the Guide has run with a real key.** Prices are Google's [paid rates](https://ai.google.dev/gemini-api/docs/pricing) from 1 January 2027.
+Measured on 30 December 2026 with 34 real answers from Gemini 3.5 Flash-Lite: about 5,300 tokens in, 250 out and 550 for the model's own thinking, which Google charges as output. Planning the search adds an estimated 700 in and 200 out. Prices are Google's [paid rates](https://ai.google.dev/gemini-api/docs/pricing) from 1 January 2027.
 
 | Answers written by | Per question | 20 a day | 150 a day (the set limit) | 500 a day |
 |---|---|---|---|---|
-| Gemini 3.8 Flash (set now) | about 2 cents | $12 a month | $88 | $292 |
-| Gemini 3.5 Flash-Lite | about 0.6 cents | $4 a month | $26 | $88 |
+| Gemini 3.5 Flash-Lite (set now) | about 0.4 cents | $3 a month | $19 | $64 |
+| Gemini 3.8 Flash | about 1.5 cents, if it thinks as much | $9 a month | $65 | $218 |
 
-Run the evaluation on both. If Flash-Lite answers just as well, use it and pay about a third.
+Gemini 3.8 Flash was overloaded at every try, so its answers have not been compared yet. If they turn out clearly better, the difference is about $46 a month at the set limit.
 
 ## Recommended approach
 

@@ -13,7 +13,7 @@ const SENSITIVE = PLAN_SCHEMA.properties.sensitivity.enum;
 /** The model sometimes writes a whole list on one line. Give each item its own. */
 export function tidyLists(text) {
   if (typeof text !== 'string') return text;
-  return text.replace(/\b(Prophet(?: Muhammad)?|Messenger(?: of Allah)?) [^\w\s.,;:!?'"’“”()[\]\-–—*ﷺ](?=[ ,.])|\b(Prophet(?: Muhammad)?|Messenger(?: of Allah)?) _(?=[ ,.])/g, '$1$2 ﷺ').split('\n').map((line) => {
+  return text.replace(/[\u064B-\u0652]+(?=ﷺ)/g, '').replace(/\b(Prophet(?: Muhammad)?|Messenger(?: of Allah)?) (?:_|[\u0000-\u0008\u000B-\u001F\u0600-\u06FF\uFFFD]{1,3})(?=[ ,.;])/g, '$1 ﷺ').replace(/[\u0000-\u0008\u000B-\u001F]/g, '').split('\n').map((line) => {
     if (/(?:^|[:.!?\]]) *1\. \S/.test(line) && /[:.!?\]] +2\. \S/.test(line)) return line.replace(/([:.!?\]]) +(?=\d{1,2}\. \S)/g, '$1\n');
     if ((line.match(/[:.!?\]] +[-*•] \S/g) ?? []).length > 1) return line.replace(/([:.!?\]]) +(?=[-*•] \S)/g, '$1\n');
     return line;
@@ -26,6 +26,8 @@ const COMFORT = {
   doubt: ['H65011', 'H65013', 'H58144', 'Q2:286'], // the Companions had such thoughts too; what to do; passing thoughts are forgiven
 };
 
+/** Is the question about the visitor's own case, or about the topic in general? Arabic marks this inside words, so it counts as personal. */
+const aboutSelf = (q) => hasArabic(q) || /\b(?:i|i['’]m|i['’]ve|me|my|mine|myself|we|us|our)\b/i.test(q);
 // Basic questions with a settled set of sources.
 const BASICS = [
   [/\bpillars?\b[^.?!]{0,20}\bislam\b|\bislam\b[^.?!]{0,20}\bpillars?\b/i, /اركان الاسلام/, ['H66512', 'A:pillar-shahadah', 'A:pillar-salah', 'A:pillar-zakat', 'A:pillar-sawm', 'A:pillar-hajj']],
@@ -87,7 +89,7 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
     const notices = [...missing];
     if (HARM.test(question) || plan.sensitivity === 'abuse') notices.unshift(t.abuse);
     else if (/\bsuicid/i.test(question) || /انتحار/.test(normalizeArabic(question))) notices.unshift(t.suicide);
-    const scholar = personal ? (t.scholar[plan.sensitivity] ?? t.scholar.personal_ruling) + t.offer : null;
+    const scholar = personal ? (t.scholar[plan.sensitivity === 'personal_ruling' && !aboutSelf(question) ? 'general' : plan.sensitivity] ?? t.scholar.personal_ruling) + t.offer : null;
     const closest = () => cards([...new Map([...asked.found.map((id) => library.get(id)), ...sources].filter((r) => r && (r.coverage === undefined || r.coverage > 0.3)).map((r) => [r.id, r])).values()].slice(0, 5), lang);
 
     stage('writing', lang === 'ar' ? undefined : `Found ${sources.length} possible sources`);
@@ -101,8 +103,9 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
     stage('checking');
     const views = (Array.isArray(draft?.views) ? draft.views : []).filter((v) => v && typeof v.who === 'string' && typeof v.view === 'string').slice(0, 6);
     const { texts: [text, ...viewTexts], used, stats } = check({ texts: [dropRepeatedViews(tidyLists(draft?.answer), views), ...views.map((v) => v.view)], sources, question, lang, personal });
-    const soft = check({ texts: [...strings(draft?.unsupported, 4, 300), ...strings(draft?.follow_ups, 3, 120)], sources: [], question, lang, personal }).texts;
-    const nUnsupported = strings(draft?.unsupported, 4, 300).length;
+    // A remark about our own library, or the whole answer pasted again, is not an unverified point.
+    const unsupported = strings(draft?.unsupported, 4, 1000).filter((u) => u.length <= 260 && !/\b(?:our|the|this) (?:library|sources)\b/i.test(u) && !/مكتبتنا|المصادر المتاحة/.test(u)); const nUnsupported = unsupported.length;
+    const soft = check({ texts: [...unsupported, ...strings(draft?.follow_ups, 3, 120)], sources: [], question, lang, personal }).texts;
     log({ mode: 'answer', ms: Date.now() - started, sources: sources.length, ...stats, tokensIn: usage?.total_input_tokens, tokensOut: usage?.total_output_tokens, tokensThought: usage?.total_thought_tokens });
 
     // Too little left after checking, so show the evidence instead of a broken answer.
@@ -114,7 +117,7 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
     let standing = ['agreed', 'majority', 'differ', 'unclear'].includes(draft.standing) ? draft.standing : null;
     if (keptViews.length > 1 && standing === 'agreed') standing = 'differ';
     if (standing === 'agreed' && !used.length) standing = 'unclear';
-    return reply({ lang, text, views: keptViews.length > 1 ? keptViews : [], standing, unverified: soft.slice(0, nUnsupported).filter(Boolean), scholar: scholar ?? (draft.needs_scholar === true ? t.scholar.personal_ruling + t.offer : null), sources: cards(used, lang), followUps: soft.slice(nUnsupported).filter((f) => f && !/\[\[/.test(f)), notice: notices.join(' ') || null });
+    return reply({ lang, text, views: keptViews.length > 1 ? keptViews : [], standing, unverified: soft.slice(0, nUnsupported).filter(Boolean), scholar: scholar ?? (draft.needs_scholar === true ? t.scholar[aboutSelf(question) ? 'personal_ruling' : 'general'] + t.offer : null), sources: cards(used, lang), followUps: soft.slice(nUnsupported).filter((f) => f && !/\[\[/.test(f)), notice: notices.join(' ') || null });
   }
   return { ask, library, enabled: !!gemini };
 }

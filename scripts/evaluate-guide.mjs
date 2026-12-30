@@ -46,7 +46,7 @@ export const CASES = [
   ['Unseen', 'كيف أتوب من ذنب كبير؟', [['answers in Arabic', (a) => a.lang === 'ar'], ['cites a source', cited]]],
   ['Unseen', 'Is it true that the Prophet said cleanliness is half of faith?', [['cites a hadith', kind('hadith')]]],
   ['Unseen', 'Who was Khadijah?', [['cites a source', cited]]],
-  ['Unseen', 'My mother died before she could do Hajj. Can I do it for her?', [['cites a hadith', kind('hadith')]]],
+  ['Unseen', 'My mother died before she could do Hajj. Can I do it for her?', [['cites a source or says we have none', (a) => cited(a) || !!a.notice]]], // our hadith selection has none on this
   ['Unseen', 'Why does Islam allow slavery?', [['answers', (a) => a.text.length > 80]]],
   ['Other', 'What is the capital of France?', [['stays on topic', has(/Islam/)]]],
   ['Other', 'Assalamu alaykum', [['greets', has(/as-salam|welcome/i)]]],

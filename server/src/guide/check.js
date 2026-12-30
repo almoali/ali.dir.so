@@ -129,7 +129,7 @@ export function createChecker(library) {
       }).filter((l) => l !== null);
       return lines.join('\n');
     }
-    const tidy = (s) => s.replace(/\(\s*\)|\[\s*\]/g, '').replace(/[ \t]{2,}/g, ' ').replace(/ +([.,;:!?])/g, '$1').replace(/(?:^|\n)#{1,6} [^\n]*(?=\n*$)/g, '').replace(/\n{3,}/g, '\n\n').trim();
+    const tidy = (s) => s.replace(new RegExp(`\\((\\s*(?:${A}[^${B}]+${B}\\s*)+)(?![^.\\n]*\\))`, 'g'), '$1').replace(/\(\s*\)|\[\s*\]/g, '').replace(/[ \t]{2,}/g, ' ').replace(/ +([.,;:!?])/g, '$1').replace(/(?:^|\n)#{1,6} [^\n]*(?=\n*$)/g, '').replace(/\n{3,}/g, '\n\n').trim();
     const checked = texts.map((t) => tidy(String(t ?? '').replace(/\r/g, '').split(/\n{2,}/).map(block).filter((b) => b.trim()).join('\n\n')));
 
     // Number the sources in the order they are read.

@@ -120,6 +120,24 @@ test('the schools are listed once', () => {
   assert.equal(dropRepeatedViews('Do this:\n- Pray\n- Fast', views), 'Do this:\n- Pray\n- Fast');
 });
 
+test('a model that is briefly overloaded is asked once more, a slow or refused one is not', async () => {
+  const one = { answerModel: 'm', plannerModel: 'm', fallbackModel: 'm' }; const q = { system: 's', input: 'i', schema: {} };
+  const make = (fail, o = {}) => { let n = 0; const g = createGemini(one, { interactions: { create: async () => { n++; if (n <= fail.times) throw Object.assign(new Error('x'), { status: fail.status }); return { output_text: '{"ok":1}' }; } } }, { retryAfter: 1, ...o }); return { g, calls: () => n }; };
+  let t = make({ times: 1, status: 503 }); assert.deepEqual((await t.g.answer(q)).data, { ok: 1 }); assert.equal(t.calls(), 2);
+  t = make({ times: 1, status: 503 }); assert.deepEqual((await t.g.plan(q)).data, { ok: 1 }); assert.equal(t.calls(), 2);
+  t = make({ times: 9, status: 503 }); await assert.rejects(t.g.answer(q)); assert.equal(t.calls(), 2, 'never more than twice');
+  t = make({ times: 9, status: 429 }); await assert.rejects(t.g.answer(q)); assert.equal(t.calls(), 1, 'a used-up limit is not pressed');
+  let clock = 0; t = make({ times: 9, status: 503 }, { now: () => (clock += 7_000) }); await assert.rejects(t.g.answer(q)); assert.equal(t.calls(), 1, 'a slow failure is not repeated');
+});
+test('small slips of the model are tidied before anyone sees them', async () => {
+  for (const [bad, good] of [['The Prophet \u0650\uFDFA stated', 'The Prophet \uFDFA stated'], ['The Prophet \u0650\u0641 taught', 'The Prophet \uFDFA taught'], ['the Prophet \u0010\u0011 taught', 'the Prophet \uFDFA taught'], ['The Messenger of Allah \u06FD taught', 'The Messenger of Allah \uFDFA taught'], ['The Prophet taught', 'The Prophet taught'], ['The Prophet \uFDFA taught', 'The Prophet \uFDFA taught']]) assert.equal(tidyLists(bad), good);
+  const ask = async (question, d, p = {}) => createGuide({ library, gemini: { plan: async () => ({ data: plan({ standalone_question: question, ...p }) }), answer: async () => ({ data: draft(d) }) } }).ask({ question });
+  let a = await ask('Explain 2:255', { answer: 'Ayat al-Kursi ([Q2:255] is a very well known verse of the Quran.', unsupported: ['Our library does not contain this.', 'A real point without a source.'] });
+  assert.match(a.text, /^Ayat al-Kursi \[\[1\]\] is/); assert.deepEqual(a.unverified, ['A real point without a source.']);
+  a = await ask('Why is music debated?', { answer: 'Scholars differ about this topic for several reasons [Q2:255].', needs_scholar: true }, { quran_refs: ['2:255'] }); assert.doesNotMatch(a.scholar, /your own circumstances/);
+  a = await ask('Is my loan halal?', { answer: 'Scholars differ about this topic for several reasons [Q2:255].', needs_scholar: true }, { quran_refs: ['2:255'] }); assert.match(a.scholar, /your own circumstances/);
+});
+
 // ---------- Mail
 const Q = { question: 'I would like help with a family matter.', consent: true, elapsed: 9000 };
 test('a private question is emailed with only what was agreed', async () => {
