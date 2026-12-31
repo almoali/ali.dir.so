@@ -5,7 +5,7 @@ import { axe } from './setup.mjs';
 import { people } from './people.mjs';
 
 let P; before(async () => { P = await people(); }); after(async () => { await P.stop(); }); const says = async (p, re) => { try { await p.waitForFunction((r) => new RegExp(r).test(document.querySelector('[data-admin-msg]')?.textContent), re.source); } catch (e) { throw new Error(`waited for ${re}, the page says: ${JSON.stringify(await p.evaluate(() => ({ said: document.querySelector('[data-admin-msg]')?.textContent, off: [...document.querySelectorAll('button:disabled')].map((b) => b.textContent), at: scrollY })))}`, { cause: e }); } };
-const chief = (path, o = {}) => P.member('chief@example.com', path, { name: 'Chief', bypassCSP: true, ...o }); const site = { origin: 'https://ali.dir.so' }; const open = async (path) => (await P.call('GET', path, undefined, site)).json;
+const chief = (path, o = {}) => P.member('chief@example.com', path, { name: 'Chief', bypassCSP: true, reducedMotion: 'reduce', ...o }); const site = { origin: 'https://ali.dir.so' }; const open = async (path) => (await P.call('GET', path, undefined, site)).json;
 
 test('an administrator writes a lesson in both languages, previews it, publishes it and takes it off again', async () => {
   const p = await chief('/admin#cms'); await p.selectOption('#c-kind', 'lesson'); await p.click('[data-cms-new] [type=submit]'); await p.fill('#c-slug', 'patience'); await p.fill('#c-t-en', 'Patience'); await p.fill('#c-t-ar', 'الصبر'); await p.fill('#c-s-en', 'A first look.'); await p.fill('#c-x-en', 'Allah is with the patient.\n\n{{q:2:153}}'); await p.fill('#c-x-ar', 'إن الله مع الصابرين.\n\n{{q:2:999}}');
