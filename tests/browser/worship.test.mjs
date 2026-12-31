@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import { LONDON, axe, chromium, open, site } from './setup.mjs';
 
 let s; let b; before(async () => { s = await site(); b = await chromium.launch(); }); after(async () => { await b.close(); await s.close(); });
-const at = (path, o = {}) => open(b, s.url, { path, timezoneId: 'Europe/London', bypassCSP: true, ...o, store: { ...LONDON, ...o.store } }); const kept = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('ads.v1'))); const day = (p) => p.evaluate(async () => (await import('/assets/js/store.js')).dayKey());
+const at = (path, o = {}) => open(b, s.url, { path, timezoneId: 'Europe/London', ...o, store: { ...LONDON, ...o.store } }); const kept = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('ads.v1'))); const day = (p) => p.evaluate(async () => (await import('/assets/js/store.js')).dayKey());
 /** Moves the clock of the page, as if it had been opened at that moment. */
 const clock = (p, iso) => p.addInitScript((t) => { const D = Date; const by = new D(t) - D.now(); globalThis.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + by])); } static now() { return D.now() + by; } }; }, iso);
 const PAGES = ['daily', 'tasbih', 'names', 'similar-verses', 'between-prayers', 'evening', 'missed-prayers', 'focus', 'listen', 'progress'];
 
 test('every page opens in both languages, on a phone and in the dark, without errors, overflow or barriers', async () => {
   await Promise.all([['', false, 'light'], ['', true, 'dark'], ['/ar', true, 'light'], ['/ar', false, 'dark']].map(async ([pre, phone, theme]) => {
-    const p = await at(`${pre}/daily`, { phone, store: { theme } }); p.setDefaultTimeout(15_000);
+    const p = await at(`${pre}/daily`, { bypassCSP: true /* only so that axe can be loaded */, phone, store: { theme } }); p.setDefaultTimeout(15_000);
     for (const x of PAGES) { await p.goto(`${s.url}${pre}/${x}`); await p.waitForTimeout(250); const say = `${pre}/${x} ${phone ? 'phone' : 'wide'} ${theme}`; assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${say}: wider than the screen`); assert.deepEqual(await axe(p), [], say); assert.equal(await p.evaluate(() => document.documentElement.dir || 'ltr'), pre ? 'rtl' : 'ltr'); }
     assert.deepEqual(p.errors, []);
   }));

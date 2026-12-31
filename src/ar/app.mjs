@@ -886,6 +886,7 @@ of {n} || من {n}
 Delete the totals || حذف المجاميع
 Nothing counted yet. || لم يُعدّ شيء بعد.
 Finished: {n} || اكتمل العدد: {n}
+Tasbih, 99 Names, evening check and other daily tools || التسبيح والأسماء الحسنى ووقفة المساء وسائر أدوات اليوم
 `;
 export const words = Object.fromEntries(TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || ')));
 

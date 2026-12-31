@@ -639,6 +639,7 @@ export default {
   "Take out: {what}": "إخراج: {what}",
   "Take out: {x}": "إخراج: {x}",
   "Taken out of your library": "أُخرج من مكتبتك",
+  "Tasbih, 99 Names, evening check and other daily tools": "التسبيح والأسماء الحسنى ووقفة المساء وسائر أدوات اليوم",
   "Tasu'a": "تاسوعاء",
   "Test mode: you see the buttons because you are an administrator. No real money is taken.": "وضع الاختبار: تظهر لك الأزرار لأنك مشرف. ولا تُؤخذ أموال حقيقية.",
   "Text: {source}. List number {v}.": "النص: {source}. رقم القائمة {v}.",

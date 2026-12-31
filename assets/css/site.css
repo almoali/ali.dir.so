@@ -1662,10 +1662,10 @@ html[data-signed] .when-out, html:not([data-signed]) .when-in { display: none !i
 .chart figcaption { font-weight: 600; }
 .chart-plot { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: 150px; margin-top: 1.9rem; border-bottom: 1px solid var(--line-strong); }
 .chart-col { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; outline-offset: 1px; }
-.chart-col i { display: block; width: min(24px, calc(100% - 2px)); height: calc(var(--v) * 100%); border-radius: 4px 4px 0 0; background: var(--leaf); }
+.chart-col i { flex: none; display: block; width: min(24px, calc(100% - 2px)); height: calc(var(--v) * 100%); border-radius: 4px 4px 0 0; background: var(--leaf); }
 [data-theme='dark'] .chart-col i { background: #2f9e78; }
 .chart-col:hover i, .chart-col:focus-visible i { background: var(--metal); }
-.chart-top { font-size: .86rem; line-height: 1; margin-bottom: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chart-top { flex: none; font-size: .86rem; line-height: 1; margin-bottom: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .chart-tip { position: absolute; bottom: calc(100% + 6px); inset-inline-start: 50%; translate: -50% 0; z-index: 2; display: none; padding: .35rem .7rem; border-radius: 9px; background: var(--deep); color: #dcebe3; font-size: .84rem; line-height: 1.4; text-align: center; white-space: nowrap; pointer-events: none; }
 [dir='rtl'] .chart-tip { translate: 50% 0; }
 .chart-tip b { display: block; color: #fff; }
@@ -1678,5 +1678,6 @@ html[data-signed] .when-out, html:not([data-signed]) .when-in { display: none !i
 .chart-table table { border-collapse: collapse; width: 100%; }
 .chart-table :is(th, td) { padding: .35rem 0; border-bottom: 1px solid var(--line); text-align: start; font-weight: 400; }
 .chart-table td { text-align: end; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .bead-words .choice-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin-inline: -1.2rem; padding: 4px 1.2rem .6rem; scrollbar-width: thin; } .bead-words .choice { flex: none; } .bead { margin-top: 0; } .made { display: grid; grid-template-columns: 1fr auto; } .made > span { grid-area: 2 / 1; font-size: .95rem; } .made .stepper { grid-area: 1 / 2 / 3; } }
 @media (max-width: 520px) { .names-bar .field-search { flex-basis: 100%; } .owed-grid { grid-template-columns: minmax(4.6em, 1fr) minmax(0, 6.5em) minmax(0, 6.5em); } .listen-keys button { width: 72px; height: 72px; } .listen-keys .is-main { width: 104px; height: 104px; } }
 @media (forced-colors: active) { .chart-col i, .left-bar i { background: CanvasText; } .left-bar { border: 1px solid; } }

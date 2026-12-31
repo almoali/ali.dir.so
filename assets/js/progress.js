@@ -1,6 +1,6 @@
 // The progress report of A.D.S Plus. The server works it out from the record the person syncs, and keeps nothing of it.
 import * as store from './store.js';
-import { $, api, esc, load } from './ui.js';
+import { $, $$, api, esc, load } from './ui.js';
 import { count, num, surahName, t, to } from './i18n.js';
 import { gate } from './remote.js';
 import { session, sync } from './sync.js';
@@ -10,7 +10,7 @@ const note = (h, p, links) => { root.innerHTML = `<section class="card"><h2>${es
 /** Bars for one series: each can be pointed at or reached with the keyboard, and the same numbers are in a table. */
 function bars(title, rows, unit, heads) {
   const top = Math.max(...rows.map((r) => r.n), 1); const most = rows.findLastIndex((r) => r.n === top);
-  return `<figure class="chart"><figcaption>${esc(title)}</figcaption><div class="chart-plot" style="--n:${rows.length}">${rows.map((r, i) => `<div class="chart-col" tabindex="0" role="img" aria-label="${esc(`${r.label}: ${r.say ?? count(r.n, unit)}`)}"><span class="chart-tip" aria-hidden="true"><b>${esc(r.say ?? count(r.n, unit))}</b>${esc(r.label)}</span>${i === most && r.n ? `<span class="chart-top" aria-hidden="true">${num(r.n)}</span>` : ''}<i style="--v:${(r.n / top).toFixed(3)}"></i></div>`).join('')}</div><div class="chart-axis" aria-hidden="true"><span>${esc(rows[0].label)}</span><span>${esc(rows.at(-1).label)}</span></div>
+  return `<figure class="chart"><figcaption>${esc(title)}</figcaption><div class="chart-plot" data-n="${rows.length}">${rows.map((r, i) => `<div class="chart-col" tabindex="0" role="img" aria-label="${esc(`${r.label}: ${r.say ?? count(r.n, unit)}`)}"><span class="chart-tip" aria-hidden="true"><b>${esc(r.say ?? count(r.n, unit))}</b>${esc(r.label)}</span>${i === most && r.n ? `<span class="chart-top" aria-hidden="true">${num(r.n)}</span>` : ''}<i data-v="${(r.n / top).toFixed(3)}"></i></div>`).join('')}</div><div class="chart-axis" aria-hidden="true"><span>${esc(rows[0].label)}</span><span>${esc(rows.at(-1).label)}</span></div>
     <details class="chart-table"><summary>${esc(t('As a table'))}</summary><table><thead><tr><th scope="col">${esc(heads[0])}</th><th scope="col">${esc(heads[1])}</th></tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.label)}</th><td>${num(r.n)}</td></tr>`).join('')}</tbody></table></details></figure>`;
 }
 const facts = (list) => `<dl class="facts">${list.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
@@ -24,10 +24,12 @@ function draw(r, names) {
   <section class="card"><h2>${esc(t('Learning'))}</h2>${facts([[t('30-day introduction'), l.introduction ? count(l.introduction, 'day') : null], [t('Foundations'), l.foundations ? count(l.foundations, 'lesson') : null], [t('Ramadan lessons'), l.ramadan ? count(l.ramadan, 'lesson') : null], [t('New Muslim Journey'), l.newMuslim ? num(l.newMuslim) : null]])}${l.introduction || l.foundations || l.ramadan || l.newMuslim ? '' : `<p>${esc(t('Lessons you finish appear here.'))}</p>`}</section></div>
   <p class="data-credit">${esc(t('Worked out from what you sync, when you opened this page. It is not kept, and nobody else can see it. If you stop A.D.S Plus, your records stay.'))}</p>`;
 }
+/** The security policy allows no styles written into the page, so sizes are set from here. */
+const size = () => { for (const el of $$('[data-n]', root)) el.style.setProperty('--n', el.dataset.n); for (const el of $$('[data-v]', root)) el.style.setProperty('--v', el.dataset.v); };
 async function open() {
   if (!(await gate('insights', root))) { root.hidden = false; note(t('Switched off at the moment'), t('The report is not available just now. Your records are not affected.'), [['/journey', t('My journey')]]); return; }
   const s = session(); if (!s) { note(t('Part of A.D.S Plus'), t('The report is made from the record in your account, so it needs one. Everything on your journey page stays free.'), [['/sign-in?next=/progress', t('Sign in')], ['/plans', t('See the plans')]]); return; }
-  try { await sync().catch(() => { /* the copy on the server is used */ }); draw(...(await Promise.all([api(`/account/insights?today=${store.dayKey()}`, { token: session()?.token ?? s.token }), load('surahs')]))); } catch (e) {
+  try { await sync().catch(() => { /* the copy on the server is used */ }); draw(...(await Promise.all([api(`/account/insights?today=${store.dayKey()}`, { token: session()?.token ?? s.token }), load('surahs')]))); size(); } catch (e) {
     if (e.status === 403) note(t('Part of A.D.S Plus'), t('Your own record, tracker and plans stay free, with or without it.'), [['/plans', t('See the plans')], ['/journey', t('My journey')]]); else if (e.status === 401) note(t('Please sign in again'), t('This device was signed out.'), [['/sign-in?next=/progress', t('Sign in')]]); else note(t('The report could not be made'), e.status ? e.message : t('The server could not be reached. Please try again in a minute.'), [['/journey', t('My journey')]]);
   }
 }

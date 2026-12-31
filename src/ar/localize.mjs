@@ -42,7 +42,7 @@ const unesc = (s) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&
 
 export function translate(text, missing) {
   const key = unesc(text.trim().replace(/\s+/g, ' ')); if (!key) return text;
-  const around = (s) => text.replace(text.trim(), () => s);
+  const around = (s) => text.replace(text.trim(), () => s).replace(/^\s+(?=[.،؛:؟!](?:\s|$))/, ''); // no space before a comma or a full stop
   if (words[key] !== undefined) return around(esc(words[key]).replace(/&#39;/g, '’'));
   if (names.has(key)) return around(names.get(key));
   if (!/[A-Za-z]/.test(key)) return arNum(text);
