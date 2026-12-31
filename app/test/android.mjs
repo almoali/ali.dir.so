@@ -53,20 +53,24 @@ soft(() => adb('uninstall', ID)); await until(() => { adb('install', apk); retur
 const signs = () => (/mLastAppearance=([^\n]*)/.exec(sh('dumpsys window'))?.[1] ?? 'unknown').trim(); const atStart = signs(); await nap(2500); picture('01-start-later');
 
 if (process.env.PROBE) {
-  const seen = async (name) => { let r; try { const at = await app.run("JSON.stringify([location.pathname + location.hash, Math.round(scrollY), Math.round(visualViewport.pageTop), document.documentElement.scrollHeight, Math.round(document.querySelector('.day-card')?.getBoundingClientRect().height ?? 0), document.querySelector('#reminders')?.open])"); r = `${await compare()} ${at}`; } catch (e) { r = e.message.slice(0, 120); } console.log('SEEN', name, r); return !r.startsWith('same'); };
-  const js = async (code) => { await app.run(`(async () => { ${code} })()`); await nap(900); };
-  const css = (id, text) => js(`document.querySelector('#x-${id}')?.remove(); ${text ? `const e = document.createElement('style'); e.id = 'x-${id}'; e.textContent = ${JSON.stringify(text)}; document.head.append(e);` : ''}`);
-  sh(`pm grant ${ID} android.permission.POST_NOTIFICATIONS`); const open = (yes) => js(`document.querySelector('#reminders').open = ${yes};`); const DPR = await app.run('devicePixelRatio');
-  await app.go('/prayer'); await app.do('place', LONDON); await app.go('/prayer'); await seen('plain'); await open(true); await seen('opened by a script, top in view'); await app.do('alerts', true); await seen('and alerts on by a script'); await app.do('alerts', false); await app.go('/prayer'); await seen('alerts off, plain');
-  // As a person does it: swipe down to the section, tap it, swipe back up.
-  for (let round = 1; round <= 3; round++) {
-    await app.go('/prayer'); const where = async () => JSON.parse(await app.run("JSON.stringify((() => { const r = document.querySelector('#reminders summary').getBoundingClientRect(); return [r.left + r.width / 3, r.top + r.height / 2, innerHeight]; })())"));
-    for (let i = 0; i < 14; i++) { const [, y, h] = await where(); if (y > 120 && y < h - 160) break; sh(`input swipe 360 1000 360 ${y > h * 1.6 ? 350 : 800} 350`); await nap(900); }
-    const [x, y] = await where(); sh(`input tap ${Math.round(x * DPR)} ${Math.round(y * DPR + above)}`); await nap(1200); await seen(`round ${round}: tapped by a finger, there`); const box = JSON.parse(await app.run("JSON.stringify((() => { const r = document.querySelector('[data-alerts-on]').closest('label').getBoundingClientRect(); return [r.left + 20, r.top + r.height / 2, innerHeight, document.querySelector('[data-alerts-on]').checked]; })())")); if (box[1] < box[2] - 90) { sh(`input tap ${Math.round(box[0] * DPR)} ${Math.round(box[1] * DPR + above)}`); await nap(2500); await seen(`round ${round}: alerts tapped, was ${box[3]}, is ${await app.run("document.querySelector('[data-alerts-on]').checked")}`); }
-    for (let i = 0; i < 14 && await app.run('scrollY') > 0; i++) { sh('input swipe 360 500 360 1250 350'); await nap(900); } await nap(900); await seen(`round ${round}: and swiped back to the top`);
-  }
-  await app.go('/prayer'); await open(true); await seen('by a script again'); sh('input swipe 360 1000 360 700 300'); await nap(1200); await seen('then swiped a little'); for (let i = 0; i < 4; i++) { sh('input swipe 360 500 360 1250 300'); await nap(800); } await seen('and back');
-  for (const [name, text] of Object.entries({ nothing: '', 'card with its own layer': '.day-card { will-change: transform; }', 'card without pattern': '.day-card { background: var(--deep) !important; }', 'card without round corners': '.day-card { border-radius: 0 !important; }', 'arc gone': '.day-card svg { display: none !important; }', 'head without pattern': '.page-head::after { display: none !important; }', 'header without blur': '.site-header { backdrop-filter: none !important; }', 'no tab bar': '.tabbar { display: none !important; }', 'main as its own layer': 'main { will-change: transform; }', 'section without content': '#reminders > div { display: none !important; }', 'end of the page not drawn': 'footer { display: none !important; }', 'plain section': '#reminders, #reminders * { transition: none !important; animation: none !important; }' })) { await app.go('/prayer'); await css('a', text); await open(true); await app.do('alerts', true); await seen(`remedy ${name}`); await app.do('alerts', false); }
+  sh(`pm grant ${ID} android.permission.POST_NOTIFICATIONS`); let kept = null;
+  /** A style that is there before the page draws anything. The page's own rules forbid <style>, so it goes in as a sheet of a script. */
+  const wear = async (text) => { kept?.close(); kept = null; if (!text) return; const p = await until(() => app.page(), 'the page'); kept = new WebSocket(p.webSocketDebuggerUrl); await new Promise((ok) => { kept.onopen = ok; }); const say = (id, method, params) => new Promise((ok) => { const f = (m) => { if (JSON.parse(m.data).id === id) { kept.removeEventListener('message', f); ok(); } }; kept.addEventListener('message', f); kept.send(JSON.stringify({ id, method, params })); }); await say(1, 'Page.enable', {}); await say(2, 'Page.addScriptToEvaluateOnNewDocument', { source: `{ const s = new CSSStyleSheet(); s.replaceSync(${JSON.stringify(text)}); document.adoptedStyleSheets = [s]; }` }); };
+  const count = async (name, test = '1', rounds = 5) => { let bad = 0; let n = 0; const what = []; for (let k = 0; k < rounds; k++) { try { await app.go('/prayer'); await app.run("document.querySelector('#reminders').open = true; 1"); await app.do('alerts', true); await nap(600); for (const step of ['on', 'loaded again', 'off']) { if (step === 'loaded again') await app.go('/prayer'); if (step === 'off') { await app.do('alerts', false); await app.go('/prayer'); } const r = await compare(); n++; if (r !== 'same') { bad++; what.push(r); } } } catch (e) { what.push(e.message.slice(0, 80)); } } console.log('COUNT', name, `${bad} of ${n}`, 'in effect:', await app.run(`String(${test})`).catch((e) => e.message.slice(0, 60)), JSON.stringify([...new Set(what)])); return bad; };
+  await app.go('/prayer'); await app.do('place', LONDON); const cs = (sel, k, pseudo) => `getComputedStyle(document.querySelector('${sel}')${pseudo ? `, '${pseudo}'` : ''}).${k}`;
+  await count('as it is');
+  if (process.env.NEWVIEW) { await count('as it is, more', '1', 8); await w.end?.(); process.exit(0); }
+  for (const [name, text, test] of [
+    ['card with its own layer', '.day-card { will-change: transform; }', cs('.day-card', 'willChange')],
+    ['no mask on the pattern', '.page-head::after { -webkit-mask: none !important; mask: none !important; }', cs('.page-head', 'maskImage', '::after')],
+    ['head without pattern', '.page-head::after { display: none !important; }', cs('.page-head', 'display', '::after')],
+    ['header without blur', '.site-header { backdrop-filter: none !important; }', cs('.site-header', 'backdropFilter')],
+    ['main as its own layer', 'main { will-change: transform; }', cs('main', 'willChange')],
+    ['no tab bar', '.tabbar { display: none !important; }', cs('.tabbar', 'display')],
+    ['nothing glides', 'html { scroll-behavior: auto !important; }', cs('html', 'scrollBehavior')],
+  ]) { await wear(text); await count(name, test); }
+  await wear(''); await count('as it is, again');
+  for (const f of ['--disable-partial-raster', '--disable-gpu-rasterization']) { sh(`echo '_ ${f}' > /data/local/tmp/webview-command-line`); await app.restart(); await count(f); }
   await w.end?.(); process.exit(0);
 }
 

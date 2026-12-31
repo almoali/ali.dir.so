@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        which: ['36', '35']
+        which: ['36', '35', 'new']
     env: { PROBE: '1' }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -88,7 +88,12 @@ jobs:
         working-directory: app
         run: npx cap telemetry off && ADS_API=http://localhost:8787 node pack.mjs && npx cap sync android && cd android && ./gradlew --no-daemon assembleDebug
       - run: command -v convert > /dev/null || { sudo apt-get update -q > /dev/null; sudo apt-get install -y -q imagemagick > /dev/null; }
-      - run: OUT=apps app/test/emulator.sh ${{ matrix.which }} app/android/app/build/outputs/apk/debug/app-debug.apk
+      - if: matrix.which == 'new'
+        run: |
+          curl -sSf -o "$RUNNER_TEMP/w.zip" https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1785030/chrome-android-desktop.zip
+          unzip -q -j "$RUNNER_TEMP/w.zip" chrome-android-desktop/apks/SystemWebView.apk -d "$RUNNER_TEMP"; rm "$RUNNER_TEMP/w.zip"; ls -la "$RUNNER_TEMP/SystemWebView.apk"
+          echo "NEWVIEW=$RUNNER_TEMP/SystemWebView.apk" >> "$GITHUB_ENV"; echo "IMAGE=system-images;android-36;default;x86_64" >> "$GITHUB_ENV"
+      - run: OUT=apps app/test/emulator.sh ${{ matrix.which == 'new' && '36' || matrix.which }} app/android/app/build/outputs/apk/debug/app-debug.apk
       - name: The pictures, small, for reading the result without a download
         if: always()
         run: |

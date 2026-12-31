@@ -17,7 +17,7 @@ for draw in ${DRAW:+"$DRAW"} "lavapipe" "swiftshader_indirect -feature -Vulkan" 
   echo "Emulator with -gpu $draw"
   # shellcheck disable=SC2086
   "$sdk/emulator/emulator" -avd ads -no-window -gpu $draw -no-audio -no-boot-anim -no-snapshot -no-metrics -camera-back none -memory 4096 > emulator.log 2>&1 &
-  pid=$!; result=1; timeout 120 adb wait-for-device && { node app/test/android.mjs "$apk" && result=0 || result=$?; }
+  pid=$!; result=1; timeout 120 adb wait-for-device && { [ -z "${NEWVIEW:-}" ] || bash app/test/newview.sh; } && { node app/test/android.mjs "$apk" && result=0 || result=$?; }
   if kill -0 "$pid" 2> /dev/null; then exit "$result"; fi
   echo "The emulator stopped by itself:"; tail -5 emulator.log; pid=; adb kill-server || true
 done
