@@ -4,7 +4,7 @@ name: Apps
 on:
   push:
     branches-ignore: [main]
-    paths: ['app/**', 'assets/**', 'src/**', 'server/src/**', '.github/workflows/apps.yml']
+    paths: ['app/**', '!app/README.md', 'assets/**', 'src/**', 'server/src/**', '.github/workflows/apps.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,77 +13,113 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  android:
-    name: Android app
+  android-build:
+    name: Android app, as people would get it
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
-      - name: Let the emulator use the processor directly
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
       - run: npm ci
-      - run: npm --prefix server ci
       - run: npm --prefix app ci
-      - run: npm run check
+      - name: Java, licences and earlier downloads
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          (yes 2> /dev/null || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
       - uses: actions/cache@v5
         with:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('app/package-lock.json', 'app/android/**/*.gradle', 'app/android/gradle/wrapper/gradle-wrapper.properties') }}
-      - name: The app as people would get it
-        working-directory: app
+      - run: npm run check
+      - working-directory: app
         run: |
-          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           npx cap telemetry off
           node pack.mjs && npx cap sync android
-          (cd android && ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug bundleRelease) || { cat android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/*.txt; exit 1; }
-          grep -hE '(Warning|Error):' android/app/build/reports/lint-results-debug.txt || true
-          mkdir -p ../apps && cp android/app/build/outputs/apk/debug/app-debug.apk ../apps/ads-islam.apk
-          cp android/app/build/outputs/bundle/release/*.aab ../apps/ads-islam-unsigned.aab
-      - name: The test build, which talks to a server on this machine
-        working-directory: app
-        run: ADS_API=http://localhost:8787 node pack.mjs && npx cap sync android && (cd android && ./gradlew --no-daemon assembleDebug)
-      - name: Test the real app on an emulator
-        run: OUT=apps/pictures app/test/emulator.sh 36 app/android/app/build/outputs/apk/debug/app-debug.apk
+          cd android && ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug bundleRelease
+      - name: What Google's code check says
+        if: always()
+        run: grep -hE '(Warning|Error):' app/android/app/build/reports/lint-results-debug.txt app/android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/*.txt | cut -c1-300 || true
+      - run: |
+          mkdir -p apps && cp app/android/app/build/outputs/apk/debug/app-debug.apk apps/ads-islam.apk
+          cp app/android/app/build/outputs/bundle/release/*.aab apps/ads-islam-unsigned.aab
       - uses: actions/upload-artifact@v6
         if: always()
-        with: { name: android, path: apps, if-no-files-found: ignore, retention-days: 14 }
+        with: { name: android-app, path: apps, if-no-files-found: ignore, retention-days: 14 }
 
-  iphone:
-    name: iPhone app
-    runs-on: macos-26
-    timeout-minutes: 55
+  android-test:
+    name: Android app, tested on an emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
-      - name: Start the simulator, which takes minutes the first time
-        run: xcrun simctl boot "iPhone 17"
       - run: npm ci
-      - run: npm --prefix server ci
       - run: npm --prefix app ci
-      - name: The app as people would get it, for a real iPhone and without a signature
+      - run: npm --prefix server ci
+      - name: Java, licences and earlier downloads
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          (yes 2> /dev/null || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('app/package-lock.json', 'app/android/**/*.gradle', 'app/android/gradle/wrapper/gradle-wrapper.properties') }}
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: The test build, which talks to a server on this machine
+        working-directory: app
+        run: npx cap telemetry off && ADS_API=http://localhost:8787 node pack.mjs && npx cap sync android && cd android && ./gradlew --no-daemon assembleDebug
+      - run: OUT=apps app/test/emulator.sh 36 app/android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: android-pictures, path: apps, if-no-files-found: ignore, retention-days: 14 }
+
+  iphone-build:
+    name: iPhone app, as people would get it
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm --prefix app ci
+      - name: For a real iPhone, without a signature
         working-directory: app
         run: |
           npx cap telemetry off
           xcodebuild -version
           node pack.mjs && npx cap sync ios
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/release" CODE_SIGNING_ALLOWED=NO -quiet build
+
+  iphone-test:
+    name: iPhone app, tested in a simulator
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm --prefix app ci
+      - run: npm --prefix server ci
       - name: The test build, which talks to a server on this machine
         working-directory: app
         run: |
+          npx cap telemetry off
           ADS_API=http://localhost:8787 node pack.mjs && npx cap sync ios
           /usr/libexec/PlistBuddy -c 'Add :NSAppTransportSecurity dict' -c 'Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true' ios/App/App/Info.plist
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/debug" -quiet build
-      - name: Test the real app in a simulator
-        run: OUT=apps/pictures node app/test/ios.mjs "$RUNNER_TEMP/debug/Build/Products/Debug-iphonesimulator/App.app" "iPhone 17"
+      - run: OUT=apps node app/test/ios.mjs "$RUNNER_TEMP/debug/Build/Products/Debug-iphonesimulator/App.app" "iPhone 17"
       - uses: actions/upload-artifact@v6
         if: always()
-        with: { name: iphone, path: apps, if-no-files-found: ignore, retention-days: 14 }
+        with: { name: iphone-pictures, path: apps, if-no-files-found: ignore, retention-days: 14 }

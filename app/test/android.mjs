@@ -6,9 +6,10 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { backend, report } from './server.mjs';
 import { LONDON, shared } from './shared.mjs';
 
-const ID = 'so.dir.ali.app'; const STEPS = readFileSync(new URL('./steps.js', import.meta.url), 'utf8'); const nap = (ms) => new Promise((r) => { setTimeout(r, ms); }); const OUT = process.env.OUT ?? 'app-shots'; mkdirSync(OUT, { recursive: true });
+let restarting = false; const ID = 'so.dir.ali.app'; const STEPS = readFileSync(new URL('./steps.js', import.meta.url), 'utf8'); const nap = (ms) => new Promise((r) => { setTimeout(r, ms); }); const OUT = process.env.OUT ?? 'app-shots'; mkdirSync(OUT, { recursive: true });
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6, timeout: 120_000 }).trim(); const sh = (cmd) => adb('shell', cmd); const soft = (f) => { try { return f(); } catch (e) { return String(e.stdout ?? '') || ''; } };
-const until = async (f, what, ms = 30_000) => { const end = Date.now() + ms; let last; for (;;) { try { const v = await f(); if (v) return v; } catch (e) { last = e; } if (Date.now() > end) throw new Error(`waited for ${what}${last ? ` (${last.message})` : ''}`); await nap(400); } };
+const gone = () => !/\tdevice\b/.test(adb('devices')); // the emulator itself crashed; emulator.sh then tries another way of drawing
+const until = async (f, what, ms = 30_000) => { const end = Date.now() + ms; let last; for (;;) { try { const v = await f(); if (v) return v; } catch (e) { last = e; if (!restarting && gone()) { console.log('The emulator is gone.'); process.exit(3); } } if (Date.now() > end) throw new Error(`waited for ${what}${last ? ` (${last.message})` : ''}`); await nap(400); } };
 const picture = (name) => { try { writeFileSync(`${OUT}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); } catch { /* only a picture */ } };
 
 /** The page in the app, through the debugging connection of the web view. Test builds have it, release builds do not. */
@@ -33,6 +34,10 @@ const w = await backend(); const { check, done } = report(); const apk = process
 await booted(); console.log(`Android ${sh('getprop ro.build.version.release')}, web view ${/versionName=(\S+)/.exec(soft(() => sh('dumpsys package com.google.android.webview')))?.[1] ?? 'unknown'}`);
 soft(() => adb('uninstall', ID)); adb('install', apk); adb('reverse', 'tcp:8787', 'tcp:8787'); sh('settings put global window_animation_scale 0'); sh(`pm grant ${ID} android.permission.ACCESS_COARSE_LOCATION`); await app.start(); picture('01-start');
 
+await check('the app asks for these permissions and no others', async () => {
+  const want = ['INTERNET', 'ACCESS_COARSE_LOCATION', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'RECEIVE_BOOT_COMPLETED', 'WAKE_LOCK', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK'];
+  const block = /requested permissions:\n([\s\S]*?)\n {4}\S[^\n]*permissions:/.exec(sh(`dumpsys package ${ID}`))[1]; const has = [...block.matchAll(/^\s+([\w.]+)/gm)].map((m) => m[1]).filter((x) => !x.startsWith(ID)).map((x) => x.replace('android.permission.', '')); const more = has.filter((x) => !want.includes(x)); assert.deepEqual(more, []); return has.join(', ');
+});
 const refused = await app.do('arm', true).catch((e) => ({ state: e.message }));
 await check('nothing is set before the person asks for it', async () => { assert.equal(refused.state, 'off'); assert.equal(alarms().size, 0); });
 sh(`pm grant ${ID} android.permission.POST_NOTIFICATIONS`); soft(() => sh(`appops set ${ID} SCHEDULE_EXACT_ALARM allow`));
@@ -46,7 +51,7 @@ await check('an alert really appears, with the app in the background, and a tap 
 });
 await check('another time zone: the same moments, nothing twice', async () => { const a = alarms(); sh('cmd alarm set-timezone Asia/Tokyo || service call alarm 3 s16 Asia/Tokyo'); await nap(4000); const b = alarms(); assert.ok(b.size >= a.size - 1 && b.size <= a.size, `${a.size} before, ${b.size} after`); assert.ok([...b].every((x) => a.has(x)), 'other times'); sh('cmd alarm set-timezone Europe/London || service call alarm 3 s16 Europe/London'); });
 await check('after a restart of the phone the alerts are back without opening the app, and one that was missed is not shown late', async () => {
-  await app.do('oneAt', 7, 25_000, 'Missed while the phone was off'); const a = alarms().size; await nap(1500); adb('reboot'); await nap(15_000); adb('wait-for-device'); await booted(); await nap(5000); const b = await until(() => { const n = alarms().size; return n > 100 && n; }, 'the alarms', 120_000); await nap(20_000);
+  await app.do('oneAt', 7, 25_000, 'Missed while the phone was off'); const a = alarms().size; await nap(1500); restarting = true; adb('reboot'); await nap(15_000); adb('wait-for-device'); await booted(); restarting = false; await nap(5000); const b = await until(() => { const n = alarms().size; return n > 100 && n; }, 'the alarms', 120_000); await nap(20_000);
   assert.ok(!shown().some((x) => /Missed while/.test(x.title)), 'a missed alert was shown late'); assert.ok(b >= a - 3 && b <= a, `${a} before, ${b} after`); return `${b} alarms`;
 });
 adb('reverse', 'tcp:8787', 'tcp:8787'); soft(() => sh('input keyevent 82')); await app.start();
