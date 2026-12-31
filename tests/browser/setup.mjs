@@ -17,7 +17,12 @@ export async function site({ p = plan(), a = draft(), mailer = null, accounts = 
  *  engine the page also jumps instead of gliding. Chrome's covers the gliding. */
 const scriptless = new WeakSet(); // pages without JavaScript, where no timer ever ends
 function patient(page) {
-  const inside = (l) => l.evaluate(async (e) => { if (globalThis.__pwClock) return false; /* the test has stopped the page's clock */ const at = () => { const r = e.getBoundingClientRect(); return `${r.x},${r.y},${r.width},${r.height}`; }; const frame = () => new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 50); /* a page behind another one draws no frames */ }); let was = at(); let since = performance.now(); const end = since + 3000; while (performance.now() - since < 120 && performance.now() < end) { await frame(); const now = at(); if (now !== was) { was = now; since = performance.now(); } } return true; }, undefined, { timeout: 7000 }).catch(() => true); /* the press itself reports what is wrong */
+  // Only frames that were really drawn count. On a busy machine nothing moves for a while because nothing is drawn yet.
+  const inside = (l) => l.evaluate((e) => new Promise((done) => {
+    if (globalThis.__pwClock) { done(false); return; } // the test has stopped the page's clock
+    const at = () => { const r = e.getBoundingClientRect(); return `${r.x},${r.y},${r.width},${r.height}`; }; let was = at(); let since = performance.now(); let frames = 0; setTimeout(done, 3000, true);
+    const look = () => { const now = at(); if (now !== was) { was = now; since = performance.now(); frames = 0; } else if (++frames >= 4 && performance.now() - since > 120) { done(true); return; } requestAnimationFrame(look); }; requestAnimationFrame(look);
+  }), undefined, { timeout: 7000 }).catch(() => true); // the press itself reports what is wrong
   const outside = async (l) => { let was = ''; for (let i = 0, same = 0; i < 60 && same < 3; i++) { const now = JSON.stringify(await l.boundingBox({ timeout: 3000 }).catch(() => null)); same = now === was ? same + 1 : 0; was = now; await new Promise((r) => { setTimeout(r, 40); }); } };
   const still = async (l) => { if (scriptless.has(l.page()) || !await inside(l)) await outside(l); };
   const locator = Object.getPrototypeOf(page.locator('html')); if (!locator.patient) { locator.patient = true; for (const k of ['click', 'check', 'uncheck']) { const press = locator[k]; locator[k] = async function patiently(o) { await this.scrollIntoViewIfNeeded(o?.timeout ? { timeout: o.timeout } : undefined).catch(() => { /* hidden, or gone */ }); await still(this); return press.call(this, o); }; } }

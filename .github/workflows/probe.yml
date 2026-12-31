@@ -16,4 +16,4 @@ jobs:
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps webkit
       - run: node --test --test-force-exit --test-timeout=600000 --test-concurrency=2 --test-shard=1/5 "tests/browser/*.test.mjs"
-        env: { ENGINE: webkit, RECORD: '1' }
+        env: { ENGINE: webkit }
