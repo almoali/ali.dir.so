@@ -16,7 +16,8 @@ export async function site({ p = plan(), a = draft(), mailer = null, accounts = 
  *  while the button still moves, and let go beside it: 37 of 180 times. So there the page jumps instead of gliding, and the test waits
  *  until the button stands still, as a person does. Chrome's engine covers the gliding. */
 function patient(page) {
-  const still = (l) => l.evaluate(async (e) => { const at = () => { const r = e.getBoundingClientRect(); return `${r.x},${r.y},${r.width},${r.height}`; }; const frame = () => new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 50); /* a page behind another one draws no frames */ }); let was = at(); let since = performance.now(); const end = since + 3000; while (performance.now() - since < 120 && performance.now() < end) { await frame(); const now = at(); if (now !== was) { was = now; since = performance.now(); } } }).catch(() => { /* the press itself reports what is wrong */ });
+  // Looked at from outside, because some tests stop the page's own clock.
+  const still = async (l) => { let was = ''; let same = 0; for (let i = 0; i < 60 && same < 3; i++) { const now = JSON.stringify(await l.boundingBox({ timeout: 3000 }).catch(() => null)); same = now === was ? same + 1 : 0; was = now; await new Promise((r) => { setTimeout(r, 40); }); } };
   const locator = Object.getPrototypeOf(page.locator('html')); if (!locator.patient) { locator.patient = true; for (const k of ['click', 'check', 'uncheck']) { const press = locator[k]; locator[k] = async function patiently(o) { await this.scrollIntoViewIfNeeded(o?.timeout ? { timeout: o.timeout } : undefined).catch(() => { /* hidden, or gone */ }); await still(this); return press.call(this, o); }; } }
   for (const k of ['click', 'check', 'uncheck']) page[k] = (selector, o) => page.locator(selector).first()[k](o);
 }
