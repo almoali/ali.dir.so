@@ -4,7 +4,7 @@ import { $, $$, api, closeOnBackdrop, esc, icon, status, toast } from './ui.js';
 import { keep, session, sync } from './sync.js';
 import { settings } from './prayer-core.js';
 import { emptyOut, size } from './library-core.js';
-import { PLAN, bring, emailIn, forget, form, handed, kept, localChats, money, newPassword, peeks, problem, said, saving, secret, setSaving, speaker } from './identity.js';
+import { bring, emailIn, firstName, forget, form, handed, kept, localChats, money, newPassword, peeks, PLAN, problem, said, saving, secret, setSaving, speaker } from './identity.js';
 import { count, lang, locale, t, to } from './i18n.js';
 
 const say = speaker($('[data-acc-msg]')); const msg = $('[data-acc-msg]'); const day = (v, o = { day: 'numeric', month: 'long', year: 'numeric' }) => new Date(v).toLocaleDateString(locale, o);
@@ -42,7 +42,7 @@ function paint() {
 }
 const PRIVATE = { fasts: ['fasts'], prayers: ['prayers'], goals: ['intentions', 'change'], map: ['map'], place: ['place'] };
 
-form($('[data-f-name]'), async () => { const i = $('#st-name'); if (!i.value.trim()) throw problem(t('Please type your name.'), i); await call1('', 'PUT', { name: i.value }); store.update('profile', {}, (p) => ({ ...p, name: i.value.trim().split(' ')[0].slice(0, 40) })); await load(); paint(); loud(t('Saved.')); }, loud);
+form($('[data-f-name]'), async () => { const i = $('#st-name'); if (!i.value.trim()) throw problem(t('Please type your name.'), i); await call1('', 'PUT', { name: i.value }); store.update('profile', {}, (p) => ({ ...p, name: firstName(i.value) })); await load(); paint(); loud(t('Saved.')); }, loud);
 form($('[data-f-email]'), async () => { const i = $('#st-email'); const pw = $('#st-epw'); await call1('/email', 'POST', { email: emailIn(i), ...(me.hasPassword ? { password: pw.value } : {}) }); $('[data-f-move]').hidden = false; $('#st-ecode').focus(); loud(t('We sent a code to the new address. It works for thirty minutes.')); }, loud);
 const moved = async (body) => { const r = await call1('/email', 'PUT', body); keep({ ...session(), email: r.email }); $('[data-f-move]').hidden = true; $('[data-f-email]').reset(); await load(); paint(); loud(t('Your new address is confirmed. Other devices were signed out.')); };
 form($('[data-f-move]'), async () => moved({ code: six($('#st-ecode')) }), loud);

@@ -4,6 +4,8 @@ import { $, $$, API, api, esc } from './ui.js';
 import { keep, session, sync } from './sync.js';
 import { lang, t, to } from './i18n.js';
 
+/** The name to greet someone by. Abdul Rahman, Abu Bakr and عبد الله are one name and are never cut in two. */
+export const firstName = (full) => (String(full ?? '').trim().replace(/\s+/g, ' ').match(/^(?:(?:abd|عبد) (?:al|el|ar|as|ur) \S+|(?:abd\S{0,2}|abu|umm?|عبد|أبو|ابو|أم|ام) \S+|\S+)/i)?.[0] ?? '').slice(0, 40);
 /** A message for the person, and the field it is about. */
 export const problem = (text, field) => Object.assign(new Error(text), { field });
 export const said = (e) => (e.name === 'TimeoutError' || e instanceof TypeError ? t('The server could not be reached. Please try again in a minute.') : e.message);
@@ -38,7 +40,7 @@ export async function enter(token, { replace = false } = {}) {
   if (was && was !== me.id) store.wipe();
   keep({ token, email: me.email, name: me.name, lang: me.lang }); try { localStorage.setItem(OWNER, me.id); } catch { /* storage blocked */ }
   if (session()?.token !== token) throw new Error(t('Your browser is blocking storage, so it cannot keep you signed in. Allow storage for this website and try again.'));
-  if (me.name && !store.get('profile', {}).name) store.update('profile', {}, (p) => ({ ...p, name: me.name.split(' ')[0].slice(0, 40) }));
+  if (me.name && !store.get('profile', {}).name) store.update('profile', {}, (p) => ({ ...p, name: firstName(me.name) }));
   await sync().catch(() => { /* tried again on every page */ }); return me;
 }
 /** Leaves the account on this device. With `clean`, its progress goes from the device as well. */
