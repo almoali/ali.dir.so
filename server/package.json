@@ -11,6 +11,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "check-copy": "node scripts/check-copy.mjs",
     "test": "node --test --test-force-exit \"test/*.test.mjs\""
   },
   "dependencies": {

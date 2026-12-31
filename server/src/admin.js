@@ -38,7 +38,7 @@ export function createAdmin({ accounts, billing, family, support, oidc, usage, c
   api.put('/members/:id/plan', may('roles'), body, async (req, res) => { const plan = req.body?.plan; await accounts.grant(notSelf(req), plan, req.body?.days); await accounts.record(req.session.email, 'plan', `member ${req.params.id} was given ${plan}`); res.json({ ok: true }); });
   api.get('/content', may('content'), (_, res) => res.json(JSON.parse(readFileSync(CONTENT, 'utf8'))));
   api.get('/usage', may('usage'), async (req, res) => { const n = Math.min(90, Math.max(1, Number(req.query.days) || 30)); res.json({ days: await usage.days(n), kept: usage.kept, prices: config.prices }); });
-  api.get('/settings', may('settings'), (_, res) => res.json({ guide: { ...controls.now(), ceiling: config.limits.totalDay, perVisitorDay: config.limits.perVisitorDay, models: { answer: config.gemini.answerModel, planner: config.gemini.plannerModel, fallback: config.gemini.fallbackModel }, keySet: !!config.gemini.key } }));
+  api.get('/settings', may('settings'), (_, res) => res.json({ switches: { registration: open().registration, selling: open().sellingSwitch }, guide: { ...controls.now(), ceiling: config.limits.totalDay, perVisitorDay: config.limits.perVisitorDay, models: { answer: config.gemini.answerModel, planner: config.gemini.plannerModel, fallback: config.gemini.fallbackModel }, keySet: !!config.gemini.key } }));
   api.put('/settings', may('settings'), body, async (req, res) => {
     const b = req.body ?? {}; const next = {};
     if (b.paused !== undefined) { if (typeof b.paused !== 'boolean') throw invalid('That setting could not be read.'); next.paused = b.paused; }

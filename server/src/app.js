@@ -37,7 +37,7 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
   const controls = { now: () => ({ paused: chosen.paused === true, dailyTotal: Math.min(chosen.dailyTotal ?? config.limits.totalDay, config.limits.totalDay) }), async set(o) { chosen = { ...chosen, ...o }; await accounts.set('guide', chosen); } };
   // Switches for the owner: new accounts, and new purchases. Turning one off never affects what people already have.
   let switches = accounts ? (await accounts.settings()).switches ?? {} : {};
-  const open = () => ({ registration: switches.registration !== false, selling: config.payments.open && switches.selling !== false });
+  const open = () => ({ registration: switches.registration !== false, selling: config.payments.open && switches.selling !== false, sellingSwitch: switches.selling !== false });
   const flip = async (o) => { switches = { ...switches, ...o }; await accounts.set('switches', switches); };
   const note = (kind, detail) => { accounts?.note(kind, detail).catch((e) => log({ error: 'events', name: e?.name })); };
   const now = accounts?.now ?? Date.now; const parts = { accounts, mailer, site: config.site, contact: config.mail.to, now };
