@@ -43,7 +43,7 @@ test('switching the language keeps the page, is remembered, and can be undone', 
   await page.goto(`${s.url}/`); await page.waitForTimeout(200); assert.equal(new URL(page.url()).pathname, '/'); assert.deepEqual(page.errors, []); await page.context().close();
 });
 test('the language can also be chosen in the settings', async () => {
-  const page = await open(b, s.url, { path: '/account', store: {} }); await page.waitForSelector('text=Accounts are not open yet'); await page.check('[data-st-lang] [value="ar"]', { force: true }); await page.waitForURL('**/ar/account#prefs'); assert.ok(await page.isChecked('[data-st-lang] [value="ar"]')); await page.context().close();
+  const page = await open(b, s.url, { path: '/account', store: {} }); await page.waitForSelector('text=Accounts are not open yet'); await page.click('[data-st-lang] [value="ar"]', { force: true }); await page.waitForURL('**/ar/account#prefs'); await page.waitForSelector('[data-st-lang] [value="ar"]:checked', { state: 'attached' }); await page.context().close();
 });
 test('a city is found by its Arabic name, and shown in Arabic', async () => {
   const page = await open(b, s.url, { path: '/ar/prayer', store: { lang: 'ar' } });
