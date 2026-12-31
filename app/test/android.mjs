@@ -55,8 +55,8 @@ const signs = () => (/mLastAppearance=([^\n]*)/.exec(sh('dumpsys window'))?.[1] 
 if (process.env.PROBE) {
   const out = {}; const PAGES = ['/prayer', '/duas', '/between-prayers', '/lessons', '/ramadan', '/prayer', '/calendar', '/about', '/prayer'];
   const tour = async (name, style = '') => { const r = []; for (const x of PAGES) { try { await app.go(x); if (style) { await app.run(`(() => { const e = document.createElement('style'); e.textContent = ${JSON.stringify(style)}; document.head.append(e); })()`); await nap(700); } r.push(`${x} ${await compare()}`); } catch (e) { r.push(`${x} ${e.message.slice(0, 90)}`); } } out[name] = r; console.log('TOUR', name, JSON.stringify(r)); };
-  const flags = async (f) => { sh(f ? `"echo '_ ${f}' > /data/local/tmp/webview-command-line"` : 'rm -f /data/local/tmp/webview-command-line'); await app.restart(); };
-  await app.run(`localStorage.setItem('ads.v1', JSON.stringify(${JSON.stringify(LONDON)})); 1`).catch(() => {}); await app.restart(); console.log('BUILD', sh('getprop ro.build.type'));
+  const flags = async (f) => { sh(f ? `echo '_ ${f}' > /data/local/tmp/webview-command-line` : 'rm -f /data/local/tmp/webview-command-line'); await app.restart(); };
+  await app.go('/prayer'); await app.do('place', LONDON); await app.restart(); console.log('BUILD', sh('getprop ro.build.type'));
   await tour('as it is');
   await flags('--disable-partial-raster'); await tour('no partial repainting');
   await flags('--disable-gpu-rasterization'); await tour('painted by the processor');
