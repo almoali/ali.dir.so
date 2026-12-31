@@ -7,11 +7,13 @@ export const call = (plugin, method, options = {}) => (app ? C.nativePromise(plu
 export const heard = (plugin, eventName, f) => { if (app) C.nativeCallback(plugin, 'addListener', { eventName }, f); };
 
 // ---- The key of the signed-in session. In the app it lies in the Android Keystore or the iPhone Keychain, not in the page's storage.
-const KEY = { prefixedKey: 'ads_session', sync: false }; let secret = null;
+const KEY = { prefixedKey: 'ads_session', sync: false }; let secret = null; let sure = false;
 const within = (ms, p) => Promise.race([p, new Promise((_, no) => { setTimeout(() => no(new Error('late')), ms); })]);
 /** Called once, before the scripts of a page start. See app-start.js. */
-export async function begin() { if (app) secret = await within(4000, call('SecureStorage', 'internalGetItem', KEY)).then((r) => r?.data || null, () => null); }
+export async function begin() { if (app) secret = await within(4000, call('SecureStorage', 'internalGetItem', KEY)).then((r) => { sure = true; return r?.data || null; }, () => null); }
 export const held = () => secret;
+/** The storage answered that there is no key, and was not only slow. */
+export const none = () => sure && !secret;
 export function hold(token) { if (token === secret) return; secret = token; (token ? call('SecureStorage', 'internalSetItem', { ...KEY, data: token, access: 1 }) : call('SecureStorage', 'internalRemoveItem', KEY)).catch(() => { /* signed in until the app is closed */ }); }
 
 /** A file goes through the phone's share sheet, where it can be saved, sent or opened in another app. */

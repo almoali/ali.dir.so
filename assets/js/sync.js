@@ -1,7 +1,7 @@
 // The signed-in session on this device, and keeping the account's copy of the progress up to date.
 import * as store from './store.js';
 import { API, api } from './ui.js';
-import { app, held, hold } from './native.js';
+import { app, held, hold, none } from './native.js';
 
 const KEY = 'ads.session';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
@@ -9,6 +9,7 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch
 export const session = () => { const s = read(); return s && app ? held() ? { ...s, token: held() } : null : s; };
 export const keep = (s) => { if (app) hold(s?.token ?? null); try { if (s) { localStorage.setItem(KEY, JSON.stringify(app ? { ...s, token: undefined } : s)); localStorage.removeItem('ads.ended'); } else localStorage.removeItem(KEY); } catch { /* storage blocked: signed in for this page only */ } document.documentElement.toggleAttribute('data-signed', !!s); };
 if (app && held() && !read()) hold(null); // an iPhone keeps the key even after the app was deleted
+if (app && read() && !held()) { if (none()) localStorage.removeItem(KEY); document.documentElement.removeAttribute('data-signed'); } // signed out, and the phone closed the app before the page had written that down
 
 /** True once after this device was signed out from somewhere else, so that a page can say so. */
 export const wasEnded = () => { try { const was = localStorage.getItem('ads.ended'); localStorage.removeItem('ads.ended'); return !!was; } catch { return false; } };

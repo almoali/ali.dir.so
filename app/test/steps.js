@@ -46,6 +46,8 @@ globalThis.T = (() => {
     menu: async (open) => { if (open) { $('.menu-btn').click(); await nap(200); } return $('#menu').open; },
     message: async (sel) => until(() => $(sel)?.textContent.trim(), sel),
     notice: async () => { sessionStorage.removeItem('ads.notice'); return $('.site-notice.update')?.textContent.trim() ?? null; },
+    /** Whether the app has its own copy of a text. */
+    copied: (path) => new Promise((ok, no) => { const r = indexedDB.open('ads-texts', 1); r.onerror = () => no(r.error); r.onupgradeneeded = () => r.result.createObjectStore('texts'); r.onsuccess = () => { const q = r.result.transaction('texts').objectStore('texts').get(path); q.onsuccess = () => { r.result.close(); ok(q.result?.title ?? null); }; q.onerror = () => no(q.error); }; }),
     forgetConfig: () => { localStorage.removeItem('ads.config'); return true; },
     insets: () => ({ header: getComputedStyle($('.site-header')).paddingTop, top: $('.site-header').getBoundingClientRect().top, bar: $('.brand').getBoundingClientRect().top }),
   };

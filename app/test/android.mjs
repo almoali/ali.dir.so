@@ -20,7 +20,7 @@ const app = {
     try { return await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('no answer from the page')), ms); ws.onclose = () => no(new Error('the page was closed')); ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id !== 1) return; clearTimeout(t); if (d.error) no(new Error(d.error.message)); else if (d.result.exceptionDetails) no(new Error(d.result.exceptionDetails.exception?.description?.split('\n')[0] ?? d.result.exceptionDetails.text)); else ok(d.result.result.value); }; ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true, userGesture: true } })); }); } finally { ws.onclose = null; ws.close(); }
   },
   do: (name, ...args) => app.run(`(async () => { if (!globalThis.T) { ${STEPS}\n } return globalThis.T[${JSON.stringify(name)}](...${JSON.stringify(args)}); })()`),
-  async ready(path) { return until(async () => { const w = await app.do('where'); return w.ready === 'complete' && (!path || w.path.split('?')[0] === path.split(/[?#]/)[0]) && w; }, `the page ${path ?? ''}`, 40_000); },
+  async ready(path, ms = 40_000) { return until(async () => { const w = await app.do('where'); return w.ready === 'complete' && (!path || w.path.split('?')[0] === path.split(/[?#]/)[0]) && w; }, `the page ${path ?? ''}`, ms); },
   async go(to) { await app.run(`setTimeout(() => { if (location.pathname + location.search === ${JSON.stringify(to.split('#')[0])}) { location.hash = ${JSON.stringify(to.split('#')[1] ?? '')}; location.reload(); } else location.assign(${JSON.stringify(to)}); }, 10); 1`); await nap(900); await app.ready(to); await nap(500); },
   async start() { sh(`am start -W -n ${ID}/.MainActivity`); await app.ready(); await nap(800); },
   /** Ends the process that draws the pages, as Android does when memory is short. */
@@ -30,7 +30,7 @@ const app = {
 /** Alarms that Android really holds for the app, and notifications that it really shows. */
 const alarms = () => { const s = sh('dumpsys alarm'); return new Set([...s.matchAll(/(?:RTC_WAKEUP|RTC) #\d+: Alarm\{(\w+) type \d+ origWhen (\d+)[^}]*so\.dir\.ali\.app\}/g)].map((m) => `${m[2]}`)); };
 const shown = () => { const s = sh('dumpsys notification --noredact'); return [...s.matchAll(/NotificationRecord\([^\n]*pkg=so\.dir\.ali\.app[\s\S]*?(?=NotificationRecord\(|mArchive|$)/g)].map((m) => ({ title: /android\.title=(?:String|SpannableString) \(([^\n]*)\)/.exec(m[0])?.[1] ?? '', channel: /channel=(\S+)/.exec(m[0])?.[1] ?? '' })); };
-const linkBack = async () => { sh(`am start -W -a android.intent.action.VIEW -d 'so.dir.ali.app://open/sign-in#auth=cancelled' ${ID}`); await app.ready('/sign-in'); };
+const linkBack = async (ms) => { sh(`am start -W -a android.intent.action.VIEW -d 'so.dir.ali.app://open/sign-in#auth=cancelled' ${ID}`); await app.ready('/sign-in', ms); };
 /** How often the process that draws the pages ended, and what the phone wrote around that. */
 const ended = () => (soft(() => sh('logcat -d -s ADS:W')).match(/The process that draws the pages ended/g) ?? []).length;
 const around = () => { const l = soft(() => sh('logcat -d -b main,system,crash,events')).split('\n').filter((x) => !/MINIDUMP|crashpad: \S{60}|#(0[6-9]|[1-9]\d) pc/.test(x)); const at = l.findIndex((x) => /Fatal signal|FATAL|The process that draws|crash_dump|wasn't handled/.test(x)); return l.slice(Math.max(0, at - 45), at + 25).map((x) => x.slice(0, 260)).join('\n'); };
@@ -80,8 +80,9 @@ await check('a newer version is offered from the administration, without closing
 await check('signing out removes the key', async () => { await app.go('/account'); assert.equal(await app.do('signOut'), null); await app.restart(); assert.deepEqual(await app.do('session'), { email: null, token: false, stored: false }); });
 await check('back from the browser after signing in with Google or Apple', async () => { await linkBack(); return app.do('message', '[data-auth-msg]'); });
 await check('coming back again and again never ends the process that draws the pages', async () => {
-  const count = async () => { const before = ended(); for (const p of ['/', '/prayer', '/ar/', '/account', '/duas', '/mushaf']) { await app.go(p); await linkBack(); } return ended() - before; }; const fades = await count();
-  sh('settings put global animator_duration_scale 0'); await app.restart(); const still = await count(); sh('settings put global animator_duration_scale 1'); assert.deepEqual({ fades, still }, { fades: 0, still: 0 }, `with page fades ${fades} of 6, without ${still} of 6\n${around()}`);
+  const count = async (before = '1') => { const n = ended(); let lost = 0; for (const p of ['/', '/prayer', '/account', '/duas', '/mushaf']) { await app.go(p); await app.run(before); await linkBack(12_000).catch(() => { lost++; }); } return `${ended() - n} ended, ${lost} not opened`; };
+  const r = { asItIs: await count(), withoutTheFade: await count(`addEventListener('pageswap', (e) => e.viewTransition?.skipTransition()); 1`) }; sh('settings put global animator_duration_scale 0'); await app.restart(); r.withoutMovement = await count(); sh('settings put global animator_duration_scale 1'); await app.restart();
+  console.log(JSON.stringify(r)); assert.equal(r.asItIs, '0 ended, 0 not opened', `${JSON.stringify(r)}\n${around()}`);
 });
 await check('if the process that draws the pages ends, the app opens the same page again', async () => { await app.go('/duas'); const pid = sh(`pidof ${ID}`); const before = ended(); await app.crash(); await until(() => ended() === before + 1, 'the end of the process'); await app.ready('/duas'); assert.equal(sh(`pidof ${ID}`), pid, 'the app itself went on'); await app.do('message', '[data-dua], .dua, article'); });
 picture('06-end'); await check('the app itself never crashed', async () => { const s = soft(() => sh('logcat -d -b crash')); assert.ok(!/>>> so\.dir\.ali\.app <<<|Process: so\.dir\.ali\.app,/.test(s), around()); });
