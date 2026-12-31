@@ -1,7 +1,7 @@
 // Account and settings. The part about this device works without an account.
 import * as store from './store.js';
 import { $, $$, api, closeOnBackdrop, esc, icon, status, toast } from './ui.js';
-import { keep, session, sync } from './sync.js';
+import { keep, session, sync, wasEnded } from './sync.js';
 import { settings } from './prayer-core.js';
 import { emptyOut, size } from './library-core.js';
 import { bring, emailIn, firstName, forget, form, handed, kept, leaveTo, localChats, money, newPassword, peeks, PLAN, problem, said, saving, secret, setSaving, speaker } from './identity.js';
@@ -124,7 +124,9 @@ $('[data-inv-no]').addEventListener('click', () => { sessionStorage.removeItem('
 // ---- Beginning
 peeks(); const h = handed(); if (h.family) { try { sessionStorage.setItem('ads.family', h.family); } catch { /* blocked */ } }
 const wait = $('[data-acc-wait]'); const s = await status(); const on = !!s?.features?.accounts;
-if (session() && on) { try { await load(); } catch (e) { if (e.status === 401) forget(); wait.textContent = e.status === 401 ? t('You were signed out. Please sign in again.') : said(e); } }
+const over = () => { me = null; wasEnded(); wait.textContent = t('You were signed out. Please sign in again.'); };
+if (session() && on) { try { await load(); } catch (e) { if (e.status === 401) { forget(); over(); } else wait.textContent = said(e); } } else if (!session() && wasEnded()) over();
+addEventListener('ads:ended', () => { over(); paint(); });
 paint();
 if (me) {
   const jobs = [membership().catch((e) => loud(said(e), true)), chats(), sync().then(paint, () => {})]; const q = new URLSearchParams(location.search);

@@ -7,8 +7,12 @@ const KEY = 'ads.session';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 /** In the app the key itself is kept in the phone's secure storage, and only the rest lies here. */
 export const session = () => { const s = read(); return s && app ? held() ? { ...s, token: held() } : null : s; };
-export const keep = (s) => { if (app) hold(s?.token ?? null); try { if (s) localStorage.setItem(KEY, JSON.stringify(app ? { ...s, token: undefined } : s)); else localStorage.removeItem(KEY); } catch { /* storage blocked: signed in for this page only */ } document.documentElement.toggleAttribute('data-signed', !!s); };
+export const keep = (s) => { if (app) hold(s?.token ?? null); try { if (s) { localStorage.setItem(KEY, JSON.stringify(app ? { ...s, token: undefined } : s)); localStorage.removeItem('ads.ended'); } else localStorage.removeItem(KEY); } catch { /* storage blocked: signed in for this page only */ } document.documentElement.toggleAttribute('data-signed', !!s); };
 if (app && held() && !read()) hold(null); // an iPhone keeps the key even after the app was deleted
+
+/** True once after this device was signed out from somewhere else, so that a page can say so. */
+export const wasEnded = () => { try { const was = localStorage.getItem('ads.ended'); localStorage.removeItem('ads.ended'); return !!was; } catch { return false; } };
+function end() { keep(null); try { localStorage.setItem('ads.ended', '1'); } catch { /* only the message is missing */ } dispatchEvent(new CustomEvent('ads:ended')); }
 
 let running = null;
 /** Joins this device's progress with the account's. Resolves to true when both are the same. */
@@ -24,7 +28,7 @@ async function run() {
       return true;
     } catch (e) {
       if (e.code === 'changed' && turn < 3) continue; // another device saved in between: read again
-      if (e.status === 401) keep(null);
+      if (e.status === 401 && session()?.token === s.token) end();
       throw e;
     }
   }
@@ -50,7 +54,7 @@ function listen(heard, caughtUp) {
       const text = res.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = '';
       for (;;) { const { value, done } = await text.read(); if (done) break; const lines = (rest + value).split('\n'); rest = lines.pop(); for (const l of lines) if (l) { const { type } = JSON.parse(l); if (type !== 'hello') heard(type); else { wait = 0; if (missed) caughtUp(); missed = true; } } }
     } catch { /* the line broke, or there is no server yet */ }
-    if (line !== mine) return; line = null; if (status !== 401) later();
+    if (line !== mine) return; line = null; if (status === 401) caughtUp(); else later(); // 401: signed out elsewhere, which the next sync finds and says
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) close(); else { wait = 0; open(); } }); addEventListener('online', () => { wait = 0; clearTimeout(timer); open(); }); addEventListener('pagehide', close); setTimeout(open, 1200);
 }
