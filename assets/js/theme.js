@@ -1,4 +1,5 @@
 // Runs before the page is painted, so night mode never flashes and a chosen language opens straight away.
+if (window.Capacitor?.isNativePlatform?.()) document.documentElement.dataset.app = window.Capacitor.getPlatform(); // inside the Android or iPhone app
 try {
   const saved = JSON.parse(localStorage.getItem('ads.v1') || '{}');
   if (saved.theme === 'dark') document.documentElement.dataset.theme = 'dark';

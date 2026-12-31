@@ -1264,5 +1264,39 @@ Islamic Network || Islamic Network
 , the same as in the Quran reader. It needs a connection. We do not offer it as a download, because we have no permission to pass it on. Islamic Network sees your internet address when you play it. || ، وهي التلاوة نفسها في صفحة القراءة. تحتاج إلى اتصال بالإنترنت. ولا نتيحها للتنزيل لأنه ليس لدينا إذن بإعادة توزيعها. وتطّلع Islamic Network على عنوانك على الإنترنت عند التشغيل.
 Twelve weeks of your own reading, memorising and learning, for A.D.S Plus. Private, without scores. || اثنا عشر أسبوعًا من قراءتك وحفظك وتعلمك، لمشتركي A.D.S Plus. خاص ودون درجات.
 Your own record, seen over twelve weeks. It is private, it has no score, and it compares you with nobody. || سجلك الخاص خلال اثني عشر أسبوعًا. لا درجات فيه، ولا يقارنك بأحد.
+Prayer alerts from this phone || تنبيهات الصلاة من هذا الهاتف
+The phone gives them, even when the app is closed and without a connection. Silent mode, Focus and battery saving can hold them back. || يصدرها الهاتف نفسه، ولو كان التطبيق مغلقًا أو بلا اتصال. وقد يؤخرها أو يمنعها الوضع الصامت ووضع التركيز وتوفير البطارية.
+Send me alerts on this phone || أرسل لي التنبيهات على هذا الهاتف
+Sound for Fajr || صوت تنبيه الفجر
+Sound for Dhuhr || صوت تنبيه الظهر
+Sound for Asr || صوت تنبيه العصر
+Sound for Maghrib || صوت تنبيه المغرب
+Sound for Isha || صوت تنبيه العشاء
+Early reminder for Fajr || تذكير مبكر للفجر
+Early reminder for Dhuhr || تذكير مبكر للظهر
+Early reminder for Asr || تذكير مبكر للعصر
+Early reminder for Maghrib || تذكير مبكر للمغرب
+Early reminder for Isha || تذكير مبكر للعشاء
+Soft tone || نغمة هادئة
+The phone’s sound || صوت الهاتف
+Vibrate only || اهتزاز فقط
+Silent || صامت
+No early reminder || بلا تذكير مبكر
+Also 5 minutes before || وقبلها بـ ٥ دقائق أيضًا
+Also 10 minutes before || وقبلها بـ ١٠ دقائق أيضًا
+Also 15 minutes before || وقبلها بـ ١٥ دقيقة أيضًا
+Also 20 minutes before || وقبلها بـ ٢٠ دقيقة أيضًا
+Also 30 minutes before || وقبلها بـ ٣٠ دقيقة أيضًا
+Also 45 minutes before || وقبلها بـ ٤٥ دقيقة أيضًا
+Try it || جرّبه
+for Fajr || للفجر
+for Dhuhr || للظهر
+for Asr || للعصر
+for Maghrib || للمغرب
+for Isha || للعشاء
+Open the focus page when I tap a prayer alert || افتح صفحة التركيز عند الضغط على تنبيه الصلاة
+Android may give these alerts a few minutes late. Allow exact alarms for this app if you want them on the minute. || قد يؤخر أندرويد هذه التنبيهات بضع دقائق. اسمح لهذا التطبيق بالمنبهات الدقيقة إن أردتها في دقيقتها.
+Allow exact alarms || السماح بالمنبهات الدقيقة
+The soft tone is two quiet notes, not an adhan. We do not have a licence for a recording of the adhan, and no phone can promise to play a long one every time. || النغمة الهادئة نغمتان خافتتان، وليست أذانًا. ليس لدينا ترخيص لتسجيل للأذان، ولا يضمن أي هاتف تشغيل أذان طويل في كل مرة.
 `;
 export const words = Object.fromEntries([...names.map((n) => [n.en, n.meaning]), ...TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || '))]);

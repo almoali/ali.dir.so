@@ -1,0 +1,65 @@
+# Runs every test of the website and the server on each change. Nothing is published from here.
+name: Tests
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Build and site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm --prefix server ci
+      - run: npm run check
+      - run: node --test "tests/site/*.test.mjs"
+      - run: npm audit --audit-level=high
+      - run: npm --prefix server audit --omit=dev --audit-level=high
+
+  server:
+    name: Server on PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: test }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm --prefix server ci
+      - run: npm --prefix server test
+        env:
+          TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
+
+  browser:
+    name: Browser ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/5, 2/5, 3/5, 4/5, 5/5]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm --prefix server ci
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node --test --test-force-exit --test-timeout=600000 --test-concurrency=2 --test-shard=${{ matrix.part }} "tests/browser/*.test.mjs"

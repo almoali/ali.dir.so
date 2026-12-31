@@ -84,6 +84,16 @@ test('Google: a stolen link, a forged token, a replayed answer and an unverified
   const start = (await w.call('GET', `/api/auth/google/start?challenge=${secret().challenge}&site=https://evil.example`)).headers.get('location'); const s = new URL(start).searchParams.get('state'); const back = await w.call('GET', `/api/auth/google/callback?state=${s}&error=x`); assert.ok(back.headers.get('location').startsWith('https://ali.dir.so/'), 'nobody is sent to another website');
   assert.equal((await w.call('GET', '/api/auth/facebook/start?challenge=x')).status, 404);
 });
+test('from the Android and iPhone app: the browser gives the person back to the app, and the code needs the secret kept there', async () => {
+  const who = { sub: 'g-app', email: 'phone@gmail.com', name: 'Phone' };
+  for (const origin of ['https://app.ali.dir.so', 'capacitor://app.ali.dir.so']) {
+    const mine = secret(); const startAt = (await w.call('GET', `/api/auth/google/start?challenge=${mine.challenge}&site=${encodeURIComponent(origin)}&lang=ar`)).headers.get('location');
+    const t = await trip('google', who, { mine, startAt }); assert.match(t.at.href, /^so\.dir\.ali\.app:\/\/open\/ar\/sign-in#new=[\w-]{43}$/);
+    assert.equal((await collect('new', t.hash.new, secret(), { origin })).status, 400, 'another app that catches the address cannot use the code'); assert.equal((await collect('new', t.hash.new, mine, { origin })).status, 200);
+  }
+  const a = await w.enter('applink@example.com'); const mine = secret(); const r = await w.call('POST', '/api/account/identities/google', { challenge: mine.challenge }, { ...a.h, origin: 'capacitor://app.ali.dir.so' }); assert.equal(r.status, 200, r.text);
+  assert.match((await trip('google', { sub: 'g-app2', email: 'phone2@gmail.com' }, { mine, startAt: r.json.url })).at.href, /^so\.dir\.ali\.app:\/\/open\/account#link=/);
+});
 test('Google joins an existing account only when Google runs the address; otherwise a code proves it', async () => {
   const a = await w.enter('sara@gmail.com'); const t = await trip('google', { sub: 'g-3', email: 'sara@gmail.com' }); const r = await collect('in', t.hash.in, t.mine); assert.equal((await me(r.json.token)).email, a.email); await w.settled(); assert.match(w.sent.at(-1).subject, /Google/);
   await w.enter('omar@company.example'); const u = await trip('google', { sub: 'g-4', email: 'omar@company.example', name: 'Omar' }); assert.ok(u.hash.new); assert.equal((await collect('new', u.hash.new, u.mine)).json.finish.prove, true);

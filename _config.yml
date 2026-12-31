@@ -6,6 +6,7 @@ exclude:
   - tests
   - docs
   - evaluation
+  - app
   - data
   - brand
   - node_modules

@@ -3,6 +3,7 @@ import * as store from './store.js';
 import { $, $$, api, esc, load } from './ui.js';
 import { count, num, surahName, t, to } from './i18n.js';
 import { gate } from './remote.js';
+import { app } from './native.js';
 import { session, sync } from './sync.js';
 
 const root = $('[data-progress]'); const date = (k, o = { day: 'numeric', month: 'short' }) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12).toLocaleDateString(document.documentElement.lang === 'ar' ? 'ar-EG' : 'en-GB', o); };
@@ -30,7 +31,7 @@ async function open() {
   if (!(await gate('insights', root))) { root.hidden = false; note(t('Switched off at the moment'), t('The report is not available just now. Your records are not affected.'), [['/journey', t('My journey')]]); return; }
   const s = session(); if (!s) { note(t('Part of A.D.S Plus'), t('The report is made from the record in your account, so it needs one. Everything on your journey page stays free.'), [['/sign-in?next=/progress', t('Sign in')], ['/plans', t('See the plans')]]); return; }
   try { await sync().catch(() => { /* the copy on the server is used */ }); draw(...(await Promise.all([api(`/account/insights?today=${store.dayKey()}`, { token: session()?.token ?? s.token }), load('surahs')]))); size(); } catch (e) {
-    if (e.status === 403) note(t('Part of A.D.S Plus'), t('Your own record, tracker and plans stay free, with or without it.'), [['/plans', t('See the plans')], ['/journey', t('My journey')]]); else if (e.status === 401) note(t('Please sign in again'), t('This device was signed out.'), [['/sign-in?next=/progress', t('Sign in')]]); else note(t('The report could not be made'), e.status ? e.message : t('The server could not be reached. Please try again in a minute.'), [['/journey', t('My journey')]]);
+    if (e.status === 403) note(t('Part of A.D.S Plus'), app ? t('A.D.S Plus cannot be bought in the app. Your own record, tracker and plans stay free.') : t('Your own record, tracker and plans stay free, with or without it.'), [['/plans', t('See the plans')], ['/journey', t('My journey')]]); else if (e.status === 401) note(t('Please sign in again'), t('This device was signed out.'), [['/sign-in?next=/progress', t('Sign in')]]); else note(t('The report could not be made'), e.status ? e.message : t('The server could not be reached. Please try again in a minute.'), [['/journey', t('My journey')]]);
   }
 }
 open();

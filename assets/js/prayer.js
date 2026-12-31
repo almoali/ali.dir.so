@@ -5,6 +5,7 @@ import { saveCalendar } from './ics.js';
 import { hijriText, long, short, addDays } from './hijri.js';
 import { NAMES, PRAYERS, METHODS, clampMinutes, methodFor, settings, placeDate, timesFor, next, current, travelled, clock, qibla, remaining } from './prayer-core.js';
 import { foldLatin } from './lib/text.js';
+import { app, whereabouts } from './native.js';
 
 const card = $('[data-loc-card]'); const times = $('[data-times]'); const msg = $('[data-loc-msg]');
 const say = (t, bad) => { msg.textContent = say_(t); msg.classList.toggle('is-bad', !!bad); };
@@ -18,13 +19,14 @@ function choose(place) {
 
 // Location: device first, or a city from the list. Neither leaves the browser.
 $('[data-geo]').addEventListener('click', () => {
-  if (!navigator.geolocation) { say('This browser cannot share a location. Search for your city instead.', true); return; }
+  if (!app && !navigator.geolocation) { say('This browser cannot share a location. Search for your city instead.', true); return; }
   say('Finding your location…');
-  navigator.geolocation.getCurrentPosition(async (p) => {
+  const got = async (p) => {
     const lat = Math.round(p.coords.latitude * 1000) / 1000; const lng = Math.round(p.coords.longitude * 1000) / 1000;
     const near = await nearest(lat, lng).catch(() => null);
     choose({ name: (near && local(near)) ?? say_('Your location'), cc: near?.cc ?? '', lat, lng, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
-  }, () => say('We could not get your location. Search for your city instead.', true), { timeout: 12000, maximumAge: 6e5 });
+  }; const not = () => say('We could not get your location. Search for your city instead.', true);
+  if (app) whereabouts().then(got, not); else navigator.geolocation.getCurrentPosition(got, not, { timeout: 12000, maximumAge: 6e5 });
 });
 const cities = () => load('cities').then(({ zones, rows }) => rows.map(([name, cc, lat, lng, z]) => ({ name, cc, lat, lng, tz: zones[z] })));
 const inArabic = () => import('./cities-ar.js'); const local = lang === 'ar' ? await inArabic().then((x) => x.arabic) : (c) => c.name;
@@ -159,7 +161,8 @@ async function alerts() {
   if (remind.tone) tone(); toast(words);
   if (canNotify && Notification.permission === 'granted') { const o = { body: place.name, icon: '/assets/img/icon-192.png', tag: `prayer-${k}`, lang }; const reg = await navigator.serviceWorker?.getRegistration().catch(() => null); if (reg) reg.showNotification(words, o); else try { new Notification(words, o); } catch { /* phones allow this only through a service worker */ } } // eslint-disable-line no-new
 }
-setInterval(alerts, 5000); tabState();
+if (app) import('./alerts.js').then((x) => x.form(tone)); else setInterval(alerts, 5000);
+tabState();
 if (location.hash === '#reminders') $('[data-remind-fold]').open = true;
 
 // Qibla

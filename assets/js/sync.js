@@ -1,10 +1,14 @@
 // The signed-in session on this device, and keeping the account's copy of the progress up to date.
 import * as store from './store.js';
 import { API, api } from './ui.js';
+import { app, held, hold } from './native.js';
 
 const KEY = 'ads.session';
-export const session = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-export const keep = (s) => { try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* storage blocked: signed in for this page only */ } document.documentElement.toggleAttribute('data-signed', !!s); };
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+/** In the app the key itself is kept in the phone's secure storage, and only the rest lies here. */
+export const session = () => { const s = read(); return s && app ? held() ? { ...s, token: held() } : null : s; };
+export const keep = (s) => { if (app) hold(s?.token ?? null); try { if (s) localStorage.setItem(KEY, JSON.stringify(app ? { ...s, token: undefined } : s)); else localStorage.removeItem(KEY); } catch { /* storage blocked: signed in for this page only */ } document.documentElement.toggleAttribute('data-signed', !!s); };
+if (app && held() && !read()) hold(null); // an iPhone keeps the key even after the app was deleted
 
 let running = null;
 /** Joins this device's progress with the account's. Resolves to true when both are the same. */

@@ -2,6 +2,7 @@ import * as store from './store.js';
 import { $, $$, copy, load, toast, icon } from './ui.js';
 import { toggle } from './library-core.js';
 import { saveButton } from './saves.js';
+import { player as player_ } from './native.js';
 
 const root = $('.reader');
 const s = Number(root.dataset.surah); const { name } = root.dataset; const count = Number(root.dataset.count); const offset = Number(root.dataset.offset);
@@ -76,6 +77,8 @@ audio.addEventListener('ended', () => (single || playing >= count ? stop() : pla
 audio.addEventListener('error', fail);
 const paintPlay = () => { const b = $('[data-player-toggle]'); b.innerHTML = icon(audio.paused ? 'play' : 'pause'); b.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause'); };
 audio.addEventListener('play', paintPlay); audio.addEventListener('pause', paintPlay);
+const announce = () => player_.now(!playing ? 'none' : audio.paused && !audio.ended ? 'paused' : 'playing', playing ? { title: `${name}, verse ${playing}`, artist: 'Mishary Rashid Alafasy', album: 'A.D.S Islam' } : undefined);
+for (const e of ['play', 'pause', 'emptied']) audio.addEventListener(e, announce); player_.keys({ play: () => audio.play().catch(fail), pause: () => audio.pause(), stop });
 $('[data-player-toggle]').addEventListener('click', () => (audio.paused ? audio.play().catch(fail) : audio.pause()));
 $('[data-player-stop]').addEventListener('click', stop);
 $('[data-play-all]').addEventListener('click', () => play(visible.size ? Math.min(...visible) : 1, false));

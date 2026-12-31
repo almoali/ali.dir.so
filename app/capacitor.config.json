@@ -1,0 +1,12 @@
+{
+  "appId": "so.dir.ali.app",
+  "appName": "A.D.S Islam",
+  "webDir": "www",
+  "server": { "hostname": "app.ali.dir.so", "androidScheme": "https", "iosScheme": "capacitor", "errorPath": "update.html" },
+  "android": { "backgroundColor": "#fbf8f1", "allowMixedContent": false, "minWebViewVersion": 105 },
+  "ios": { "backgroundColor": "#fbf8f1", "contentInset": "never" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_ads", "iconColor": "#047857", "presentationOptions": ["banner", "list", "sound"] },
+    "SystemBars": { "initialViewportFitValueHint": "cover" }
+  }
+}

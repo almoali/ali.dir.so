@@ -887,6 +887,23 @@ Delete the totals || حذف المجاميع
 Nothing counted yet. || لم يُعدّ شيء بعد.
 Finished: {n} || اكتمل العدد: {n}
 Tasbih, 99 Names, evening check and other daily tools || التسبيح والأسماء الحسنى ووقفة المساء وسائر أدوات اليوم
+Open the app to keep your prayer alerts || افتح التطبيق لتستمر تنبيهات الصلاة
+Your phone holds alerts for a limited number of days. Opening the app sets the next ones. || يحتفظ هاتفك بالتنبيهات لعدد محدود من الأيام. فتح التطبيق يضبط ما بعدها.
+Reminders || التذكيرات
+Alerts for this prayer || تنبيهات هذه الصلاة
+Your phone does not allow this app to send notifications. Open the phone’s settings, choose A.D.S Islam, and allow notifications. || لا يسمح هاتفك لهذا التطبيق بإرسال الإشعارات. افتح إعدادات الهاتف، واختر A.D.S Islam، ثم اسمح بالإشعارات.
+Set your location first. Then the alerts can be set. || حدد موقعك أولًا، ثم يمكن ضبط التنبيهات.
+{n} alerts are set, up to {date}. Open the app before then and it sets the next ones. || ضُبط {n} تنبيهًا حتى {date}. افتح التطبيق قبل ذلك ليضبط ما بعدها.
+Your alerts are set. || ضُبطت تنبيهاتك.
+The alerts could not be set. Please try again. || تعذر ضبط التنبيهات. حاول مرة أخرى.
+This is a test || هذه تجربة
+A test alert comes in a few seconds. You can close the app to see it. || يصلك تنبيه تجريبي بعد ثوانٍ. يمكنك إغلاق التطبيق لتراه.
+Update the app || حدّث التطبيق
+This version of the app is too old for your account and the Guide. Everything on your phone keeps working. Please update when you can. || هذا الإصدار من التطبيق قديم، فلا يعمل معه حسابك ولا المرشد. وكل ما على هاتفك يبقى يعمل. حدّثه متى استطعت.
+A new version of the app is ready. || يتوفر إصدار جديد من التطبيق.
+The file could not be saved. || تعذر حفظ الملف.
+A.D.S Plus cannot be bought in the app. Your own record, tracker and plans stay free. || لا يمكن شراء A.D.S Plus من داخل التطبيق. سجلك ومتابعتك وخططك تبقى مجانية.
+All {all} pairs are part of A.D.S Plus, which cannot be bought in the app. || الأزواج كلها، وعددها {all}، ضمن A.D.S Plus، ولا يمكن شراؤها من داخل التطبيق.
 `;
 export const words = Object.fromEntries(TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || ')));
 

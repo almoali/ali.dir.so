@@ -4,6 +4,7 @@ import * as store from './store.js';
 import { $, $$, esc, icon, load, toast } from './ui.js';
 import { count, lang, num, surahName, t } from './i18n.js';
 import { gate } from './remote.js';
+import { player } from './native.js';
 
 const SETS = JSON.parse($('[data-sets]').textContent); const RECITER = lang === 'ar' ? 'مشاري راشد العفاسي' : 'Mishary Rashid Alafasy'; const SAVE_EACH = 60_000;
 const s = { set: 'short', own: [], i: 0, a: 1, loop: false, ...store.get('listen', {}) }; let surahs = []; let start = []; let saved = 0; let until = 0; let wanted = false;
@@ -19,6 +20,7 @@ function title() {
   const b = $('[data-play]'); b.innerHTML = icon(wanted ? 'pause' : 'play'); b.setAttribute('aria-label', wanted ? t('Pause') : t('Play')); for (const x of $$('.listen-keys button')) x.disabled = !n;
   $$('[data-list] li').forEach((li, i) => { if (i === s.i) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current'); });
   if ('mediaSession' in navigator) { if (n) navigator.mediaSession.metadata = new MediaMetadata({ title: t('Surah {name}', { name: name(n) }), artist: RECITER, album: 'A.D.S Islam', artwork: [{ src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }] }); navigator.mediaSession.playbackState = wanted ? 'playing' : n ? 'paused' : 'none'; }
+  player.now(wanted ? 'playing' : n && audio.src ? 'paused' : 'none', n ? { title: t('Surah {name}', { name: name(n) }), artist: RECITER, album: 'A.D.S Islam' } : undefined);
 }
 function play() { const n = surah(); if (!n) return; wanted = true; msg(); const src = url(n, s.a); if (audio.src !== src) audio.src = src; audio.play().catch((e) => { if (e.name !== 'AbortError') failed(); }); const f = following(); if (f) ahead.src = url(list()[f.i], f.a); title(); if (Date.now() - saved > SAVE_EACH) save(); }
 function pause() { wanted = false; audio.pause(); title(); save(); }
@@ -28,6 +30,7 @@ function jump(by) { const l = list(); if (!l.length) return; if (by < 0 && s.a >
 audio.addEventListener('ended', () => { const f = following(); if (!f) { s.i = 0; s.a = 1; pause(); msg(t('The list is finished.')); return; } Object.assign(s, f); if (until && Date.now() >= until) { until = 0; $('[data-sleep]').value = '0'; audio.removeAttribute('src'); pause(); msg(t('Stopped at the time you chose. Your place is kept.')); return; } play(); });
 audio.addEventListener('error', () => { if (audio.src) failed(); }); audio.addEventListener('pause', () => { if (wanted && !audio.ended && !audio.error) setTimeout(() => { if (wanted && audio.paused && !audio.ended && audio.readyState > 2) pause(); }, 400); }); // a call, or the headphones taken out
 if ('mediaSession' in navigator) for (const [k, f] of [['play', play], ['pause', pause], ['stop', pause], ['previoustrack', () => jump(-1)], ['nexttrack', () => jump(1)]]) try { navigator.mediaSession.setActionHandler(k, f); } catch { /* not on this browser */ }
+player.keys({ play, pause, stop: pause, previoustrack: () => jump(-1), nexttrack: () => jump(1) });
 $('[data-play]').addEventListener('click', () => (wanted ? pause() : play())); $('[data-prev]').addEventListener('click', () => jump(-1)); $('[data-next]').addEventListener('click', () => jump(1));
 $('[data-loop]').addEventListener('change', (e) => { s.loop = e.target.checked; save(); }); $('[data-sleep]').addEventListener('change', (e) => { until = Number(e.target.value) ? Date.now() + Number(e.target.value) * 6e4 : 0; });
 addEventListener('pagehide', () => { if (wanted) save(); });

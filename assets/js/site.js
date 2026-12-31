@@ -1,6 +1,7 @@
 // Runs on every page: menus, theme and offline support.
 import * as store from './store.js';
 import { $, $$, closeOnBackdrop } from './ui.js';
+import { app } from './native.js';
 
 const groups = $$('.nav-group');
 const closeAll = (except) => groups.forEach((g) => { if (g !== except) { g.querySelector('button').setAttribute('aria-expanded', 'false'); g.querySelector('.nav-panel').hidden = true; } });
@@ -34,7 +35,8 @@ for (const a of $$('[data-lang]')) a.addEventListener('click', () => {
 
 for (const d of $$('dialog.sheet')) { closeOnBackdrop(d); $('[data-close]', d)?.addEventListener('click', () => d.close()); }
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { /* offline support is optional */ }));
+if (app) import('./in-app.js'); // alerts, the back button, the version. The app carries its pages with it, so it needs no service worker
+else if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { /* offline support is optional */ }));
 
 // Switches, a notice and texts from the administration.
 import('./remote.js').then((r) => r.start()).catch(() => { /* the page is complete without them */ });

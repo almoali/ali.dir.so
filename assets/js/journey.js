@@ -10,6 +10,8 @@ import { due } from './hifz-core.js';
 import { LENGTH, state, stepOf } from './change-core.js';
 import { size } from './library-core.js';
 import { PLAN } from './identity.js';
+import { download } from './ics.js';
+import { app } from './native.js';
 
 const week = () => Array.from({ length: 7 }, (_, i) => addDays(new Date(), i - 6));
 const meter = (el, pct) => $('.meter i', el)?.style.setProperty('--w', `${pct}%`);
@@ -117,7 +119,7 @@ $('[data-intentions]').addEventListener('click', (e) => {
 });
 
 const msg = $('[data-data-msg]'); const say = (text, bad) => { msg.textContent = text; msg.className = `form-msg ${bad ? 'is-bad' : 'is-ok'}`; };
-$('[data-export]').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ site: 'ali.dir.so', saved: new Date().toISOString(), data: store.copyable() }, null, 2)], { type: 'application/json' })); a.download = `ads-islam-${store.dayKey()}.json`; a.click(); say(t('A copy was saved to your downloads.')); });
+$('[data-export]').addEventListener('click', () => { download(JSON.stringify({ site: 'ali.dir.so', saved: new Date().toISOString(), data: store.copyable() }, null, 2), `ads-islam-${store.dayKey()}.json`, 'application/json'); if (!app) say(t('A copy was saved to your downloads.')); });
 $('[data-import]').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { if (f.size > 2e6) throw new Error('too big'); const j = JSON.parse(await f.text()); store.restore(j.data ?? j); await paint(); say(t('Your copy was restored.')); } catch { say(t('That file is not a copy from this page.'), true); } e.target.value = ''; });
 $('[data-wipe]').addEventListener('click', () => { if (!confirm(t('Delete your progress, prayers, bookmarks, settings and Guide conversations from this browser? This cannot be undone.'))) return; const was = session(); keep(null); store.wipe(); paint(); arrange(); say(was ? t('Everything on this device was deleted, and you were signed out here. Your account keeps its copy.') : t('Everything on this device was deleted.')); account(); });
 

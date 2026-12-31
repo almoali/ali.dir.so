@@ -25,7 +25,7 @@ const PARTS = {
   hifz: [{ open: (v) => list('id').open(v?.items), close: Object.values }, (a, b, first) => (a.log?.length === b.log?.length ? (first ? a : b) : (a.log?.length ?? 0) > (b.log?.length ?? 0) ? a : b)], // more revision behind it
 };
 /** One thing as a whole: the newest is taken. */
-const WHOLE = ['reading', 'quiz', 'reader', 'mushaf', 'change', 'plan', 'profile', 'dash', 'hijriShift', 'place', 'tasbih', 'feed', 'focus', 'listen'];
+const WHOLE = ['reading', 'quiz', 'reader', 'mushaf', 'change', 'plan', 'profile', 'dash', 'hijriShift', 'place', 'alerts', 'tasbih', 'feed', 'focus', 'listen'];
 export const KEYS = [...Object.keys(PARTS), ...WHOLE];
 
 /** Notes the time of what differs between two versions of one part. */

@@ -49,7 +49,7 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
   // Loaded only with a database: it holds the whole library, so that verses in a text can be filled in.
   const content = accounts && (await import('./content.js')).createContent({ db: accounts.db, now });
   const billing = accounts && createBilling({ accounts, provider: payments, allowedToSell: () => open().selling, rules, changed: (user) => live.tell(user, 'account'), now });
-  const oidc = accounts && createOidc({ settings: config, accounts, base: config.base, sites: [...config.origins, ...(config.base ? [config.base] : [])], insecure: config.insecureProvider === true, now });
+  const oidc = accounts && createOidc({ settings: config, accounts, base: config.base, sites: [...config.origins, ...(config.base ? [config.base] : [])], apps: config.appOrigins ?? [], insecure: config.insecureProvider === true, now });
   const features = () => ({ guide: guide.enabled && !controls.now().paused, questions: !!mailer, contact: !!mailer, accounts: !!accounts });
   const app = express();
   app.disable('x-powered-by'); app.locals.live = live; app.locals.jobs = { reminders: () => trial?.tell() ?? 0 }; app.set('trust proxy', config.onRender ? 1 : false);

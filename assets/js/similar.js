@@ -3,6 +3,7 @@ import * as store from './store.js';
 import { $, $$, api, esc, icon, load } from './ui.js';
 import { lang, num, surahName, t, to } from './i18n.js';
 import { gate } from './remote.js';
+import { app } from './native.js';
 import { session as account } from './sync.js';
 import { answered, session } from './tools-core.js';
 
@@ -42,6 +43,6 @@ if (await gate('similar_verses', $('[data-gate]'))) {
   try {
     [set, names] = await Promise.all([pairs(), load('surahs')]); const n = set.pairs.length;
     $('[data-about]').textContent = `${t('You have {n} of the {all} pairs we found.', { n: num(n), all: num(set.all) })} ${t('Text: {source}. List number {v}.', { source: lang === 'ar' ? 'تنزيل، الرسم العثماني' : set.source, v: num(set.version) })} ${set.review ? t('Read by {name}, {what}, on {date}.', set.review) : t('A Quran teacher has not reviewed the list yet.')}`;
-    if (n < set.all) $('[data-more]').innerHTML = `${esc(t('All {all} pairs are part of A.D.S Plus.', { all: num(set.all) }))} <a href="${to('/plans')}">${esc(t('See the plans'))}</a>`; begin(); saved();
+    if (n < set.all) $('[data-more]').innerHTML = `${esc(app ? t('All {all} pairs are part of A.D.S Plus, which cannot be bought in the app.', { all: num(set.all) }) : t('All {all} pairs are part of A.D.S Plus.', { all: num(set.all) }))} <a href="${to('/plans')}">${esc(t('See the plans'))}</a>`; begin(); saved();
   } catch { run.innerHTML = `<p class="empty">${esc(t('The verses could not be loaded. Check your connection.'))}</p>`; }
 }

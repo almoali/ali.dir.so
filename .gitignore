@@ -22,3 +22,6 @@ Thumbs.db
 
 # Written by scripts/evaluate-guide.mjs. Copy a run to a dated file to keep it.
 evaluation/latest.md
+app-shots/
+/apps/
+emulator.log

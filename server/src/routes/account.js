@@ -39,7 +39,7 @@ export function accountRoutes({ api, accounts, conversations, billing, family, s
     const p = provider(req); let to; try { to = await oidc.start(p, { challenge: req.query.challenge, site: String(req.query.site ?? ''), lang: req.query.lang }); } catch (e) { if (e instanceof PublicError) throw e; log({ error: p, name: e?.name, code: e?.code }); note('provider', `${p}: could not be reached`); to = oidc.away('failed', { site: String(req.query.site ?? ''), lang: req.query.lang }); }
     res.redirect(303, to);
   });
-  api.post('/account/identities/:provider', ways, signedIn, body, async (req, res) => res.json({ url: await oidc.start(provider(req), { challenge: req.body?.challenge, site: siteOf(req), lang: req.session.lang, user: req.user }) }));
+  api.post('/account/identities/:provider', ways, signedIn, body, async (req, res) => res.json({ url: await oidc.start(provider(req), { challenge: req.body?.challenge, site: String(req.get('origin') ?? ''), lang: req.session.lang, user: req.user }) }));
   api.delete('/account/identities/:provider', act, signedIn, async (req, res) => { await accounts.unlink(req.user, req.params.provider); res.json({ ok: true }); });
   api.post('/auth/collect', ways, body, async (req, res) => {
     const b = req.body ?? {};

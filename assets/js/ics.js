@@ -1,6 +1,7 @@
 // Calendar files. Alerts come from the phone's own calendar, so they work when this website is closed.
 import { toast } from './ui.js';
 import { t } from './i18n.js';
+import { app, shareFile } from './native.js';
 const z = (d) => `${d.toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`;
 const text = (s) => String(s).replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
 // A line may hold 75 bytes; longer ones continue on the next line after a space.
@@ -21,7 +22,8 @@ export function calendarFile(name, events, now = new Date()) {
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//A.D.S Islam//Reminders//EN', `X-WR-CALNAME:${text(name)}`, ...lines, 'END:VCALENDAR', ''].map(fold).join('\r\n');
 }
 export function download(content, file, type) {
+  if (app) { shareFile(content, file).catch(() => toast(t('The file could not be saved.'))); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = file; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-export function saveCalendar(name, file, events) { download(calendarFile(name, events), file, 'text/calendar'); toast(t('Open the file to add it to your calendar')); }
+export function saveCalendar(name, file, events) { download(calendarFile(name, events), file, 'text/calendar'); if (!app) toast(t('Open the file to add it to your calendar')); }

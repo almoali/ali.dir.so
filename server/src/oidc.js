@@ -16,7 +16,9 @@ const sha = (v) => createHash('sha256').update(v).digest('base64url'); const ran
 const expired = () => new PublicError(400, 'expired', 'That sign-in took too long or was already used. Please try again.');
 
 /** `settings.google` and `settings.apple` come from config.js. A provider without all its settings is off. */
-export function createOidc({ settings, accounts, base, sites, now = () => Date.now(), insecure = false }) {
+/** The apps are opened again through an address of their own. Another app that claimed the same address would get a code that is worthless without the secret kept in ours. */
+export const APP_LINK = 'so.dir.ali.app://open';
+export function createOidc({ settings, accounts, base, sites, apps = [], now = () => Date.now(), insecure = false }) {
   const { db } = accounts; const at = (ms) => new Date(ms).toISOString(); const ready = new Map();
   const on = (p) => !!(base && settings[p]?.clientId && (p === 'google' ? settings.google.clientSecret : settings.apple.teamId && settings.apple.keyId && settings.apple.privateKey));
 
@@ -28,6 +30,7 @@ export function createOidc({ settings, accounts, base, sites, now = () => Date.n
     const config = await oidc.discovery(new URL(s.issuer ?? PROVIDERS[p].issuer), s.clientId, undefined, oidc.ClientSecretPost(secret), { execute: [oidc.enableNonRepudiationChecks, ...(insecure ? [oidc.allowInsecureRequests] : [])], timeout: 10 });
     ready.set(p, { config, until: now() + 12 * 3_600_000 }); return config;
   }
+  const known = (site) => (sites.includes(site) || apps.includes(site) ? site : sites[0]); const home = (site) => (apps.includes(site) ? APP_LINK : site ?? sites[0]);
   const redirect = (p) => `${base}/api/auth/${p}/callback`;
   const row = async (sql, v) => (await db.query(sql, v)).rows[0];
   async function hand(kind, { challenge, user = null, profile = null, minutes }) {
@@ -37,20 +40,20 @@ export function createOidc({ settings, accounts, base, sites, now = () => Date.n
   return {
     on, providers: () => Object.keys(PROVIDERS).filter(on),
     /** Back to the website with a word about what happened. */
-    away: (why, { site, lang }) => `${sites.includes(site) ? site : sites[0]}${lang === 'ar' ? '/ar' : ''}/sign-in#auth=${why}`,
+    away: (why, { site, lang }) => `${home(known(site))}${lang === 'ar' ? '/ar' : ''}/sign-in#auth=${why}`,
     /** The address at the provider to send the person to. `user` is set when connecting to an account that is signed in. */
     async start(p, { challenge, site, lang, user = null }) {
       if (!on(p)) throw new PublicError(404, 'off', 'This way to sign in is not switched on.');
       if (!/^[\w-]{43}$/.test(challenge ?? '')) throw new PublicError(400, 'invalid', 'The request could not be read.');
       const t = now(); await db.query('DELETE FROM oauth_flows WHERE expires_at < $1', [at(t)]); await db.query('DELETE FROM handoffs WHERE expires_at < $1', [at(t)]);
       const state = random(); const nonce = random(); const verifier = oidc.randomPKCECodeVerifier();
-      await db.query('INSERT INTO oauth_flows (state_hash, provider, nonce, verifier, challenge, site, lang, user_id, expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [sha(state), p, nonce, verifier, challenge, sites.includes(site) ? site : sites[0], lang === 'ar' ? 'ar' : 'en', user, at(t + 10 * MINUTE)]);
+      await db.query('INSERT INTO oauth_flows (state_hash, provider, nonce, verifier, challenge, site, lang, user_id, expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [sha(state), p, nonce, verifier, challenge, known(site), lang === 'ar' ? 'ar' : 'en', user, at(t + 10 * MINUTE)]);
       return oidc.buildAuthorizationUrl(await client(p), { redirect_uri: redirect(p), state, nonce, ...(p === 'google' ? { scope: 'openid email profile', prompt: 'select_account', code_challenge: await oidc.calculatePKCECodeChallenge(verifier), code_challenge_method: 'S256' } : { scope: 'name email', response_mode: 'form_post' }) }).href;
     },
     /** What the provider sent back. Returns the address on the website to continue at. */
     async finish(p, params) {
       const flow = await row('DELETE FROM oauth_flows WHERE state_hash = $1 AND provider = $2 AND expires_at > $3 RETURNING *', [sha(String(params.get('state') ?? '')), p, at(now())]);
-      const back = (hash) => `${flow?.site ?? sites[0]}${flow?.lang === 'ar' ? '/ar' : ''}${flow?.user_id ? '/account' : '/sign-in'}#${hash}`;
+      const back = (hash) => `${home(flow?.site)}${flow?.lang === 'ar' ? '/ar' : ''}${flow?.user_id ? '/account' : '/sign-in'}#${hash}`;
       if (!flow) return { to: back('auth=expired'), failed: 'expired' };
       if (params.get('error')) return { to: back('auth=cancelled') };
       let c;

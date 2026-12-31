@@ -3,6 +3,7 @@ import * as store from './store.js';
 import { $, $$, API, api, esc } from './ui.js';
 import { keep, session, sync } from './sync.js';
 import { lang, t, to } from './i18n.js';
+import { app, call } from './native.js';
 
 /** The name to greet someone by. Abdul Rahman, Abu Bakr and عبد الله are one name and are never cut in two. */
 export const firstName = (full) => (String(full ?? '').trim().replace(/\s+/g, ' ').match(/^(?:(?:abd|عبد) (?:al|el|ar|as|ur) \S+|(?:abd\S{0,2}|abu|umm?|عبد|أبو|ابو|أم|ام) \S+|\S+)/i)?.[0] ?? '').slice(0, 40);
@@ -55,7 +56,9 @@ export function forget({ clean = false } = {}) { keep(null); try { sessionStorag
 const SECRET = 'ads.secret'; const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export async function secret() { const v = b64(crypto.getRandomValues(new Uint8Array(32))); sessionStorage.setItem(SECRET, v); return b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))); }
 export const kept = () => sessionStorage.getItem(SECRET) ?? '';
-export async function away(provider) { const challenge = await secret(); sessionStorage.setItem('ads.next', nextPage()); location.assign(`${API}/api/auth/${provider}/start?${new URLSearchParams({ challenge, site: location.origin, lang })}`); }
+export async function away(provider) { const challenge = await secret(); sessionStorage.setItem('ads.next', nextPage()); leaveTo(`${API}/api/auth/${provider}/start?${new URLSearchParams({ challenge, site: location.origin, lang })}`); }
+/** To Google or Apple. From the app this opens the phone's own browser, as both ask for; in-app.js brings the person back. */
+export const leaveTo = (url) => (app ? call('Browser', 'open', { url }) : location.assign(url));
 /** What follows # in the address, taken out of it at once so that it stays in no history. */
 export function handed() { const h = Object.fromEntries(new URLSearchParams(location.hash.slice(1))); if (Object.keys(h).some((k) => ['reset', 'in', 'new', 'auth', 'link', 'move', 'family'].includes(k))) { history.replaceState(null, '', location.pathname + location.search); return h; } return {}; }
 

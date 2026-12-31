@@ -20,7 +20,7 @@ export const onChange = (f) => listeners.add(f);
 export const dump = () => structuredClone(data);
 
 const SYNCED = ['reading', 'bookmarks', 'reader', 'prayers', 'fasts', 'intentions', 'learn', 'quiz', 'plan', 'khatm', 'hifz', 'mushaf', 'lessons', 'found', 'newm', 'map', 'change', 'profile', 'dash', 'hijriShift', 'library', 'recent', 'private', 'tasbih', 'names', 'feed', 'alike', 'focus', 'listen', 'parts'];
-const ASKED = ['place', 'evening', 'qada']; // synced only when the person ticks it in the settings
+const ASKED = ['place', 'alerts', 'evening', 'qada']; // synced only when the person ticks it in the settings
 const pick = (keys) => Object.fromEntries(keys.filter((k) => data[k] !== undefined).map((k) => [k, data[k]]));
 /** Everything that belongs in a copy the person keeps. */
 export const copyable = () => pick([...SYNCED, ...ASKED]);

@@ -3,16 +3,15 @@
 import { $, $$, api, esc, icon } from './ui.js';
 import { lang, locale, t, to } from './i18n.js';
 import { session } from './sync.js';
+import { app } from './native.js';
 
 const KEY = 'ads.config'; const FRESH = 60_000; const REST = 20 * 60_000; const BOX = 'lessons-1';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } }; const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storage blocked */ } };
-/** The app's name for its system, or null on the website. */
-export const platform = () => { const p = globalThis.Capacitor?.getPlatform?.(); return ['android', 'ios'].includes(p) ? p : null; };
 let asked = null;
 /** The current settings, asked for at most once a minute, and rarely while there is no server. */
 export function config() {
   const was = read(); if (Date.now() - (was.at ?? 0) < (was.failed ? REST : FRESH)) return Promise.resolve(was);
-  return (asked ??= api(`/config${platform() ? `?platform=${platform()}` : ''}`, { token: session()?.token, timeout: 15_000 }).then((c) => { const v = { ...c, at: Date.now() }; write(v); return v; }, () => { const v = { ...read(), at: Date.now(), failed: true }; write(v); return v; }).finally(() => { asked = null; }));
+  return (asked ??= api(`/config${app ? `?platform=${app}` : ''}`, { token: session()?.token, timeout: 15_000 }).then((c) => { const v = { ...c, at: Date.now() }; write(v); return v; }, () => { const v = { ...read(), at: Date.now(), failed: true }; write(v); return v; }).finally(() => { asked = null; }));
 }
 /** Whether a feature is switched on for this person. While a feature is released step by step, each device keeps its place in the queue. */
 export function isOn(key) {
