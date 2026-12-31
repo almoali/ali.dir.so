@@ -1,5 +1,6 @@
 // Runs the real server and website, with stand-ins for Gemini and email, and opens a browser on it.
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { start, guideWith, plan, draft, library } from '../../server/test/helpers.mjs';
 
 export const { chromium, devices } = createRequire(import.meta.url)('playwright');
@@ -21,3 +22,16 @@ export async function open(browser, url, { path = '/', phone = false, store = {}
   return page;
 }
 export const LONDON = { place: { name: 'London', cc: 'GB', lat: 51.507, lng: -0.128, tz: 'Europe/London', method: 'MoonsightingCommittee', madhab: 'shafi' } };
+
+/** How far the written logo is from the buttons beside it; below zero, they overlap. */
+export const logoGap = (page) => page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.bar .brand-name')); const a = r.getBoundingClientRect(); const b = [...document.querySelectorAll('.nav, .bar-actions > *')].map((e) => e.getBoundingClientRect()).filter((x) => x.width > 1); return Math.min(...b.map((x) => Math.max(x.left - a.right, a.left - x.right))); });
+
+const AXE = readFileSync(new URL('../../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+const audit = (page) => page.evaluate(async () => (await window.axe.run({ exclude: ['.brand'] /* a logo, which WCAG exempts from contrast */ }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] })).violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target} ${(n.any[0]?.message ?? '').slice(0, 130)}`)));
+/** WCAG A and AA failures. A button that happens to be half under the fixed bar at the bottom is measured again after scrolling. */
+export async function axe(page) {
+  await page.addStyleTag({ content: '*{content-visibility:visible!important}' }); // parts not drawn yet have only an estimated place
+  await page.evaluate(AXE); const found = await audit(page); if (!found.some((x) => x.includes('obscured'))) return found.slice(0, 6);
+  await page.evaluate(() => scrollBy(0, 160)); await page.waitForTimeout(100); const name = (x) => x.replace(/ Target has.*/, ''); const again = (await audit(page)).map(name);
+  return found.filter((x) => !x.includes('obscured') || again.includes(name(x))).slice(0, 6);
+}

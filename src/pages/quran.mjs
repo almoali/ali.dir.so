@@ -17,7 +17,7 @@ const sajda = new Set(QuranData.Sajda.filter((x) => x?.length).map(([s, a]) => `
 export const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 export function quranIndex() {
-  const row = (s) => `<li data-n="${s.n}" data-name="${esc(`${s.name} ${s.meaning} ${s.ar}`)}"><a href="/surahs/${s.n}"><span class="num"><svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${star(12)}"/></svg><b>${s.n}</b></span><span class="s-name"><strong>${esc(s.name)}</strong><span>${esc(s.meaning)}</span></span><span class="s-meta">${s.verses} verses<br>${s.type}</span><span class="s-ar" lang="ar" dir="rtl">${s.ar}</span></a></li>`;
+  const row = (s) => `<li data-n="${s.n}" data-name="${esc(`${s.name} ${s.meaning} ${s.ar}`)}"><a href="/surahs/${s.n}"><span class="num"><svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${star(12)}"/></svg><b>${s.n}</b></span><span class="s-name"><strong>${esc(s.name)}</strong><!--en--><span>${esc(s.meaning)}</span><!--/en--></span><span class="s-meta">${s.verses} verses<br>${s.type}</span><!--en--><span class="s-ar" lang="ar" dir="rtl">${s.ar}</span><!--/en--></a></li>`;
   return { path: '/aboutquran', title: 'The Quran', description: 'Read all 114 surahs of the Quran in Arabic with English translation, audio, bookmarks and reading progress.',
     body: `${pageHead({ title: 'The Quran', lead: 'All 114 surahs in the Uthmani script, with two English translations and audio. Your place is remembered on this device.' })}
 <div class="wrap">

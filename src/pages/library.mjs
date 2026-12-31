@@ -24,7 +24,7 @@ export function hadithPage() {
 const duaBody = (d) => {
   if (d.q) return `${d.q.map((r) => quranSource(r)).join('')}`;
   const h = R.hadith(d.h);
-  const line = (l) => `${l.label ? `<p class="dua-who">${esc(l.label)}</p>` : ''}<p class="dua-ar" lang="ar" dir="rtl">${esc(R.excerptAr(h.ar, l.ar))}</p><p class="dua-translit">${esc(l.translit)}</p><p class="dua-en">${esc(cap(R.excerptEn(h.en, l.en)))}</p>`;
+  const line = (l) => `${l.label ? `<p class="dua-who">${esc(l.label)}</p>` : ''}<p class="dua-ar" lang="ar" dir="rtl">${esc(R.excerptAr(h.ar, l.ar))}</p><!--en--><p class="dua-translit">${esc(l.translit)}</p><p class="dua-en">${esc(cap(R.excerptEn(h.en, l.en)))}</p><!--/en-->`;
   return (d.lines ?? [d]).map(line).join('');
 };
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -41,7 +41,7 @@ export function duasPage() {
     body: `${pageHead({ title: 'Duas and adhkar', lead: 'Words to remember Allah by, from the Quran and graded hadith. The Arabic is taken directly from the source.' })}
 <div class="wrap dua-grid"><nav class="dua-nav" aria-label="Occasions">${duaGroups.map((g) => `<a href="#g-${g.id}">${icon(g.icon)}${g.title}</a>`).join('')}</nav>
 <div>${duaGroups.map((g) => `<section id="g-${g.id}" class="dua-group"><h2>${g.title}</h2><p class="section-lead">${g.intro}</p>${duas.filter((d) => d.group === g.id).map(item).join('')}</section>`).join('')}
-<p class="data-credit">Transliterations are our own reading aid. The Arabic is what should be learned.</p></div></div>`, scripts: ['duas'], preload: ['/assets/fonts/amiri-arabic.woff2'] };
+<!--en--><p class="data-credit">Transliterations are our own reading aid. The Arabic is what should be learned.</p><!--/en--></div></div>`, scripts: ['duas'], preload: ['/assets/fonts/amiri-arabic.woff2'] };
 }
 
 export function quizPage() {

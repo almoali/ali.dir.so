@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import { $, $$, esc } from './ui.js';
 import './article.js';
-import { count, locale, num, t, to } from './i18n.js';
+import { comma, count, locale, num, t, to } from './i18n.js';
 import { addDays, hijri, long, monthDays, nextOccurrence, setShift, shift, short } from './hijri.js';
 import { METHODS, clock, placeDate, remaining, settings, timesFor } from './prayer-core.js';
 import { all, fasted, fastedIn, missed, nextVoluntary, openDay, toMakeUp } from './fasts.js';
@@ -26,7 +26,7 @@ function now() {
 }
 function days() {
   const list = month(); const f = all(); const k0 = store.dayKey(today());
-  $('[data-ram-days]').innerHTML = list.map((d, i) => { const k = store.dayKey(d); const v = f[k]; const state = fasted(v) ? t('fasted') : missed(v) ? t('not fasted') : t('nothing recorded'); return `<li><button type="button" data-k="${k}" class="${fasted(v) ? 'is-fast' : missed(v) ? 'is-missed' : ''}${v?.n ? ' has-note' : ''}${k === k0 ? ' is-today' : ''}"${k > k0 ? ' disabled' : ''} aria-label="${esc(`${num(i + 1)} ${d.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}, ${long(d)}, ${state}${v?.n ? `, ${t('has a note')}` : ''}`)}"><b>${num(i + 1)}</b> <span>${d.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</span></button></li>`; }).join('');
+  $('[data-ram-days]').innerHTML = list.map((d, i) => { const k = store.dayKey(d); const v = f[k]; const state = fasted(v) ? t('fasted') : missed(v) ? t('not fasted') : t('nothing recorded'); return `<li><button type="button" data-k="${k}" class="${fasted(v) ? 'is-fast' : missed(v) ? 'is-missed' : ''}${v?.n ? ' has-note' : ''}${k === k0 ? ' is-today' : ''}"${k > k0 ? ' disabled' : ''} aria-label="${esc(`${num(i + 1)} ${d.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}${comma}${long(d)}${comma}${state}${v?.n ? `${comma}${t('has a note')}` : ''}`)}"><b>${num(i + 1)}</b> <span>${d.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</span></button></li>`; }).join('');
   const y = hijri(list[0]).y; $('[data-rf-n]').textContent = num(fastedIn((h) => h.m === 9 && h.y === y).length); $('[data-rf-up]').textContent = num(toMakeUp());
 }
 $('[data-ram-days]').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) openDay(b.dataset.k, () => { paint(); $(`[data-k="${b.dataset.k}"]`)?.focus(); }); });
@@ -50,7 +50,7 @@ function quran() {
 function lessons(first) {
   const h = hijri(today()); const read = store.get('lessons', {});
   $$('[data-lesson]').forEach((li) => { const on = !!read[li.dataset.lesson]; li.classList.toggle('is-done', on); const b = $('[data-read-lesson]', li); b.setAttribute('aria-pressed', String(on)); $('span', b).textContent = on ? t('Read') : t('Mark as read'); });
-  if (first && h.m === 9 && !location.hash) { $(`#lesson-${h.d} details`).open = true; $('[data-lesson-lead]').textContent = t('Today’s lesson is open. The others are here whenever you want them.'); }
+  if (first && h.m === 9 && !location.hash && $(`#lesson-${h.d} details`)) { $(`#lesson-${h.d} details`).open = true; if ($('[data-lesson-lead]')) $('[data-lesson-lead]').textContent = t('Today’s lesson is open. The others are here whenever you want them.'); }
 }
 $$('[data-read-lesson]').forEach((b) => b.addEventListener('click', () => { store.update('lessons', {}, (l) => { const k = b.dataset.readLesson; if (l[k]) delete l[k]; else l[k] = store.dayKey(); return l; }); lessons(); }));
 if (/^#lesson-\d+$/.test(location.hash)) { const d = $(`${location.hash} details`); if (d) d.open = true; }

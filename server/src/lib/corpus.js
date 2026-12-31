@@ -10,8 +10,10 @@ const json = (p) => JSON.parse(readFileSync(join(DATA, p), 'utf8'));
 
 const BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
 
+// Six surah names whose hamza is missing or inflected in Tanzil's list. Names only: the text of the Quran is untouched.
+const SPELLING = { 14: 'إبراهيم', 34: 'سبأ', 76: 'الإنسان', 78: 'النبأ', 82: 'الانفطار', 84: 'الانشقاق' };
 export function loadQuran() {
-  const surahs = json('quran/surahs.json');
+  const surahs = json('quran/surahs.json').map((x) => ({ ...x, ar: SPELLING[x.n] ?? x.ar }));
   const saheeh = json('quran/en.saheeh.json');
   const pickthall = json('quran/en.pickthall.json');
   const verses = new Map();

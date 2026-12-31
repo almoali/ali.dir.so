@@ -14,7 +14,7 @@ The website has no separate sources page. The credits that the terms below requi
 | Tafsir | Links to Quran.com | Links only, nothing copied | Nothing |
 | Prayer times, qibla | Adhan (MIT) | Open source | Keep the licence |
 | Places | GeoNames | CC BY 4.0 | Credit |
-| Fonts, icons | Playfair Display, Inter, Amiri (OFL), Lucide (ISC) | Open source | Keep the licences |
+| Fonts, icons | Playfair Display, Inter, Amiri, IBM Plex Sans Arabic (OFL), Lucide (ISC) | Open source | Keep the licences |
 
 The old website loaded the Muhammad Asad translation, which is under copyright. It is no longer used.
 

@@ -4,7 +4,7 @@ import { $, $$, closeOnBackdrop, esc, icon, load, status, toast } from './ui.js'
 import { NAMES, PRAYERS, clock, next, placeDate, remaining, settings, timesFor } from './prayer-core.js';
 import { addDays, hijri, hijriText, long, short, nextOccurrence, shift } from './hijri.js';
 import { all as allFasts, fasted, fastedIn, missed, nextVoluntary, openDay, toMakeUp } from './fasts.js';
-import { count, locale, num, t, to } from './i18n.js';
+import { cited, comma, count, lang, locale, num, surahName, t, to } from './i18n.js';
 import { statusOf } from './plan-core.js';
 import { due } from './hifz-core.js';
 import { LENGTH, state, stepOf } from './change-core.js';
@@ -26,11 +26,11 @@ $('[data-jt-prayers]').addEventListener('click', (e) => { const b = e.target.clo
 async function paint() {
   safe(today);
   const days = week(); const log = store.get('prayers', {});
-  $('[data-ptable]').innerHTML = `<thead><tr><td></td>${days.map((d, i) => `<th scope="col"${i === 6 ? ' class="is-today"' : ''}>${i === 6 ? esc(t('Today')) : d.toLocaleDateString(locale, { weekday: 'short' })}</th>`).join('')}</tr></thead><tbody>${PRAYERS.map((p) => `<tr><th scope="row">${esc(t(NAMES[p]))}</th>${days.map((d) => { const k = store.dayKey(d); const on = !!log[k]?.[p]; return `<td><button type="button" data-k="${k}" data-p="${p}" aria-pressed="${on}" aria-label="${esc(t(NAMES[p]))}, ${d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}">${icon('star')}</button></td>`; }).join('')}</tr>`).join('')}</tbody>`;
+  $('[data-ptable]').innerHTML = `<thead><tr><td></td>${days.map((d, i) => `<th scope="col"${i === 6 ? ' class="is-today"' : ''}>${i === 6 ? esc(t('Today')) : d.toLocaleDateString(locale, { weekday: 'short' })}</th>`).join('')}</tr></thead><tbody>${PRAYERS.map((p) => `<tr><th scope="row">${esc(t(NAMES[p]))}</th>${days.map((d) => { const k = store.dayKey(d); const on = !!log[k]?.[p]; return `<td><button type="button" data-k="${k}" data-p="${p}" aria-pressed="${on}" aria-label="${esc(t(NAMES[p]))}${comma}${d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}">${icon('star')}</button></td>`; }).join('')}</tr>`).join('')}</tbody>`;
 
   safe(() => {
     const plan = store.get('plan'); const r = store.get('reading', {}); const marks = store.get('bookmarks', []).length; const page = store.get('mushaf', {}).page; const box = $('[data-j-quran]');
-    const last = r.last ? link(`/surahs/${Number(r.last.s)}#v${Number(r.last.a)}`, t('Continue {name}, verse {n}', { name: r.last.name, n: num(Number(r.last.a)) })) : page ? link(`/mushaf?p=${Number(page)}`, t('Continue at page {n}', { n: num(page) })) : link('/aboutquran', t('Begin reading'));
+    const last = r.last && !(lang === 'ar' && page > 1) ? link(`/surahs/${Number(r.last.s)}#v${Number(r.last.a)}`, t('Continue {name}, verse {n}', { name: surahName(r.last.s, r.last.name), n: num(Number(r.last.a)) })) : page ? link(`/mushaf?p=${Number(page)}`, t('Continue at page {n}', { n: num(page) })) : link('/aboutquran', t('Begin reading'));
     if (plan) { const s = statusOf(plan, store.dayKey()); box.innerHTML = `${stat(s.finished ? t('Finished') : s.todayLeft ? t('Pages {a} to {b}', { a: num(s.first), b: num(s.last) }) : t('Done for today'), t('{p} of {q} pages read', { p: num(s.read), q: num(s.total) }))}<div class="meter"><i></i></div>${link('/plan', t('Open my plan'))}<br>${last}`; meter(box, s.percent); } else { const surahs = Object.keys(r.read ?? {}).length; box.innerHTML = `${stat(num(surahs), t('surahs opened and read from'))}<p class="help">${esc(count(marks, 'bookmark'))}</p>${last}<br>${link('/plan', t('Make a reading plan'))}`; }
   });
 
@@ -39,7 +39,7 @@ async function paint() {
     const learn = store.get('learn', {}); const found = store.get('found', {}); const p = store.get('profile', {}); const n = Object.keys(learn).length; const f = Object.keys(found).length; const box = $('[data-j-learn]'); const nextDay = titles.findIndex((_, i) => !learn[i + 1]) + 1; const keys = new Set(week().map((d) => store.dayKey(d)));
     const active = new Set([...Object.values(learn), ...Object.values(found), ...Object.values(store.get('lessons', {}))].filter((k) => keys.has(k))).size; const second = f && (!n || n === 30 || f > n);
     const aim = p.days ? `<p class="help">${esc(t('Your aim: {n} minutes, {d} days a week. This week: {a}.', { n: num(p.minutes), d: num(p.days), a: count(active, 'day') }))}</p>` : '';
-    box.innerHTML = second ? `${stat(`${num(f)} / ${num(20)}`, t('Foundations lessons'))}<div class="meter"><i></i></div>${aim}${link('/foundations', t('Open Foundations'))}` : `${stat(`${num(n)} / ${num(30)}`, t('days of the introduction done'))}<div class="meter"><i></i></div>${aim}${link(`/learn${nextDay ? `#day-${nextDay}` : ''}`, !n ? t('Begin day 1') : nextDay ? t('Day {n}: {title}', { n: num(nextDay), title: titles[nextDay - 1] }) : t('Look back over it'))}`;
+    box.innerHTML = second ? `${stat(`${num(f)} / ${num(20)}`, t('Foundations lessons'))}<div class="meter"><i></i></div>${aim}${link('/foundations', t('Open Foundations'))}` : `${stat(`${num(n)} / ${num(30)}`, t('days of the introduction done'))}<div class="meter"><i></i></div>${aim}${link(`/learn${nextDay ? `#day-${nextDay}` : ''}`, !n ? t('Begin day 1') : nextDay ? t('Day {n}: {title}', { n: num(nextDay), title: lang === 'ar' ? t('the introduction') : titles[nextDay - 1] }) : t('Look back over it'))}`;
     box.insertAdjacentHTML('beforeend', `<br>${link('/paths', p.level ? t('Change my path') : t('Find my path'))}`); meter(box, second ? (f / 20) * 100 : (n / 30) * 100);
   });
 
@@ -65,12 +65,12 @@ async function paint() {
   const events = await load('events').catch(() => []);
   safe(() => {
     if (!hijri(new Date())) return; const list = events.map((e) => ({ ...e, ...nextOccurrence(e.m, e.d) })).filter((e) => e.date).sort((a, b) => a.date - b.date).slice(0, 3);
-    $('[data-j-dates]').innerHTML = list.map((e) => `<li><strong>${esc(t(e.title))}</strong><span>${short(e.date)}, ${esc(e.days === 0 ? t('today') : t('in {n}', { n: count(e.days, 'day') }))}</span></li>`).join('') + (shift() ? '' : `<li class="help">${esc(t('Dates can move by a day or two with the moon.'))}</li>`);
+    $('[data-j-dates]').innerHTML = list.map((e) => `<li><strong>${esc(t(e.title))}</strong><span>${short(e.date)}${comma}${esc(e.days === 0 ? t('today') : t('in {n}', { n: count(e.days, 'day') }))}</span></li>`).join('') + (shift() ? '' : `<li class="help">${esc(t('Dates can move by a day or two with the moon.'))}</li>`);
   });
   const duas = await load('duas').catch(() => []);
   safe(() => {
     const h = new Date().getHours(); const g = h >= 21 || h < 4 ? 'sleep' : 'morning-evening'; const list = duas.filter((d) => d.group === g && !(h >= 12 && d.id === 'morning')); const d = list[Math.floor(Date.now() / 864e5) % list.length]; if (!d) return;
-    $('[data-j-dua]').innerHTML = `<p class="help">${esc(g === 'sleep' ? t('Before sleep') : h < 12 ? t('This morning') : t('This evening'))}</p><p class="dua-ar" lang="ar" dir="rtl">${esc(d.ar)}</p><p>${esc(d.en)}</p><p class="help">${esc(d.src)}</p>${link(`/duas#${d.id}`, t('More duas'))}`;
+    $('[data-j-dua]').innerHTML = `<p class="help">${esc(g === 'sleep' ? t('Before sleep') : h < 12 ? t('This morning') : t('This evening'))}</p><p class="dua-ar" lang="ar" dir="rtl">${esc(d.ar)}</p>${lang === 'ar' ? '' : `<p>${esc(d.en)}</p>`}<p class="help">${esc(cited(d.src))}</p>${link(`/duas#${d.id}`, t('More duas'))}`;
   });
 
   const now = store.dayKey(); const keys = days.map((d) => store.dayKey(d)); const list = store.get('intentions', []);
@@ -94,17 +94,17 @@ csl.addEventListener('click', (e) => { const b = e.target.closest('[data-up], [d
 arrange(); setInterval(() => safe(today), 20000);
 
 $('[data-ptable]').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; const { k, p } = b.dataset; store.update('prayers', {}, (x) => { x[k] = { ...x[k], [p]: !x[k]?.[p] }; return x; }); b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
-$('[data-add-intention]').addEventListener('submit', (e) => { e.preventDefault(); const i = $('#intention'); const t = i.value.trim(); if (!t) return; if (store.get('intentions', []).length >= 8) { toast('Eight is plenty. Remove one first.'); return; } store.update('intentions', [], (l) => [...l, { id: crypto.randomUUID().slice(0, 8), text: t.slice(0, 80), done: {} }]); i.value = ''; paint(); });
+$('[data-add-intention]').addEventListener('submit', (e) => { e.preventDefault(); const i = $('#intention'); const text = i.value.trim(); if (!text) return; if (store.get('intentions', []).length >= 8) { toast(t('Eight is plenty. Remove one first.')); return; } store.update('intentions', [], (l) => [...l, { id: crypto.randomUUID().slice(0, 8), text: text.slice(0, 80), done: {} }]); i.value = ''; paint(); });
 $('[data-intentions]').addEventListener('click', (e) => {
   const d = e.target.closest('[data-int]'); const x = e.target.closest('[data-int-del]'); const today = store.dayKey();
   if (d) { store.update('intentions', [], (l) => l.map((i) => (i.id === d.dataset.int ? { ...i, done: { ...i.done, [today]: !i.done?.[today] } } : i))); paint().then(() => $(`[data-int="${CSS.escape(d.dataset.int)}"]`)?.focus()); }
   if (x) { store.update('intentions', [], (l) => l.filter((i) => i.id !== x.dataset.intDel)); paint(); }
 });
 
-const msg = $('[data-data-msg]'); const say = (t, bad) => { msg.textContent = t; msg.className = `form-msg ${bad ? 'is-bad' : 'is-ok'}`; };
-$('[data-export]').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ site: 'ali.dir.so', saved: new Date().toISOString(), data: store.copyable() }, null, 2)], { type: 'application/json' })); a.download = `ads-islam-${store.dayKey()}.json`; a.click(); say('A copy was saved to your downloads.'); });
-$('[data-import]').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { if (f.size > 2e6) throw new Error('too big'); const j = JSON.parse(await f.text()); store.restore(j.data ?? j); await paint(); say('Your copy was restored.'); } catch { say('That file is not a copy from this page.', true); } e.target.value = ''; });
-$('[data-wipe]').addEventListener('click', () => { if (!confirm('Delete your progress, prayers, bookmarks, settings and Guide conversation from this browser? This cannot be undone.')) return; const was = session(); keep(null); store.wipe(); paint(); arrange(); say(was ? 'Everything on this device was deleted, and you were signed out here. Your account keeps its copy.' : 'Everything on this device was deleted.'); account(); });
+const msg = $('[data-data-msg]'); const say = (text, bad) => { msg.textContent = text; msg.className = `form-msg ${bad ? 'is-bad' : 'is-ok'}`; };
+$('[data-export]').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ site: 'ali.dir.so', saved: new Date().toISOString(), data: store.copyable() }, null, 2)], { type: 'application/json' })); a.download = `ads-islam-${store.dayKey()}.json`; a.click(); say(t('A copy was saved to your downloads.')); });
+$('[data-import]').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { if (f.size > 2e6) throw new Error('too big'); const j = JSON.parse(await f.text()); store.restore(j.data ?? j); await paint(); say(t('Your copy was restored.')); } catch { say(t('That file is not a copy from this page.'), true); } e.target.value = ''; });
+$('[data-wipe]').addEventListener('click', () => { if (!confirm(t('Delete your progress, prayers, bookmarks, settings and Guide conversations from this browser? This cannot be undone.'))) return; const was = session(); keep(null); store.wipe(); paint(); arrange(); say(was ? t('Everything on this device was deleted, and you were signed out here. Your account keeps its copy.') : t('Everything on this device was deleted.')); account(); });
 
 // The account itself lives on its own page. Here is only whether this record is synced.
 const acc = $('[data-j-account]');

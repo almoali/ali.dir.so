@@ -1,6 +1,6 @@
 import * as store from './store.js';
 import { $, $$, closeOnBackdrop, esc, icon, load, toast } from './ui.js';
-import { count, lang, locale, num, t } from './i18n.js';
+import { comma, count, lang, locale, num, t } from './i18n.js';
 import { bySurah, due, newOn, passage, review } from './hifz-core.js';
 import { verses } from './mushaf-data.js';
 import { saveCalendar } from './ics.js';
@@ -11,7 +11,7 @@ const items = () => state().items;
 const put = (list) => store.set('hifz', { ...state(), items: list });
 const today = () => store.dayKey();
 const surah = (s) => (lang === 'ar' ? `سورة ${names[s - 1]?.[2] ?? s}` : names[s - 1]?.[0] ?? `${s}`);
-const label = (i) => `${surah(i.s)}, ${i.a === i.b ? t('verse {a}', { a: num(i.a) }) : t('verses {a} to {b}', { a: num(i.a), b: num(i.b) })}`;
+const label = (i) => `${surah(i.s)}${comma}${i.a === i.b ? t('verse {a}', { a: num(i.a) }) : t('verses {a} to {b}', { a: num(i.a), b: num(i.b) })}`;
 const day = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12).toLocaleDateString(locale, { day: 'numeric', month: 'long' }); };
 
 function paint() {

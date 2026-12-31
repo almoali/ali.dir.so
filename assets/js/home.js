@@ -1,42 +1,47 @@
 import * as store from './store.js';
 import { $, load, reduced } from './ui.js';
+import { cited, digits, lang, num, surahName, t, to } from './i18n.js';
 import { hijriText, long } from './hijri.js';
 import { next, settings, NAMES, clock, remaining } from './prayer-core.js';
 
 const now = new Date();
 const h = hijriText(now);
-if (h) { $('[data-hijri]').textContent = h; $('[data-gregorian]').textContent = long(now); } else { $('[data-hijri]').textContent = long(now); $('[data-gregorian]').textContent = 'Open the calendar'; }
+if (h) { $('[data-hijri]').textContent = h; $('[data-gregorian]').textContent = long(now); } else { $('[data-hijri]').textContent = long(now); $('[data-gregorian]').textContent = t('Open the calendar'); }
 
 function prayer() {
   const place = settings();
   if (!place) return;
   const n = next(place);
   $('[data-next-prayer]').textContent = `${NAMES[n.key]} ${clock(n.at, place)}`;
-  $('[data-next-prayer-sub]').textContent = `In ${remaining(n.at - new Date())}, ${place.name}`;
+  $('[data-next-prayer-sub]').textContent = t('In {time}, {place}', { time: remaining(n.at - new Date()), place: place.name });
 }
 prayer();
 setInterval(prayer, 30000);
 
 const reading = store.get('reading');
-const learn = Object.keys(store.get('learn', {})).length;
-if (reading?.last) {
+const learn = Object.keys(store.get('learn', {})).length; const page = store.get('mushaf', {}).page;
+if (lang === 'ar' && page > 1) {
+  $('[data-continue]').href = to(`/mushaf?p=${Number(page)}`);
+  $('[data-continue-label]').textContent = t('Continue reading');
+  $('[data-continue-title]').textContent = t('Page {a}', { a: num(page) });
+} else if (reading?.last) {
   const { s, a, name } = reading.last;
-  $('[data-continue]').href = `/surahs/${s}#v${a}`;
-  $('[data-continue-label]').textContent = 'Continue reading';
-  $('[data-continue-title]').textContent = name;
-  $('[data-continue-sub]').textContent = `Verse ${a}`;
+  $('[data-continue]').href = to(`/surahs/${s}#v${a}`);
+  $('[data-continue-label]').textContent = t('Continue reading');
+  $('[data-continue-title]').textContent = surahName(s, name);
+  $('[data-continue-sub]').textContent = t('Verse {a}', { a: num(a) });
 } else if (learn) {
   $('[data-continue]').href = '/learn';
-  $('[data-continue-label]').textContent = '30-day introduction';
-  $('[data-continue-title]').textContent = `${learn} of 30 days done`;
-  $('[data-continue-sub]').textContent = 'Pick up where you left off';
+  $('[data-continue-label]').textContent = t('30-day introduction');
+  $('[data-continue-title]').textContent = t('{n} of 30 days done', { n: num(learn) });
+  $('[data-continue-sub]').textContent = t('Pick up where you left off');
 }
 
 load('daily').then((list) => {
   const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
   const v = list[day % list.length];
-  $('[data-ar]').textContent = v.ar; $('[data-en]').textContent = v.en;
-  const ref = $('[data-ref]'); ref.textContent = `Quran ${v.name} ${v.ref}`; ref.href = v.url;
+  $('[data-ar]').textContent = digits(v.ar); if (lang !== 'ar') $('[data-en]').textContent = v.en;
+  const ref = $('[data-ref]'); ref.textContent = cited(`Quran ${v.name} ${v.ref}`); ref.href = to(v.url);
 }).catch(() => { /* the verse already on the page stays */ });
 
 // The emblem leans gently towards the pointer.

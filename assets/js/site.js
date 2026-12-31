@@ -19,11 +19,18 @@ $('[data-menu-close]')?.addEventListener('click', () => menu.close());
 menu?.addEventListener('click', (e) => { if (e.target.closest('a')) menu.close(); });
 if (menu) closeOnBackdrop(menu);
 
-const toggle = $('[data-theme-toggle]');
-const paint = () => { const dark = store.get('theme') === 'dark'; if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme; toggle?.setAttribute('aria-pressed', String(dark)); };
-toggle?.addEventListener('click', () => { store.set('theme', store.get('theme') === 'dark' ? undefined : 'dark'); paint(); });
+const toggles = $$('[data-theme-toggle]');
+const paint = () => { const dark = store.get('theme') === 'dark'; if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme; for (const x of toggles) x.setAttribute('aria-pressed', String(dark)); };
+for (const x of toggles) x.addEventListener('click', () => { store.set('theme', store.get('theme') === 'dark' ? undefined : 'dark'); paint(); });
 store.onChange(paint);
 paint();
+
+// The other language, on the same page where there is one. The choice is remembered.
+for (const a of $$('[data-lang]')) a.addEventListener('click', () => {
+  store.set('lang', a.dataset.lang);
+  const same = (p) => p.replace(/^\/ar(?=\/)/, ''); if (same(a.pathname) !== same(location.pathname)) return;
+  a.hash = location.hash; if (/\/(mushaf|prayer)$/.test(location.pathname)) a.search = location.search;
+});
 
 for (const d of $$('dialog.sheet')) { closeOnBackdrop(d); $('[data-close]', d)?.addEventListener('click', () => d.close()); }
 

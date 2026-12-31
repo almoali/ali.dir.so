@@ -1,4 +1,7 @@
-// Runs before the page is painted so night mode never flashes.
+// Runs before the page is painted, so night mode never flashes and a chosen language opens straight away.
 try {
-  if (JSON.parse(localStorage.getItem('ads.v1') || '{}').theme === 'dark') document.documentElement.dataset.theme = 'dark';
-} catch { /* storage blocked: keep the light theme */ }
+  const saved = JSON.parse(localStorage.getItem('ads.v1') || '{}');
+  if (saved.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+  const arabic = saved.lang === 'ar' && document.documentElement.lang === 'en' && document.querySelector('link[hreflang="ar"]');
+  if (arabic) location.replace(new URL(arabic.href).pathname + location.search + location.hash);
+} catch { /* storage blocked: light theme, and the language of the page */ }

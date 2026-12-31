@@ -20,8 +20,8 @@ export function quranSource(ref, { heading = true, translation = true } = {}) {
   const [s] = ref.split(':');
   const ar = vs.map((v) => `${esc(v.ar)}${vs.length > 1 ? ` <span class="ayah-mark">${arNum(v.ayah)}</span>` : ''}`).join(' ');
   return `<figure class="source source-quran">
-  <blockquote><p class="quran" lang="ar" dir="rtl">${ar}</p>${translation ? `<p class="translation">${vs.map((v) => `${esc(v.en)}${vs.length > 1 ? ` <span class="v-no">(${v.ayah})</span>` : ''}`).join(' ')}</p>` : ''}</blockquote>
-  ${heading ? `<figcaption>${icon('book')}<a class="ref" href="${R.quranUrl(ref)}">Quran ${esc(R.surahName(Number(s)))} ${ref}</a><span class="by">Saheeh International</span><a class="verify" href="${R.quranComUrl(ref)}" rel="noopener external">Verify<span class="sr"> Quran ${ref} on quran.com</span>${icon('external')}</a></figcaption>` : ''}
+  <blockquote><p class="quran" lang="ar" dir="rtl">${ar}</p>${translation ? `<!--en--><p class="translation">${vs.map((v) => `${esc(v.en)}${vs.length > 1 ? ` <span class="v-no">(${v.ayah})</span>` : ''}`).join(' ')}</p><!--/en-->` : ''}</blockquote>
+  ${heading ? `<figcaption>${icon('book')}<a class="ref" href="${R.quranUrl(ref)}">Quran ${esc(R.surahName(Number(s)))} ${ref}</a><!--en--><span class="by">Saheeh International</span><!--/en--><a class="verify" href="${R.quranComUrl(ref)}" rel="noopener external">Verify<span class="sr"> Quran ${ref} on quran.com</span>${icon('external')}</a></figcaption>` : ''}
 </figure>`;
 }
 
@@ -30,7 +30,7 @@ export function hadithSource(id) {
   const h = R.hadith(id);
   const link = h.refs[0]?.url ?? h.url;
   return `<figure class="source source-hadith">
-  <blockquote><p class="arabic" lang="ar" dir="rtl">${esc(h.ar)}</p><p class="translation">${esc(h.en)}</p></blockquote>
+  <blockquote><p class="arabic" lang="ar" dir="rtl">${esc(h.ar)}</p><!--en--><p class="translation">${esc(h.en)}</p><!--/en--></blockquote>
   <figcaption>${icon('scroll')}<a class="ref" href="/hadith?id=${h.id}">${esc(R.hadithLabel(id))}</a>${gradeBadge(h)}<a class="verify" href="${link}" rel="noopener external">Verify<span class="sr"> this hadith at its source</span>${icon('external')}</a></figcaption>
 </figure>`;
 }

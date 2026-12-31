@@ -8,6 +8,7 @@
 <title>Account and settings | A.D.S Islam</title>
 <meta name="description" content="Your settings on this device, and an optional account to keep your progress on more than one device.">
 <meta name="robots" content="noindex">
+<link rel="alternate" hreflang="en" href="https://ali.dir.so/account"><link rel="alternate" hreflang="ar" href="https://ali.dir.so/ar/account"><link rel="alternate" hreflang="x-default" href="https://ali.dir.so/account">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="A.D.S Islam">
 <meta property="og:title" content="Account and settings | A.D.S Islam">
@@ -41,13 +42,14 @@
     <div class="bar-actions">
       <a class="icon-btn" href="/search" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#search"/></svg></a>
       <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Night mode"><svg class="icon when-light" aria-hidden="true"><use href="/assets/img/icons.svg#moon"/></svg><svg class="icon when-dark" aria-hidden="true"><use href="/assets/img/icons.svg#sun"/></svg></button>
+      <a class="lang-link" data-lang="ar" href="/ar/account" lang="ar" hreflang="ar"><span class="long">العربية</span><span class="short" aria-hidden="true">ع</span></a>
       <a class="btn btn-gold btn-small guide-link" href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg>A.D.S Guide</a>
       <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#menu"/></svg></button>
     </div>
   </div>
 </header>
 <dialog class="menu" id="menu" aria-label="Menu">
-  <div class="menu-top"><a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#close"/></svg></button></div>
+  <div class="menu-top"><a class="brand " href="/" aria-label="A.D.S Islam, home"><img src="/assets/img/emblem-96.webp" width="40" height="40" alt=""><span class="brand-name">A.D.S <span>ISLAM</span></span></a><button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Night mode"><svg class="icon when-light" aria-hidden="true"><use href="/assets/img/icons.svg#moon"/></svg><svg class="icon when-dark" aria-hidden="true"><use href="/assets/img/icons.svg#sun"/></svg></button><a class="lang-link" data-lang="ar" href="/ar/account" lang="ar" hreflang="ar"><span class="long">العربية</span><span class="short" aria-hidden="true">ع</span></a><button class="icon-btn" type="button" data-menu-close aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#close"/></svg></button></div>
   <nav aria-label="All pages">
     <a class="menu-guide" href="/guide"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#star"/></svg><span><strong>Ask A.D.S Guide</strong>Answers with sources you can check</span></a>
     <h2>Read</h2><ul><li><a href="/hadith">Hadith</a></li><li><a href="/search">Search</a></li></ul>
@@ -65,6 +67,7 @@
   <section class="card" aria-labelledby="st-h"><h2 id="st-h">On this device</h2>
     <div class="field"><label for="st-name">What should we call you? <span>(optional)</span></label><input id="st-name" maxlength="40" autocomplete="given-name"></div>
     <fieldset class="choices" data-st-theme><legend>Appearance</legend><div class="choice-row"><label class="pick"><input type="radio" name="theme" value="light"><span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#sun"/></svg>Light</span></label><label class="pick"><input type="radio" name="theme" value="dark"><span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#moon"/></svg>Dark</span></label></div></fieldset>
+    <fieldset class="choices" data-st-lang><legend>Language</legend><div class="choice-row"><label class="pick"><input type="radio" name="lang" value="en"><span lang="en">English</span></label><label class="pick"><input type="radio" name="lang" value="ar"><span lang="ar" dir="rtl">العربية</span></label></div><p class="help">Lessons and articles are in English for now.</p></fieldset>
     <ul class="set-list"><li><a href="/prayer"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#pin"/></svg><span><strong>Location and calculation method</strong><small data-st-place>Not set yet</small></span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#right"/></svg></a></li><li><a href="/prayer#reminders"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#bell"/></svg><span><strong>Reminders</strong><small>Prayer, Quran and adhkar</small></span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#right"/></svg></a></li><li><a href="/journey#j-data"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#download"/></svg><span><strong>Save or restore a copy</strong><small>Move your progress without an account</small></span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#right"/></svg></a></li><li><a href="/privacy"><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#shield"/></svg><span><strong>Privacy</strong><small>What is stored, and where</small></span><svg class="icon" aria-hidden="true"><use href="/assets/img/icons.svg#right"/></svg></a></li></ul></section>
   <section class="card" aria-labelledby="ac-h"><h2 id="ac-h">Your account</h2><div data-acc-off><p data-acc-wait role="status">Checking…</p></div><div data-acc></div><p class="form-msg" data-acc-msg role="status"></p></section>
 </div>

@@ -43,5 +43,5 @@ self.addEventListener('fetch', (e) => {
 // A prayer alert opens the prayer page.
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((all) => all.find((c) => new URL(c.url).pathname.endsWith('/prayer'))?.focus() ?? self.clients.openWindow('/prayer')));
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((all) => all.find((c) => new URL(c.url).pathname.endsWith('/prayer'))?.focus() ?? self.clients.openWindow(e.notification.lang === 'ar' ? '/ar/prayer' : '/prayer')));
 });

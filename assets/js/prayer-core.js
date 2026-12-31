@@ -3,12 +3,13 @@ import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PrayerTimes, 
 import * as store from './store.js';
 import { locale, num, t } from './i18n.js';
 
-export const NAMES = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
+const named = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, t(v)]));
+export const NAMES = named({ fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' });
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-export const METHODS = {
+export const METHODS = named({
   MuslimWorldLeague: 'Muslim World League', MoonsightingCommittee: 'Moonsighting Committee', NorthAmerica: 'North America (ISNA)', Egyptian: 'Egyptian General Authority', UmmAlQura: 'Umm al-Qura, Makkah',
   Karachi: 'University of Islamic Sciences, Karachi', Turkey: 'Diyanet, Turkey', Dubai: 'Dubai', Kuwait: 'Kuwait', Qatar: 'Qatar', Singapore: 'Singapore, Malaysia, Indonesia', Tehran: 'Institute of Geophysics, Tehran',
-};
+});
 const BY_COUNTRY = { GB: 'MoonsightingCommittee', IE: 'MoonsightingCommittee', US: 'NorthAmerica', CA: 'NorthAmerica', EG: 'Egyptian', SD: 'Egyptian', LY: 'Egyptian', SA: 'UmmAlQura', YE: 'UmmAlQura', PK: 'Karachi', IN: 'Karachi', BD: 'Karachi', AF: 'Karachi', LK: 'Karachi', TR: 'Turkey', AE: 'Dubai', KW: 'Kuwait', QA: 'Qatar', BH: 'Qatar', SG: 'Singapore', MY: 'Singapore', ID: 'Singapore', IR: 'Tehran' };
 export const methodFor = (cc) => BY_COUNTRY[cc] ?? 'MuslimWorldLeague';
 export const settings = () => store.get('place', null);

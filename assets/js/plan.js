@@ -1,6 +1,6 @@
 import * as store from './store.js';
 import { $, $$, icon, load, toast } from './ui.js';
-import { count, locale, num, t, to } from './i18n.js';
+import { comma, count, locale, num, t, to } from './i18n.js';
 import { hijri, monthDays, nextOccurrence } from './hijri.js';
 import { createPlan, endAfter, juzState, moveEnd, readTo, statusOf, toDay } from './plan-core.js';
 import { saveCalendar } from './ics.js';
@@ -63,7 +63,7 @@ function paint() {
   const juz = juzState(p, starts); $('[data-f-juz]').textContent = num(juz.filter((x) => x === 'done').length);
   $('[data-f-end]').textContent = s.projected ? say(s.projected) : t('Finished');
   const label = { done: t('finished'), part: t('in progress'), out: t('not in this plan'), '': t('to read') };
-  $$('[data-juz-stars] li').forEach((li, i) => { li.className = juz[i] ? `is-${juz[i]}` : ''; $('[data-juz-state]', li).textContent = `, ${label[juz[i]]}`; });
+  $$('[data-juz-stars] li').forEach((li, i) => { li.className = juz[i] ? `is-${juz[i]}` : ''; $('[data-juz-state]', li).textContent = `${comma}${label[juz[i]]}`; });
   $('[data-plan-over]').hidden = !s.over; if (s.over) $('[data-over-text]').textContent = t('The date you chose has passed, and {left} are left. That is fine. You can keep your daily amount and finish a little later.', { left: count(s.left, 'page') });
 }
 function save(next) {

@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import { $, esc, icon, load, toast } from './ui.js';
-import { count, lang, num, t, to } from './i18n.js';
-import { fileFor, pageVerses, table, PER_FILE } from './mushaf-data.js';
+import { cited, count, lang, num, t, to } from './i18n.js';
+import { fileFor, pageOf, pageVerses, table, PER_FILE } from './mushaf-data.js';
 import { PAGES, readTo, statusOf } from './plan-core.js';
 
 const body = $('[data-m-body]'); const input = $('[data-m-page]'); const sel = $('[data-m-juz]'); const tr = $('[data-m-tr]');
@@ -18,8 +18,8 @@ async function show(p, push) {
   const withTr = showTr() && lang !== 'ar'; const parts = []; let run = []; let list = [];
   const flush = () => { if (run.length) parts.push(`<p class="quran mushaf-text" lang="ar" dir="rtl">${run.join(' ')}</p>`); if (withTr && list.length) parts.push(`<div class="mushaf-tr">${list.join('')}</div>`); run = []; list = []; };
   for (const [s, a, ar, en] of vs) {
-    if (a === 1) { flush(); parts.push(`<h2 class="mushaf-surah"><a href="/surahs/${s}">${lang === 'ar' ? `<span lang="ar">سورة ${esc(names[s - 1][2])}</span>` : `${esc(names[s - 1][0])}<span lang="ar" dir="rtl">${esc(names[s - 1][2])}</span>`}</a></h2>`); if (s !== 1 && s !== 9) parts.push(`<p class="basmala quran" lang="ar" dir="rtl">${idx.basmala}</p>`); }
-    run.push(`<span class="mv">${esc(ar)}</span>\u00a0<a class="ayah-end" href="/surahs/${s}#v${a}" aria-label="${esc(t('Verse {a}', { a: `${s}:${a}` }))}">${arNum(a)}</a>`);
+    if (a === 1) { flush(); parts.push(`<h2 class="mushaf-surah"><a href="/surahs/${s}"${lang === 'ar' ? ' hreflang="en"' : ''}>${lang === 'ar' ? `<span lang="ar">سورة ${esc(names[s - 1][2])}</span>` : `${esc(names[s - 1][0])}<span lang="ar" dir="rtl">${esc(names[s - 1][2])}</span>`}</a></h2>`); if (s !== 1 && s !== 9) parts.push(`<p class="basmala quran" lang="ar" dir="rtl">${idx.basmala}</p>`); }
+    run.push(`<span class="mv" id="m${s}-${a}">${esc(ar)}</span>\u00a0<a class="ayah-end" href="/surahs/${s}#v${a}" aria-label="${esc(lang === 'ar' ? cited(`Quran ${s}:${a}`) : t('Verse {a}', { a: `${s}:${a}` }))}">${arNum(a)}</a>`);
     if (withTr) list.push(`<p><b>${s}:${a}</b> ${esc(en)}</p>`);
   }
   flush(); body.innerHTML = parts.join('');
@@ -62,4 +62,7 @@ $('[data-m-save]').addEventListener('click', async (e) => {
   } catch { msg.textContent = t('Some pages could not be saved. Check your connection and free space, then try again.'); msg.className = 'form-msg is-bad'; }
   $('[data-m-save]').disabled = false;
 });
-show(wanted());
+// ?v=2:255 opens the page that verse is on
+const at = /^(\d{1,3}):(\d{1,3})$/.exec(new URLSearchParams(location.search).get('v') ?? '');
+if (at) table().then(async ({ pages }) => { await show(pageOf(pages, Number(at[1]), Number(at[2]))); const v = document.getElementById(`m${Number(at[1])}-${Number(at[2])}`); if (v && at[2] !== '1') { v.classList.add('is-here'); v.scrollIntoView({ block: 'center' }); } }, () => show(wanted()));
+else show(wanted());

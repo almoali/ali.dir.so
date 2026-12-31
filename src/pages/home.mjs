@@ -95,7 +95,7 @@ export function home() {
   <div class="wrap" data-daily-verse>
     <h2 class="verse-title">Verse for today</h2>
     <p class="quran" lang="ar" dir="rtl" data-ar>${esc(verse('94:5').ar)}</p>
-    <p class="translation" data-en>${esc(verse('94:5').en)}</p>
+    <!--en--><p class="translation" data-en>${esc(verse('94:5').en)}</p><!--/en-->
     <p class="verse-ref"><a data-ref href="/surahs/94#v5">Quran Ash-Sharh 94:5</a></p>
   </div>
 </section>

@@ -6,6 +6,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { page, SITE } from '../src/layout.mjs';
+import { appDictionary, localize } from '../src/ar/localize.mjs';
+import { AR, arUrl } from '../src/ar/list.mjs';
 import { plain, inline, strip } from '../src/html.mjs';
 import { home, dailyVerses } from '../src/pages/home.mjs';
 import * as A from '../src/pages/articles.mjs';
@@ -38,7 +40,19 @@ const json = (path, value) => emit(path, `${JSON.stringify(value)}\n`);
 // ── Pages
 const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(), ramadanPage(), pathsPage(), foundationsPage(), changePage(), planPage(), mushafPage(), memorisePage(),
   accountPage(), adminPage(), I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
-for (const p of pages) emit(p.file ?? `${p.path.slice(1)}.html`, page(p));
+const lost = new Map();
+for (const p of pages) {
+  const html = page(p); emit(p.file ?? `${p.path.slice(1)}.html`, html.replace(/<!--\/?en-->/g, ''));
+  if (AR.includes(p.path)) { const a = localize(html, p.path); emit(p.path === '/' ? 'ar/index.html' : `ar${p.path}.html`, a.html); for (const m of a.missing) lost.set(m, p.path); }
+}
+// What the scripts say in Arabic. The scripts named here belong to pages that are only in English so far.
+const ENGLISH_ONLY = ['ar', 'admin', 'foundations', 'hadith', 'kaaba', 'learn', 'paths', 'quiz', 'reader', 'search', 'surah-redirect'];
+{
+  const text = readdirSync(join(ROOT, 'assets/js')).filter((f) => f.endsWith('.js') && !ENGLISH_ONLY.includes(f.slice(0, -3))).sort().map((f) => readFileSync(join(ROOT, 'assets/js', f), 'utf8')).join('\n');
+  const d = appDictionary(text, [...goals.flatMap((g) => [g.title, ...g.steps, ...(g.link ? [g.link[1]] : [])]), ...events.map((e) => e.title)]);
+  emit('assets/js/ar.js', d.text); for (const m of d.missing) lost.set(m, 'scripts (src/ar/app.mjs)');
+}
+if (lost.size) { console.error(`${lost.size} texts have no Arabic yet. Add them to src/ar/pages.mjs:\n${[...lost].map(([t, p]) => `${p}\t${t}`).join('\n')}`); process.exit(1); }
 
 // The old reader address (surah.html?id=2) keeps working.
 emit('surah.html', page({ path: '/surah', title: 'Quran reader', noindex: true, description: 'This page has moved.', scripts: ['surah-redirect'], body: '<div class="wrap narrow lost"><h1>The reader has moved</h1><p class="lead">Each surah now has its own page.</p><p><a class="btn btn-primary" href="/aboutquran">Open the Quran</a></p></div>' }));
@@ -107,14 +121,14 @@ json('manifest.webmanifest', {
   icons: [{ src: '/assets/img/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/assets/img/icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
   shortcuts: [{ name: 'Prayer times', url: '/prayer' }, { name: 'Quran', url: '/aboutquran' }, { name: 'A.D.S Guide', url: '/guide' }],
 });
-emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => !p.noindex).map((p) => `<url><loc>${SITE}${p.path}</loc></url>`).join('\n')}\n</urlset>\n`);
+emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => !p.noindex).flatMap((p) => [p.path, ...(AR.includes(p.path) ? [arUrl(p.path)] : [])]).map((u) => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 emit('robots.txt', `User-agent: *\nAllow: /\nDisallow: /journey\nDisallow: /search\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // ── Service worker: its version changes whenever a cached asset changes
-const shell = ['/', '/aboutquran', '/prayer', '/duas', '/journey', '/learn', '/mushaf', '/plan', '/ramadan', '/404.html', '/assets/css/site.css', '/assets/js/theme.js', '/assets/js/site.js', '/assets/js/store.js', ...['ui', 'i18n', 'hijri', 'ics', 'mushaf', 'mushaf-data', 'plan', 'plan-core'].map((f) => `/assets/js/${f}.js`), '/assets/img/icons.svg', '/assets/img/emblem-96.webp', '/assets/fonts/inter-latin.woff2', '/assets/fonts/playfair-latin.woff2', '/assets/fonts/amiri-quran.woff2'];
+const shell = ['/', '/ar/', ...['/aboutquran', '/prayer', '/duas', '/journey', '/mushaf', '/plan', '/ramadan'].map(arUrl), '/assets/js/ar.js', '/assets/fonts/plex-arabic-400.woff2', '/assets/fonts/plex-arabic-600.woff2', '/assets/fonts/amiri-arabic.woff2', '/aboutquran', '/prayer', '/duas', '/journey', '/learn', '/mushaf', '/plan', '/ramadan', '/404.html', '/assets/css/site.css', '/assets/js/theme.js', '/assets/js/site.js', '/assets/js/store.js', ...['ui', 'i18n', 'hijri', 'ics', 'mushaf', 'mushaf-data', 'plan', 'plan-core'].map((f) => `/assets/js/${f}.js`), '/assets/img/icons.svg', '/assets/img/emblem-96.webp', '/assets/fonts/inter-latin.woff2', '/assets/fonts/playfair-latin.woff2', '/assets/fonts/amiri-quran.woff2'];
 const hash = createHash('sha256');
-for (const dir of ['assets/css', 'assets/js', 'assets/vendor']) for (const f of readdirSync(join(ROOT, dir)).filter((x) => /\.(css|js)$/.test(x)).sort()) hash.update(readFileSync(join(ROOT, dir, f)));
-for (const [p, c] of [...files].sort()) if (p.endsWith('.html')) hash.update(c);
+for (const dir of ['assets/css', 'assets/js', 'assets/vendor']) for (const f of readdirSync(join(ROOT, dir)).filter((x) => /\.(css|js)$/.test(x) && x !== 'ar.js').sort()) hash.update(readFileSync(join(ROOT, dir, f)));
+for (const [p, c] of [...files].sort()) if (p.endsWith('.html') || p === 'assets/js/ar.js') hash.update(c);
 emit('sw.js', readFileSync(join(ROOT, 'src/sw.js'), 'utf8').replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__SHELL__', JSON.stringify(shell)));
 
 // ── Write or compare

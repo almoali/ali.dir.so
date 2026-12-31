@@ -12,7 +12,7 @@ import { extrasOf } from './plans.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 // The website's own files. Anything not matched here is never served, whatever is in the folder.
-const PUBLIC = /^\/(?:$|(?:assets|surahs)\/[\w./-]+$|[\w-]+(?:\.html)?$|sitemap\.xml$|robots\.txt$|manifest\.webmanifest$|sw\.js$|favicon\.ico$)/;
+const PUBLIC = /^\/(?:$|ar\/$|ar\/[\w-]+(?:\.html)?$|(?:assets|surahs)\/[\w./-]+$|[\w-]+(?:\.html)?$|sitemap\.xml$|robots\.txt$|manifest\.webmanifest$|sw\.js$|favicon\.ico$)/;
 const HOUR = 3_600_000;
 
 const str = (v, name, { min = 0, max }) => {
@@ -140,6 +140,7 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
   app.use('/api', api);
 
   // ---- The website, for local work and for the Render address
+  app.get('/ar', (req, res, next) => (req.path === '/ar' ? res.redirect(301, '/ar/') : next()));
   app.use((req, res, next) => { let p; try { p = decodeURIComponent(req.path); } catch { p = ''; } if (!PUBLIC.test(p) || p.includes('..') || p.includes('/.')) return res.status(404).sendFile(join(ROOT, '404.html')); return next(); });
   app.use(express.static(ROOT, { extensions: ['html'], dotfiles: 'ignore', index: 'index.html', redirect: false }));
   app.use((_, res) => { if (existsSync(join(ROOT, '404.html'))) res.status(404).sendFile(join(ROOT, '404.html')); else res.sendStatus(404); });

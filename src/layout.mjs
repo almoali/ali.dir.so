@@ -1,4 +1,5 @@
 import { esc, icon } from './html.mjs';
+import { AR, arUrl } from './ar/list.mjs';
 
 export const SITE = 'https://ali.dir.so';
 /** Address of the server in server/. If yours is different, change it here, run `npm run build`, and publish. */
@@ -40,6 +41,10 @@ export const brand = (cls = '') => `<a class="brand ${cls}" href="/" aria-label=
 
 const current = (path, href) => (path === href ? ' aria-current="page"' : '');
 
+/** To the same page in Arabic, or to the Arabic home page when there is none. localize() turns it round. */
+const langLink = (path) => `<a class="lang-link" data-lang="ar" href="${arUrl(AR.includes(path) ? path : '/')}" lang="ar" hreflang="ar"><span class="long">العربية</span><span class="short" aria-hidden="true">ع</span></a>`;
+const themeButton = () => `<button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Night mode">${icon('moon', 'when-light')}${icon('sun', 'when-dark')}</button>`;
+
 function header(path) {
   const inGroup = (g) => g.items.some(([h]) => h === path) || (g.match && path.startsWith(g.match));
   return `<a class="skip" href="#main">Skip to content</a>
@@ -53,14 +58,15 @@ function header(path) {
     </nav>
     <div class="bar-actions">
       <a class="icon-btn" href="/search" aria-label="Search">${icon('search')}</a>
-      <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Night mode">${icon('moon', 'when-light')}${icon('sun', 'when-dark')}</button>
+      ${themeButton()}
+      ${langLink(path)}
       <a class="btn btn-gold btn-small guide-link" href="/guide"${current(path, '/guide')}>${icon('star')}A.D.S Guide</a>
       <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">${icon('menu')}</button>
     </div>
   </div>
 </header>
 <dialog class="menu" id="menu" aria-label="Menu">
-  <div class="menu-top">${brand()}<button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${icon('close')}</button></div>
+  <div class="menu-top">${brand()}${themeButton()}${langLink(path)}<button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${icon('close')}</button></div>
   <nav aria-label="All pages">
     <a class="menu-guide" href="/guide">${icon('star')}<span><strong>Ask A.D.S Guide</strong>Answers with sources you can check</span></a>
     <h2>Read</h2><ul><li><a href="/hadith"${current(path, '/hadith')}>Hadith</a></li><li><a href="/search"${current(path, '/search')}>Search</a></li></ul>
@@ -110,6 +116,7 @@ export function page({ path, title, description, body, scripts = [], schema, bod
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${path === '/' ? '/' : path}">`}
+${AR.includes(path) ? `<link rel="alternate" hreflang="en" href="${SITE}${path}"><link rel="alternate" hreflang="ar" href="${SITE}${arUrl(path)}"><link rel="alternate" hreflang="x-default" href="${SITE}${path}">` : ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="A.D.S Islam">
 <meta property="og:title" content="${esc(full)}">

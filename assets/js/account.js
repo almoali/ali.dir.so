@@ -3,13 +3,15 @@ import * as store from './store.js';
 import { $, api, closeOnBackdrop, esc, icon, status, toast } from './ui.js';
 import { keep, session, sync } from './sync.js';
 import { settings } from './prayer-core.js';
-import { count, locale, t, to } from './i18n.js';
+import { count, lang, locale, t, to } from './i18n.js';
 
 // ---- Settings on this device
 const name = $('#st-name'); name.value = store.get('profile', {}).name ?? '';
 name.addEventListener('input', () => store.update('profile', {}, (p) => { const { name: _, ...rest } = p; const v = name.value.trim().slice(0, 40); return v ? { ...rest, name: v } : rest; }));
 const theme = $('[data-st-theme]'); const paintTheme = () => { $(`input[value="${store.get('theme') === 'dark' ? 'dark' : 'light'}"]`, theme).checked = true; };
 theme.addEventListener('change', (e) => store.set('theme', e.target.value === 'dark' ? 'dark' : undefined)); store.onChange(paintTheme); paintTheme();
+const langs = $('[data-st-lang]'); $(`[value="${lang}"]`, langs).checked = true;
+langs.addEventListener('change', (e) => { store.set('lang', e.target.value); location.href = e.target.value === 'ar' ? '/ar/account' : '/account'; });
 { const p = settings(); if (p) $('[data-st-place]').textContent = p.name; }
 
 // ---- Account
@@ -63,7 +65,7 @@ async function member() {
   const s = session(); let me;
   try { me = await api('/account', { token: s.token }); } catch (e) { if (e.status === 401) { keep(null); signIn(s.email); say(t('Please sign in again.'), true); return; } me = null; }
   const PLAN = { free: t('Free'), plus: 'A.D.S Plus', family: 'A.D.S Family', academy: 'A.D.S Academy' }; const off = new Set(store.get('private', {}).keys ?? []);
-  show(`<div class="acc-who"><span aria-hidden="true">${icon('user')}</span><p><strong dir="ltr">${esc(s.email)}</strong>${me ? `<small>${esc(t('Member since {date}', { date: new Date(me.created).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) }))}</small>` : `<small>${esc(t('The server cannot be reached right now.'))}</small>`}</p>${me && me.role !== 'member' ? `<a class="btn btn-quiet btn-small" href="/admin">${icon('shield')}Administration</a>` : ''}</div>
+  show(`<div class="acc-who"><span aria-hidden="true">${icon('user')}</span><p><strong dir="ltr">${esc(s.email)}</strong>${me ? `<small>${esc(t('Member since {date}', { date: new Date(me.created).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) }))}</small>` : `<small>${esc(t('The server cannot be reached right now.'))}</small>`}</p>${me && me.role !== 'member' ? `<a class="btn btn-quiet btn-small" href="/admin">${icon('shield')}${esc(t('Administration'))}</a>` : ''}</div>
     <div class="acc-part"><h3>${esc(t('Your progress'))}</h3><p>${esc(t('While you are signed in, changes are saved to your account by themselves. Your location, reminders and Guide conversations stay on this device.'))}</p><p class="btn-row"><button type="button" class="btn btn-primary" data-sync>${icon('refresh')}${esc(t('Sync now'))}</button></p><p class="help" data-synced></p>
       <fieldset class="choices"><legend>${esc(t('Save in my account'))}</legend>${PRIVATE.map(([id, keys, label]) => `<label class="check"><input type="checkbox" data-pv="${id}"${off.has(keys[0]) ? '' : ' checked'}><span>${esc(label)}</span></label>`).join('')}<p class="help">${esc(t('Anything you untick stays on this device and is removed from your account.'))}</p></fieldset></div>
     <div class="acc-part"><h3>${esc(t('Membership'))}</h3><p>${esc(me ? t('Your plan: {plan}. Nothing is for sale at the moment, and worship tools stay free.', { plan: PLAN[me.plan] ?? me.plan }) : '')}</p></div>
