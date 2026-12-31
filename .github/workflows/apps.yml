@@ -82,6 +82,11 @@ jobs:
         working-directory: app
         run: npx cap telemetry off && ADS_API=http://localhost:8787 node pack.mjs && npx cap sync android && cd android && ./gradlew --no-daemon assembleDebug
       - run: OUT=apps app/test/emulator.sh 36 app/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: The pictures, small, for reading the result without a download
+        if: always()
+        run: |
+          command -v convert > /dev/null || sudo apt-get install -y -q imagemagick > /dev/null
+          for f in apps/*.png; do echo "picture $(basename "$f" .png) $(convert "$f" -resize 400x -quality 55 jpg:- | base64 -w 0)"; done
       - uses: actions/upload-artifact@v6
         if: always()
         with: { name: android-pictures, path: apps, if-no-files-found: ignore, retention-days: 14 }
@@ -123,6 +128,9 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Add :NSAppTransportSecurity dict' -c 'Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true' ios/App/App/Info.plist
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/debug" -quiet build
       - run: OUT=apps node app/test/ios.mjs "$RUNNER_TEMP/debug/Build/Products/Debug-iphonesimulator/App.app" "iPhone 17"
+      - name: The pictures, small, for reading the result without a download
+        if: always()
+        run: for f in apps/*.png; do sips -Z 850 -s format jpeg -s formatOptions 55 "$f" --out "$RUNNER_TEMP/p.jpg" > /dev/null; echo "picture $(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/p.jpg" | tr -d '\n')"; done
       - uses: actions/upload-artifact@v6
         if: always()
         with: { name: iphone-pictures, path: apps, if-no-files-found: ignore, retention-days: 14 }

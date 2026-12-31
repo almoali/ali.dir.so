@@ -43,8 +43,10 @@ async function run(force) {
 /** The settings on the prayer page. `tone` plays the soft tone. */
 export function form(tone) {
   const f = $('[data-alerts]'); const main = $('[data-alerts-on]', f); const out = $('[data-alerts-msg]'); const late = $('[data-alerts-late]');
-  const show = () => { const a = read(); main.checked = wanted(); for (const k of PRAYERS) { f[`on-${k}`].checked = a.p[k].on; f[`sound-${k}`].value = a.p[k].sound; f[`before-${k}`].value = String(a.p[k].before); } for (const k of Object.keys(DAILY)) { f[`day-${k}`].checked = !!a.days[k]; f[`at-${k}`].value = a.days[k] ?? DAILY[k].at; } f.own.value = a.own; f.focus.checked = a.focus; $('[data-alerts-more]').hidden = !main.checked; };
-  const save = () => store.set('alerts', { p: Object.fromEntries(PRAYERS.map((k) => [k, { on: f[`on-${k}`].checked, sound: f[`sound-${k}`].value, before: Number(f[`before-${k}`].value) }])), days: Object.fromEntries(Object.keys(DAILY).filter((k) => f[`day-${k}`].checked && f[`at-${k}`].value).map((k) => [k, f[`at-${k}`].value])), own: f.own.value.trim(), focus: f.focus.checked });
+  // An iPhone cannot only vibrate. What was chosen on an Android phone shows as silent here, and stays as it is there.
+  const only = (x) => app === 'ios' && x === 'vibrate';
+  const show = () => { const a = read(); main.checked = wanted(); for (const k of PRAYERS) { f[`on-${k}`].checked = a.p[k].on; f[`sound-${k}`].value = only(a.p[k].sound) ? 'silent' : a.p[k].sound; f[`before-${k}`].value = String(a.p[k].before); } for (const k of Object.keys(DAILY)) { f[`day-${k}`].checked = !!a.days[k]; f[`at-${k}`].value = a.days[k] ?? DAILY[k].at; } f.own.value = a.own; f.focus.checked = a.focus; $('[data-alerts-more]').hidden = !main.checked; };
+  const save = () => { const was = read(); const sound = (k) => (f[`sound-${k}`].value === 'silent' && only(was.p[k].sound) ? 'vibrate' : f[`sound-${k}`].value); store.set('alerts', { p: Object.fromEntries(PRAYERS.map((k) => [k, { on: f[`on-${k}`].checked, sound: sound(k), before: Number(f[`before-${k}`].value) }])), days: Object.fromEntries(Object.keys(DAILY).filter((k) => f[`day-${k}`].checked && f[`at-${k}`].value).map((k) => [k, f[`at-${k}`].value])), own: f.own.value.trim(), focus: f.focus.checked }); };
   async function tell(force) {
     try {
       const r = await arm(force); late.hidden = r.state !== 'set' || r.sharp; out.className = `form-msg${r.state === 'blocked' ? ' is-bad' : ''}`;
