@@ -21,4 +21,8 @@ jobs:
       - run: npm --prefix server ci
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps webkit
-      - run: for i in $(seq 1 14); do echo "== round $i"; ENGINE=webkit node --test --test-force-exit tests/browser/probe.mjs 2>&1 | grep -vE '^\s*(duration_ms|type|location)' | cut -c1-600 || true; done
+      - run: |
+          export ENGINE=webkit
+          (while true; do node --test --test-force-exit tests/browser/account.test.mjs > /dev/null 2>&1 || true; done) &
+          (while true; do node --test --test-force-exit tests/browser/app.test.mjs tests/browser/pages.test.mjs > /dev/null 2>&1 || true; done) &
+          for i in $(seq 1 16); do echo "== round $i"; timeout 90 node --test --test-force-exit tests/browser/probe.mjs 2>&1 | grep -vE '^\s*(duration_ms|type|location)' | cut -c1-600 || true; done
