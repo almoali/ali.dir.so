@@ -43,6 +43,16 @@ test('hadith library opens, searches and goes back', async () => {
   await page.goto(`${s.url}/hadith?id=nope`); await page.waitForSelector('text=could not find that hadith'); await done(page);
 });
 
+test('what someone types before a slow page is ready still finds the city and the surah', async () => {
+  const page = await open(b, s.url, { path: '/about' });
+  for (const [path, slow, box, word, hit] of [['/ar/prayer', '**/js/cities-ar.js', '#city', 'London', '#city-list [data-i]'], ['/ar/aboutquran', '**/js/quran-index.js', '[data-filter]', 'kahf', '.surah-list li[data-n="18"]']]) {
+    let go; const held = new Promise((ok) => { go = ok; }); await page.route(slow, async (r) => { await held; await r.continue(); }); await page.goto(s.url + path, { waitUntil: 'commit' }); await page.fill(box, word); await page.waitForTimeout(300);
+    const found = () => page.evaluate(([h, p]) => (p === '/ar/prayer' ? !!document.querySelector(h) : [...document.querySelectorAll('.surah-list li')].filter((x) => !x.hidden).length === 1 && !document.querySelector(h).hidden), [hit, path]);
+    assert.equal(await found(), false, `${path}: the script is still on its way`); go(); await page.waitForFunction(([h, p]) => (p === '/ar/prayer' ? !!document.querySelector(h) : [...document.querySelectorAll('.surah-list li')].filter((x) => !x.hidden).length === 1 && !document.querySelector(h).hidden), [hit, path], { timeout: 8000 }); await page.unroute(slow);
+  }
+  await done(page);
+});
+
 test('prayer times: choose a city, log a prayer, see a month and export reminders', async () => {
   const page = await open(b, s.url, { path: '/prayer', timezoneId: 'Europe/London' }); assert.ok(await page.locator('[data-loc-card]').isVisible());
   await page.locator('#city').pressSequentially('istan'); await page.waitForSelector('#city-list li'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-times-list] time');

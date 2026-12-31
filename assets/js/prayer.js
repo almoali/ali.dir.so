@@ -1,5 +1,5 @@
 import * as store from './store.js';
-import { $, $$, esc, icon, load, toast } from './ui.js';
+import { $, $$, catchUp, esc, icon, load, toast } from './ui.js';
 import { comma, digits, lang, num, t as say_, to } from './i18n.js';
 import { saveCalendar } from './ics.js';
 import { hijriText, long, short, addDays } from './hijri.js';
@@ -51,6 +51,7 @@ input.addEventListener('input', async () => {
     list.hidden = false; input.setAttribute('aria-expanded', 'true'); at = -1;
   } catch { say('The city list could not be loaded. Check your connection.', true); }
 });
+catchUp(input);
 input.addEventListener('keydown', (e) => {
   if (list.hidden) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!found.length) return; at = (at + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length; $$('li', list).forEach((l, i) => l.setAttribute('aria-selected', String(i === at))); input.setAttribute('aria-activedescendant', `ct-${at}`); } else if (e.key === 'Enter') { e.preventDefault(); if (found.length) { pick(found[Math.max(0, at)]); close(); input.value = ''; } } else if (e.key === 'Escape') close();

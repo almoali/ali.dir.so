@@ -35,3 +35,5 @@ export const status = () => (cache.has('status') ? cache.get('status') : cache.s
 export function closeOnBackdrop(dialog) { dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); }
 export const gradeLabel = { sahih: t('Sahih (authentic)'), hasan: t('Hasan (sound)'), mixed: t('See grading note') };
 export const badge = (g) => `<span class="grade grade-${esc(g)}">${gradeLabel[g] ?? gradeLabel.mixed}</span>`;
+/** On a slow phone someone can type before the page's script is ready. The search then catches up with what is already in the box. */
+export const catchUp = (input) => { if (input.value && document.activeElement === input) input.dispatchEvent(new Event('input', { bubbles: true })); };

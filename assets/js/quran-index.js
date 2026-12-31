@@ -1,5 +1,5 @@
 import * as store from './store.js';
-import { $, $$, esc, load } from './ui.js';
+import { $, $$, catchUp, esc, load } from './ui.js';
 import { digits, lang, num, surahName, t, to } from './i18n.js';
 
 const reading = store.get('reading'); const page = store.get('mushaf', {}).page;
@@ -36,4 +36,4 @@ function show(view) {
   if (view !== 'surah') $('[data-empty]').hidden = true;
   if (view === 'saved') saved();
 }
-$$('[data-view]').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+$$('[data-view]').forEach((b) => b.addEventListener('click', () => show(b.dataset.view))); catchUp(input);
