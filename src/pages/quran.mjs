@@ -7,8 +7,10 @@ import { readFileSync } from 'node:fs';
 // Tanzil's metadata file is plain browser JavaScript; evaluate it in isolation to read the tables.
 const metaSrc = readFileSync(new URL('../../data/quran/quran-data.js', import.meta.url), 'utf8');
 const QuranData = new Function(`${metaSrc}; return QuranData;`)();
-const juz = QuranData.Juz.filter((j) => j?.length).map(([s, a], i) => ({ n: i + 1, s, a })).slice(0, 30);
-const pageStart = new Map(QuranData.Page.filter((p) => p?.length).map(([s, a], i) => [`${s}:${a}`, i + 1]));
+export const juz = QuranData.Juz.filter((j) => j?.length).map(([s, a], i) => ({ n: i + 1, s, a })).slice(0, 30);
+/** The verse each of the 604 pages of the Madani Mushaf begins with. The table ends with a marker after the last page. */
+export const pages = QuranData.Page.filter((p) => p?.length).slice(0, 604).map(([s, a]) => [s, a]);
+const pageStart = new Map(pages.map(([s, a], i) => [`${s}:${a}`, i + 1]));
 const juzStart = new Map(juz.map((j) => [`${j.s}:${j.a}`, j.n]));
 const sajda = new Set(QuranData.Sajda.filter((x) => x?.length).map(([s, a]) => `${s}:${a}`));
 
@@ -20,6 +22,7 @@ export function quranIndex() {
     body: `${pageHead({ title: 'The Quran', lead: 'All 114 surahs in the Uthmani script, with two English translations and audio. Your place is remembered on this device.' })}
 <div class="wrap">
   <div class="continue-card" data-continue-card hidden><div><p>Continue reading</p><strong data-cc-title></strong><span data-cc-sub></span></div><a class="btn btn-primary" data-cc-link href="/surahs/1">Continue</a></div>
+  <ul class="quick-row"><li><a href="/plan">${icon('target')}<span><strong>Quran plan</strong>Finish in your own time</span></a></li><li><a href="/mushaf">${icon('book')}<span><strong>Read by page</strong>604 pages, also offline</span></a></li><li><a href="/memorise">${icon('heart')}<span><strong>Memorise</strong>Practise and revise</span></a></li></ul>
   <div class="filter-bar"><label class="field-search">${icon('search')}<span class="sr">Find a surah by name or number</span><input type="search" data-filter placeholder="Find a surah by name or number" autocomplete="off"></label>
     <div class="segmented" role="group" aria-label="Order"><button type="button" aria-pressed="true" data-view="surah">Surah</button><button type="button" aria-pressed="false" data-view="juz">Juz</button><button type="button" aria-pressed="false" data-view="saved">Bookmarks</button></div></div>
   <p class="empty" data-empty hidden>No surah matches that. Try a number from 1 to 114, or <a href="/search">search the verses</a>.</p>
@@ -35,7 +38,7 @@ export function surahPage(s) {
   const verses = [];
   for (let a = 1; a <= s.verses; a++) {
     const v = quran.verses.get(`${s.n}:${a}`);
-    const marks = [juzStart.has(v.key) && `Juz ${juzStart.get(v.key)}`, pageStart.has(v.key) && `Page ${pageStart.get(v.key)}`].filter(Boolean);
+    const marks = [juzStart.has(v.key) && `Juz ${juzStart.get(v.key)}`, pageStart.has(v.key) && `<a href="/mushaf?p=${pageStart.get(v.key)}">Page ${pageStart.get(v.key)}</a>`].filter(Boolean);
     verses.push(`<li class="ayah" id="v${a}" data-a="${a}">${marks.length ? `<p class="ayah-pos">${marks.join(', ')}</p>` : ''}<p class="quran" lang="ar" dir="rtl">${esc(v.ar)} <span class="ayah-end">${arNum(a)}</span></p><p class="translation">${esc(v.en)}</p>${sajda.has(v.key) ? '<p class="sajda">Verse of prostration</p>' : ''}<div class="ayah-tools"><a class="ayah-no" href="#v${a}">${s.n}:${a}</a><button type="button" data-act="play" aria-label="Listen to verse ${a}">${icon('play')}</button><button type="button" data-act="mark" aria-pressed="false" aria-label="Bookmark verse ${a}">${icon('bookmark')}</button><button type="button" data-act="copy" aria-label="Copy verse ${a}">${icon('copy')}</button><button type="button" data-act="more" aria-label="Tafsir and links for verse ${a}">${icon('book')}</button></div></li>`);
   }
   const first = quran.verses.get(`${s.n}:1`);

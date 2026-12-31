@@ -19,9 +19,8 @@ export function load(path) {
   if (!cache.has(path)) cache.set(path, fetch(`/assets/data/${path}.json`).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); }).catch((e) => { cache.delete(path); throw e; }));
   return cache.get(path);
 }
-// The live website calls the API on Render. Anywhere else (local, preview) the API shares the page's origin.
 // The live website talks to the server named in src/layout.mjs. Anywhere else, the server that sent the page.
-export const API = /(^|\.)ali\.dir\.so$|\.github\.io$/.test(location.hostname) ? document.querySelector('meta[name="ads-api"]').content : '';
+export const API = /(^|\.)ali\.dir\.so$|\.github\.io$/.test(globalThis.location?.hostname ?? '') ? document.querySelector('meta[name="ads-api"]').content : '';
 export async function api(path, { method = 'GET', body, token, timeout = 60000 } = {}) {
   const res = await fetch(`${API}/api${path}`, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(timeout) });
   let json = null;

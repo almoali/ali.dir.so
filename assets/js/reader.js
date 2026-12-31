@@ -24,7 +24,16 @@ tr.addEventListener('change', () => { store.update('reader', {}, (r) => ({ ...r,
 if (store.get('reader')) apply();
 const setBtn = $('[data-reader-settings]');
 setBtn.addEventListener('click', () => { const p = $('#reader-settings'); p.hidden = !p.hidden; setBtn.setAttribute('aria-expanded', String(!p.hidden)); });
-const go = (a) => { const el = ayah(a); if (el) { history.replaceState(null, '', `#v${a}`); el.scrollIntoView({ block: 'start' }); } };
+// Verses far from the screen are measured only when they come near, so a jump is corrected until it settles.
+function settle(el, block = 'start') {
+  let still = 0; let last = null; let left = 40; let stopped = false; const stop = () => { stopped = true; };
+  for (const e of ['wheel', 'touchstart', 'keydown']) addEventListener(e, stop, { once: true, passive: true });
+  const step = () => { if (stopped) return; el.scrollIntoView({ block, behavior: 'instant' }); const { top } = el.getBoundingClientRect(); still = last !== null && Math.abs(top - last) < 1 ? still + 1 : 0; last = top; if (still < 3 && --left) requestAnimationFrame(step); };
+  step();
+}
+const go = (a) => { const el = ayah(a); if (el) { history.replaceState(null, '', `#v${a}`); settle(el); } };
+const toHash = () => { const m = /^#v(\d+)$/.exec(location.hash); if (m && ayah(m[1])) settle(ayah(m[1])); };
+addEventListener('hashchange', toHash); toHash();
 $('[data-jump]').addEventListener('change', (e) => { const a = Math.min(count, Math.max(1, Math.round(Number(e.target.value)) || 1)); e.target.value = a; go(a); });
 
 // Place in the surah
@@ -57,7 +66,7 @@ function play(a, one) {
   $$('.is-playing').forEach((x) => x.classList.remove('is-playing')); ayah(a).classList.add('is-playing');
   audio.src = src(a);
   audio.play().catch((e) => { if (e.name !== 'AbortError') fail(); });
-  if (!one) ayah(a).scrollIntoView({ block: 'center' });
+  if (!one) settle(ayah(a), 'center');
 }
 function stop() { audio.pause(); audio.removeAttribute('src'); player.hidden = true; $$('.is-playing').forEach((x) => x.classList.remove('is-playing')); playing = 0; }
 function fail() { if (!playing) return; stop(); toast('The recitation could not be loaded. Check your connection.'); }

@@ -85,7 +85,7 @@ const tabbar = (path) => `<nav class="tabbar" aria-label="Quick links">${TABS.ma
 
 const CSP = [
   "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:", "font-src 'self'", "manifest-src 'self'", "worker-src 'self'",
-  `connect-src 'self' ${API} https://api.web3forms.com`, 'media-src https://cdn.islamic.network', "object-src 'none'", "base-uri 'none'", "form-action 'self'",
+  `connect-src 'self' ${API} https://api.web3forms.com`, 'media-src blob: https://cdn.islamic.network', "object-src 'none'", "base-uri 'none'", "form-action 'self'",
 ].join('; ');
 
 /** A full HTML document. */

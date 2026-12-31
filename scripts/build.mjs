@@ -9,7 +9,8 @@ import { page, SITE } from '../src/layout.mjs';
 import { plain, inline, strip } from '../src/html.mjs';
 import { home, dailyVerses } from '../src/pages/home.mjs';
 import * as A from '../src/pages/articles.mjs';
-import { quranIndex, surahPage } from '../src/pages/quran.mjs';
+import { quranIndex, surahPage, pages as mushafPages } from '../src/pages/quran.mjs';
+import { planPage, mushafPage, memorisePage, juzPages } from '../src/pages/journey-quran.mjs';
 import { hadithPage, duasPage, quizPage } from '../src/pages/library.mjs';
 import { prayerPage, calendarPage, learnPage, journeyPage } from '../src/pages/daily.mjs';
 import * as I from '../src/pages/info.mjs';
@@ -28,7 +29,7 @@ const emit = (path, content) => files.set(path, content);
 const json = (path, value) => emit(path, `${JSON.stringify(value)}\n`);
 
 // ── Pages
-const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(),
+const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(), planPage(), mushafPage(), memorisePage(),
   I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
 for (const p of pages) emit(p.file ?? `${p.path.slice(1)}.html`, page(p));
 
@@ -43,6 +44,13 @@ json('assets/data/surahs.json', R.quran.surahs.map((s) => [s.name, s.meaning, s.
 const bySurah = (k) => R.quran.surahs.map((s) => Array.from({ length: s.verses }, (_, i) => R.verse(`${s.n}:${i + 1}`)[k]));
 json('assets/data/verses-en.json', bySurah('en'));
 json('assets/data/verses-ar.json', bySurah('ar'));
+
+// The Quran by page, twenty pages to a file, so one page never needs the whole text.
+{
+  const text = mushafPages.map(([s, a], i) => { const [es, ea] = mushafPages[i + 1] ?? [115, 1]; const out = []; for (let x = s, y = a; x < es || (x === es && y < ea);) { if (x > 114) break; if (y > R.quran.surahs[x - 1].verses) { x++; y = 1; continue; } const v = R.verse(`${x}:${y}`); out.push([x, y, v.ar, v.en]); y++; } return out; });
+  json('assets/data/mushaf/index.json', { basmala: R.quran.basmala, pages: mushafPages, juz: juzPages });
+  for (let i = 0; i < text.length; i += 20) json(`assets/data/mushaf/${i / 20}.json`, text.slice(i, i + 20));
+}
 
 const SHARD = 80;
 const all = [...R.hadithData.hadith.values()];
@@ -83,7 +91,7 @@ emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http
 emit('robots.txt', `User-agent: *\nAllow: /\nDisallow: /journey\nDisallow: /search\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // ── Service worker: its version changes whenever a cached asset changes
-const shell = ['/', '/aboutquran', '/prayer', '/duas', '/journey', '/learn', '/404.html', '/assets/css/site.css', '/assets/js/theme.js', '/assets/js/site.js', '/assets/js/store.js', '/assets/img/icons.svg', '/assets/img/emblem-96.webp', '/assets/fonts/inter-latin.woff2', '/assets/fonts/playfair-latin.woff2', '/assets/fonts/amiri-quran.woff2'];
+const shell = ['/', '/aboutquran', '/prayer', '/duas', '/journey', '/learn', '/mushaf', '/plan', '/404.html', '/assets/css/site.css', '/assets/js/theme.js', '/assets/js/site.js', '/assets/js/store.js', ...['ui', 'i18n', 'hijri', 'ics', 'mushaf', 'mushaf-data', 'plan', 'plan-core'].map((f) => `/assets/js/${f}.js`), '/assets/img/icons.svg', '/assets/img/emblem-96.webp', '/assets/fonts/inter-latin.woff2', '/assets/fonts/playfair-latin.woff2', '/assets/fonts/amiri-quran.woff2'];
 const hash = createHash('sha256');
 for (const dir of ['assets/css', 'assets/js', 'assets/vendor']) for (const f of readdirSync(join(ROOT, dir)).filter((x) => /\.(css|js)$/.test(x)).sort()) hash.update(readFileSync(join(ROOT, dir, f)));
 for (const [p, c] of [...files].sort()) if (p.endsWith('.html')) hash.update(c);
