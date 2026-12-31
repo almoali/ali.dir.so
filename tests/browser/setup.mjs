@@ -14,7 +14,7 @@ export async function site({ p = plan(), a = draft(), mailer = null, accounts = 
 }
 export async function open(browser, url, { path = '/', phone = false, store = {}, block = true, ...ctx } = {}) {
   if (safari && ctx.permissions) ctx.permissions = ctx.permissions.filter((x) => x !== 'clipboard-write'); // Safari knows no such permission
-  const context = await browser.newContext({ ...(phone ? devices['iPhone 13'] : { viewport: { width: 1280, height: 900 } }), defaultBrowserType: undefined, serviceWorkers: 'block', ...ctx });
+  const context = await browser.newContext({ ...(phone ? devices['iPhone 13'] : { viewport: { width: 1280, height: 900 } }), defaultBrowserType: undefined, serviceWorkers: 'block', ...(safari ? { reducedMotion: 'reduce' } : {}), ...ctx }); // In Safari's engine the page glides to a button and the test would press while it still moves. Chrome's engine covers the movement.
   await context.addInitScript((s) => { if (!localStorage.getItem('ads.v1')) localStorage.setItem('ads.v1', JSON.stringify(s)); }, store);
   context.setDefaultTimeout(7000);
   const page = await context.newPage(); page.errors = [];
