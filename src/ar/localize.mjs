@@ -60,6 +60,7 @@ export function localize(html, path) {
   html = html.replace(/<a class="lang-link"[^>]*>.*?<\/a>/g, `<a class="lang-link" data-lang="en" href="${path}" lang="en" hreflang="en"><span class="long">English</span><span class="short" aria-hidden="true">EN</span></a>`).replace('<meta name="ads-api"', () => `<meta name="ads-ar" content="${AR.join(' ')}">\n<meta name="ads-api"`)
     .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")(https:\/\/[^/"]+)[^"]*"/g, (_, a, site) => `${a}${site}${arUrl(path)}"`).replace('"inLanguage":"en"', '"inLanguage":"ar"');
   html = html.replace(/<link rel="preload" href="\/assets\/fonts\/playfair-latin\.woff2"[^>]*>/, (x) => ['plex-arabic-400', 'amiri-arabic'].map((f) => x.replace('playfair-latin', f)).join('\n'));
+  html = html.replace('<script type="module" src="/assets/js/site.js"></script>', (x) => `<script defer src="/assets/js/ar.js"></script>\n${x}`); // the Arabic words, before the scripts that use them
   const body = html.indexOf('<body');
   for (const m of html.matchAll(/<!--[\s\S]*?-->|<(script|style|svg)\b[\s\S]*?<\/\1>|<!DOCTYPE[^>]*>|<\/?[a-z][^>]*>|[^<]+/gi)) {
     let t = m[0]; const kept = stack.some((x) => x.keep);
@@ -85,5 +86,5 @@ export function appDictionary(sources, data) {
   for (const m of sources.matchAll(/\b(?:t|say_)\('((?:[^'\\\n]|\\.)*)'/g)) if (/[A-Za-z]/.test(m[1]) && all[m[1]] === undefined) missing.add(m[1]);
   for (const d of data) if (all[d] === undefined) missing.add(d);
   const out = { words: Object.fromEntries([...said].filter((k) => all[k] !== undefined).sort().map((k) => [k, all[k]])), units, books: BOOKS, surahs: quran.surahs.map((s) => s.ar) };
-  return { text: `// Written by scripts/build.mjs from src/ar. Do not edit here.\nexport default ${JSON.stringify(out, null, 1)};\n`, missing };
+  return { text: `// Written by scripts/build.mjs from src/ar. Do not edit here.\nglobalThis.ADS_AR = ${JSON.stringify(out, null, 1)};\n`, missing };
 }

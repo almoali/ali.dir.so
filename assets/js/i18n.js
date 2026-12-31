@@ -1,7 +1,7 @@
 // Words, numbers and dates in the page's language. The page itself says which one, through <html lang>.
 export const lang = globalThis.document?.documentElement.lang === 'ar' ? 'ar' : 'en';
 export const locale = lang === 'ar' ? 'ar-EG' : 'en-GB';
-const dict = lang === 'ar' ? (await import('./ar.js')).default : null; // written by the build from src/ar
+const dict = lang === 'ar' ? globalThis.ADS_AR ?? null : null; // from ar.js, which Arabic pages load before every other script
 
 /** t('Pages {a} to {b}', { a: 1, b: 20 }). English is the key, so a missing translation shows English, never a code. */
 export const t = (s, v = {}) => (dict?.words[s] ?? s ?? '').replace(/\{(\w+)(:g)?\}/g, (_, k, g) => (g ? String(v[k] ?? '').replace(/ان$/, 'ين') : v[k] ?? ''));
