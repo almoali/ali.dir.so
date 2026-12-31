@@ -72,20 +72,31 @@ export function learnPage() {
 </div>`, scripts: ['learn'] };
 }
 
+const CARDS = [['quran', 'Quran'], ['learn', 'Learning'], ['change', '30-day goals'], ['week', 'Prayers this week'], ['dua', 'A dua for now'], ['int', 'My intentions'], ['hifz', 'Memorisation'], ['fast', 'Fasts'], ['dates', 'Coming up'], ['quiz', 'Quiz']];
 export function journeyPage() {
-  return { path: '/journey', title: 'My journey', noindex: true, description: 'Your private dashboard: learning progress, Quran reading, prayers and intentions, kept on your device.',
+  const card = (id, body, wide) => `<section class="j-card${wide ? ' j-wide' : ''}" data-card="${id}" aria-labelledby="j-${id}"><h2 id="j-${id}">${CARDS.find(([k]) => k === id)[1]}</h2>${body}</section>`;
+  return { path: '/journey', title: 'My journey', noindex: true, description: 'Your private dashboard: today’s prayers, Quran reading, learning, fasts and intentions, kept on your device.',
     body: `${pageHead({ title: 'My journey', lead: 'A private record to help you keep going. It is between you and Allah: nothing here is shared, scored or ranked.' })}
 <div class="wrap" data-journey>
   <noscript><p class="empty">Your journey is stored in your browser and needs JavaScript.</p></noscript>
-  <div class="j-grid">
-    <section class="j-card j-wide" aria-labelledby="j-pray"><h2 id="j-pray">Prayers this week</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Prayer tracker"><table class="ptable" data-ptable></table></div><p class="help">Tap to mark a prayer. Missed one? Pray it when you remember. ${cite('h:65088')}</p></section>
-    <section class="j-card" aria-labelledby="j-learn"><h2 id="j-learn">30-day introduction</h2><div data-j-learn></div></section>
-    <section class="j-card" aria-labelledby="j-quran"><h2 id="j-quran">Quran</h2><div data-j-quran></div></section>
-    <section class="j-card j-wide" aria-labelledby="j-int"><h2 id="j-int">My intentions</h2><p class="help">Small things done regularly are the most beloved. Keep it to one or two.</p><ul class="intentions" data-intentions></ul>
-      <form class="inline-form" data-add-intention><label class="sr" for="intention">New intention</label><input id="intention" maxlength="80" placeholder="For example: read one page after Fajr" autocomplete="off"><button class="btn btn-primary" type="submit">Add</button></form></section>
-    <section class="j-card" aria-labelledby="j-quiz"><h2 id="j-quiz">Quiz</h2><div data-j-quiz></div></section>
-    <section class="j-card" aria-labelledby="j-fast"><h2 id="j-fast">Fasts</h2><div data-j-fast></div></section>
+  <section class="j-today" aria-labelledby="jt-h"><div><p data-jt-hello>Today</p><h2 id="jt-h" data-jt-date></h2><p data-jt-hijri></p></div><div class="jt-next"><p data-jt-label>Next prayer</p><strong data-jt-next></strong><span data-jt-in></span></div>
+    <div class="jt-prayers" role="group" aria-label="Today’s prayers" data-jt-prayers></div></section>
+  <p class="j-bar"><button type="button" class="btn btn-quiet" data-custom>${icon('settings')}Customise</button></p>
+  <div class="j-grid" data-j-cards>
+    ${card('quran', '<div data-j-quran></div>')}
+    ${card('learn', '<div data-j-learn></div>')}
+    ${card('change', '<div data-j-change></div>')}
+    ${card('week', `<div class="table-scroll" tabindex="0" role="region" aria-label="Prayer tracker"><table class="ptable" data-ptable></table></div><p class="help">Tap to mark a prayer. Missed one? Pray it when you remember. ${cite('h:65088')}</p>`, true)}
+    ${card('dua', '<div data-j-dua></div>')}
+    ${card('int', `<p class="help">Small things done regularly are the most beloved. Keep it to one or two.</p><ul class="intentions" data-intentions></ul>
+      <form class="inline-form" data-add-intention><label class="sr" for="intention">New intention</label><input id="intention" maxlength="80" placeholder="For example: read one page after Fajr" autocomplete="off"><button class="btn btn-primary" type="submit">Add</button></form>`, true)}
+    ${card('hifz', '<div data-j-hifz></div>')}
+    ${card('fast', '<div data-j-fast></div>')}
+    ${card('dates', '<ul class="upcoming" data-j-dates></ul>')}
+    ${card('quiz', '<div data-j-quiz></div>')}
   </div>
+  <dialog class="sheet custom-sheet" data-custom-sheet aria-labelledby="cs-h"><div class="sheet-top"><h2 id="cs-h">Customise</h2><button type="button" class="icon-btn" data-x aria-label="Close">${icon('close')}</button></div>
+    <div class="field"><label for="cs-name">What should we call you? <span>(optional)</span></label><input id="cs-name" maxlength="40" autocomplete="given-name"></div><p class="help">Choose what to show, and put it in the order you like.</p><ol class="cs-list" data-cs-list>${CARDS.map(([k, n]) => `<li data-cs="${k}"><label class="check"><input type="checkbox" checked><span>${n}</span></label><button type="button" class="icon-btn" data-up aria-label="Move up: ${n}">${icon('down')}</button><button type="button" class="icon-btn" data-down aria-label="Move down: ${n}">${icon('down')}</button></li>`).join('')}</ol><p class="btn-row"><button type="button" class="btn btn-primary" data-cs-done>Done</button></p></dialog>
   <section class="j-data" aria-labelledby="j-data"><h2 id="j-data">Your data</h2><p>Everything on this page is stored in this browser. If you clear your browser data it will be lost, so keep a copy if it matters to you.</p>
     <p class="btn-row"><button type="button" class="btn btn-quiet" data-export>${icon('download')}Save a copy</button><label class="btn btn-quiet file-btn">${icon('upload')}Restore a copy<input type="file" accept="application/json,.json" data-import></label><button type="button" class="btn btn-danger" data-wipe>${icon('trash')}Delete everything</button></p><p class="form-msg" data-data-msg role="status"></p></section>
   <section class="j-data" data-account hidden aria-labelledby="j-acc"><h2 id="j-acc">Use it on more than one device</h2><div data-account-body></div><p class="form-msg" data-account-msg role="status"></p></section>

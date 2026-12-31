@@ -7,7 +7,9 @@ export const CONTACT_EMAIL = 'admin@ali.dir.so';
 
 const NAV = [
   { label: 'Learn', items: [
+    ['/paths', 'Learning paths', 'Find where to begin'],
     ['/learn', '30-day introduction', 'A short reading and one small step each day'],
+    ['/foundations', 'Foundations', 'Belief, rulings, hadith, tafsir and history'],
     ['/aboutislam', 'About Islam', 'Belief, the prophets, life after death'],
     ['/thepillars', 'The Pillars', 'Five pillars and six articles of faith'],
     ['/fiqh', 'Fiqh basics', 'Wudu, prayer, fasting, step by step'],
@@ -15,14 +17,20 @@ const NAV = [
     ['/theka3ba', 'The Ka’aba', 'Explore a model of the Sacred House'],
     ['/quiz', 'Quiz', 'Check what you know, with explanations'],
   ] },
-  { label: 'Quran', href: '/aboutquran' },
+  { label: 'Quran', match: '/surahs', items: [
+    ['/aboutquran', 'Read the Quran', 'All 114 surahs with translation and audio'],
+    ['/mushaf', 'Read by page', 'The 604 pages, also without a connection'],
+    ['/plan', 'My Quran plan', 'Finish in 30, 60, 90 days or your own time'],
+    ['/memorise', 'Memorisation', 'What you know, and when to revise it'],
+  ] },
   { label: 'Hadith', href: '/hadith' },
   { label: 'Daily', items: [
     ['/prayer', 'Prayer times and qibla', 'Calculated on your device'],
     ['/duas', 'Duas and adhkar', 'With Arabic, meaning and source'],
     ['/calendar', 'Islamic calendar', 'Hijri dates and the days that matter'],
     ['/ramadan', 'Ramadan companion', 'Suhur, iftar, fasts and daily lessons'],
-    ['/journey', 'My journey', 'Your progress, prayers and intentions'],
+    ['/thirty-days', '30-Day Transformation', 'Small habits, chosen by you'],
+    ['/journey', 'My journey', 'Your day, progress and intentions'],
   ] },
 ];
 
@@ -33,7 +41,7 @@ export const brand = (cls = '') => `<a class="brand ${cls}" href="/" aria-label=
 const current = (path, href) => (path === href ? ' aria-current="page"' : '');
 
 function header(path) {
-  const inGroup = (g) => g.items.some(([h]) => h === path);
+  const inGroup = (g) => g.items.some(([h]) => h === path) || (g.match && path.startsWith(g.match));
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap bar">
@@ -55,7 +63,7 @@ function header(path) {
   <div class="menu-top">${brand()}<button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${icon('close')}</button></div>
   <nav aria-label="All pages">
     <a class="menu-guide" href="/guide">${icon('star')}<span><strong>Ask A.D.S Guide</strong>Answers with sources you can check</span></a>
-    <h2>Read</h2><ul><li><a href="/aboutquran"${current(path, '/aboutquran')}>Quran</a></li><li><a href="/hadith"${current(path, '/hadith')}>Hadith</a></li><li><a href="/search"${current(path, '/search')}>Search</a></li></ul>
+    <h2>Read</h2><ul><li><a href="/hadith"${current(path, '/hadith')}>Hadith</a></li><li><a href="/search"${current(path, '/search')}>Search</a></li></ul>
     ${NAV.filter((n) => n.items).map((n) => `<h2>${n.label}</h2><ul>${n.items.map(([h, t]) => `<li><a href="${h}"${current(path, h)}>${esc(t)}</a></li>`).join('')}</ul>`).join('')}
     <h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/contact">Contact</a></li></ul>
   </nav>
@@ -70,8 +78,8 @@ function footer() {
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">${brand()}<p>Learn Islam from the Quran and graded hadith, with every source one tap away.</p></div>
-      ${col('Learn', [['/learn', '30-day introduction'], ['/aboutislam', 'About Islam'], ['/thepillars', 'The Pillars'], ['/fiqh', 'Fiqh basics'], ['/seerah', 'The Seerah'], ['/theka3ba', 'The Ka’aba'], ['/quiz', 'Quiz']])}
-      ${col('Read and practise', [['/aboutquran', 'Quran'], ['/hadith', 'Hadith'], ['/duas', 'Duas and adhkar'], ['/prayer', 'Prayer times and qibla'], ['/calendar', 'Islamic calendar'], ['/ramadan', 'Ramadan companion'], ['/journey', 'My journey']])}
+      ${col('Learn', [['/paths', 'Learning paths'], ['/learn', '30-day introduction'], ['/foundations', 'Foundations'], ['/aboutislam', 'About Islam'], ['/thepillars', 'The Pillars'], ['/fiqh', 'Fiqh basics'], ['/seerah', 'The Seerah'], ['/theka3ba', 'The Ka’aba'], ['/quiz', 'Quiz']])}
+      ${col('Read and practise', [['/aboutquran', 'Quran'], ['/hadith', 'Hadith'], ['/duas', 'Duas and adhkar'], ['/prayer', 'Prayer times and qibla'], ['/calendar', 'Islamic calendar'], ['/ramadan', 'Ramadan companion'], ['/thirty-days', '30-Day Transformation'], ['/journey', 'My journey']])}
       ${col('A.D.S Islam', [['/about', 'About us'], ['/guide', 'A.D.S Guide'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']])}
     </div>
     <div class="foot-base">

@@ -126,7 +126,7 @@ $('[data-r-own]').addEventListener('input', (e) => { $('[data-rd="own"]').checke
 $('[data-remind]').addEventListener('submit', (e) => {
   e.preventDefault(); const place = settings(); const day = placeDate(place); const out = $('[data-remind-msg]'); const ev = [];
   for (let i = 0; i < 30; i++) { const d = addDays(day, i); const x = timesFor(place, d); for (const k of remind.ps) if (!Number.isNaN(+x[k])) ev.push({ id: `${k}-${store.dayKey(d)}`, at: x[k], before: remind.before, title: say_(NAMES[k]) }); }
-  const daily = { quran: ['Quran reading', '/mushaf'], morning: ['Morning adhkar', '/duas#morning-evening'], evening: ['Evening adhkar', '/duas#morning-evening'] };
+  const daily = { quran: ['Quran reading', '/mushaf'], morning: ['Morning adhkar', '/duas#g-morning-evening'], evening: ['Evening adhkar', '/duas#g-morning-evening'] };
   for (const [k, at] of Object.entries(remind.days)) { if (k !== 'own') ev.push({ id: `daily-${k}`, daily: at, title: say_(daily[k][0]), note: `https://ali.dir.so${daily[k][1]}` }); else if (remind.own) ev.push({ id: 'daily-own', daily: at, title: remind.own }); }
   if (!ev.length) { out.textContent = say_('Choose at least one reminder.'); return; }
   out.textContent = ''; saveCalendar(say_('A.D.S Islam reminders'), 'reminders.ics', ev);
