@@ -12,16 +12,17 @@ export async function site({ p = plan(), a = draft(), mailer = null, accounts = 
   const { guide, gemini } = guideWith(p, a);
   return { gemini, ...(await start({ guide, mailer, accounts, env: { GUIDE_PER_MINUTE: '100', ...env } })) };
 }
-/** Verses get their real height only when they come into view. A test would press while the button still moves, and let go
- *  beside it: 37 of 180 times in Safari's engine. So a test waits until the button stands still, as a person does. In Safari's
- *  engine the page also jumps instead of gliding. Chrome's covers the gliding. */
+/** Verses get their real height only when they come into view, which can push a button out of view again. The tool then scrolls once
+ *  more and presses 8 milliseconds later, while the page still moves, and lets go beside the button. No person can do that. So a
+ *  test waits until the button stands still in view. In Safari's engine the page also jumps instead of gliding. Chrome's covers the
+ *  gliding. */
 const scriptless = new WeakSet(); // pages without JavaScript, where no timer ever ends
 function patient(page) {
   // Only frames that were really drawn count. On a busy machine nothing moves for a while because nothing is drawn yet.
   const inside = (l) => l.evaluate((e) => new Promise((done) => {
     if (globalThis.__pwClock) { done(false); return; } // the test has stopped the page's clock
     const at = () => { const r = e.getBoundingClientRect(); return `${r.x},${r.y},${r.width},${r.height}`; }; let was = at(); let since = performance.now(); let frames = 0; setTimeout(done, 3000, true);
-    const look = () => { const now = at(); if (now !== was) { was = now; since = performance.now(); frames = 0; } else if (++frames >= 4 && performance.now() - since > 120) { done(true); return; } requestAnimationFrame(look); }; requestAnimationFrame(look);
+    const look = () => { const now = at(); if (now !== was) { was = now; since = performance.now(); frames = 0; } else if (++frames >= 4 && performance.now() - since > 120) { const { top, bottom, height } = e.getBoundingClientRect(); if (!height || height > innerHeight || (top >= 0 && bottom <= innerHeight)) { done(true); return; } e.scrollIntoView({ block: 'center', behavior: 'instant' }); was = at(); since = performance.now(); frames = 0; } requestAnimationFrame(look); }; requestAnimationFrame(look);
   }), undefined, { timeout: 7000 }).catch(() => true); // the press itself reports what is wrong
   const outside = async (l) => { let was = ''; for (let i = 0, same = 0; i < 60 && same < 3; i++) { const now = JSON.stringify(await l.boundingBox({ timeout: 3000 }).catch(() => null)); same = now === was ? same + 1 : 0; was = now; await new Promise((r) => { setTimeout(r, 40); }); } };
   const still = async (l) => { if (scriptless.has(l.page()) || !await inside(l)) await outside(l); };
@@ -32,7 +33,6 @@ export async function open(browser, url, { path = '/', phone = false, store = {}
   if (safari && ctx.permissions) ctx.permissions = ctx.permissions.filter((x) => x !== 'clipboard-write'); // Safari knows no such permission
   const context = await browser.newContext({ ...(phone ? devices['iPhone 13'] : { viewport: { width: 1280, height: 900 } }), defaultBrowserType: undefined, serviceWorkers: 'block', ...(safari ? { reducedMotion: 'reduce' } : {}), ...ctx });
   await context.addInitScript((s) => { if (!localStorage.getItem('ads.v1')) localStorage.setItem('ads.v1', JSON.stringify(s)); }, store);
-  if (process.env.RECORD) await context.addInitScript(() => { const t0 = Date.now(); const log = globalThis.__seen = []; const put = (x) => { if (log.length < 90) log.push(`${Date.now() - t0} ${x}`); }; const set = Storage.prototype.setItem; Storage.prototype.setItem = function f(k, v) { if (k === 'ads.v1') { const d = JSON.parse(v); put(`write ${JSON.stringify([d.bookmarks ?? null, Object.keys(d.library ?? {})])} ${(new Error('x').stack ?? '').split('\n').slice(1, 4).map((x) => x.replace(/https?:\/\/[^/]*\/assets\/js\//, '')).join(' | ')}`); } return set.call(this, k, v); }; for (const k of ['pointerdown', 'mousedown', 'mouseup', 'click', 'scroll', 'DOMContentLoaded', 'load', 'error', 'ads:ended']) addEventListener(k, (e) => put(`${k} ${e.target?.closest?.('[data-act]')?.dataset.act ?? e.target?.nodeName ?? ''} ${e.target?.closest?.('.ayah')?.dataset.a ?? ''} ${Math.round(e.clientY ?? 0)} ${Math.round(scrollY)}`), true); });
   context.setDefaultTimeout(7000);
   const page = await context.newPage(); page.errors = []; patient(page); if (ctx.javaScriptEnabled === false) scriptless.add(page);
   // Safari's engine also notes requests that ended because the page was left, and the drawing of its own audio player.
