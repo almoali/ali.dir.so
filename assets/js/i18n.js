@@ -28,7 +28,7 @@ export function cited(label) {
   if (!dict) return label;
   let s = label.replace(/(?:Quran )?(?:[A-Z][\w’'-]*(?: [A-Z][\w’'-]*)* )?\b(\d{1,3}):(\d+)(?:[-–](\d+))?/g, (_, x, a, b) => `${dict.surahs[x - 1]}: ${a}${b ? `–${b}` : ''}`);
   for (const [en, ar] of Object.entries(dict.books)) s = s.replaceAll(en, ar);
-  return digits(s.replace(/(\d)[a-z]\b/g, '$1').replace(/; /g, '؛ ').replace(/, /g, '، ').replace(/^Narrated by /, 'رواه ').replace(/ and /g, ' و'));
+  return digits(s.replace(/(\d)[a-z]\b/g, '$1').replace(/; also /g, '؛ و').replace(/; /g, '؛ ').replace(/, /g, '، ').replace(/^Narrated by /, 'رواه ').replace(/^Agreed upon: /, 'متفق عليه: ').replace(/ and /g, ' و'));
 }
 /** Pages that exist in Arabic keep the reader in Arabic. A verse opens in the page view, which has no English around it. */
 const AR_PAGES = new Set((globalThis.document?.querySelector('meta[name="ads-ar"]')?.content ?? '').split(' '));

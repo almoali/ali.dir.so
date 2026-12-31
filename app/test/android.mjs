@@ -39,7 +39,7 @@ async function compare() {
   writeFileSync(`${OUT}/inside.tmp`, Buffer.from(data, 'base64')); const [w2, h2] = execFileSync('identify', ['-format', '%w %h', `png:${OUT}/inside.tmp`], { encoding: 'utf8' }).split(' ').map(Number); const a = execFileSync('convert', [`png:${OUT}/inside.tmp`, '-depth', '8', 'rgba:-'], { maxBuffer: 64e6 }); if (Math.abs(w2 - wide) > 2) return `sizes differ: ${w2} ${wide}`;
   const row = (y, up) => { let n = 0; for (let x = 4; x < wide - 4; x += 9) { const p = (y * w2 + x) * 4; const q = from + ((y + up) * wide + x) * 4; if (Math.abs(a[p] - b[q]) + Math.abs(a[p + 1] - b[q + 1]) + Math.abs(a[p + 2] - b[q + 2]) > 90) n++; } return n / (wide / 9); };
   if (above === null) { let best = 9e9; for (let up = 0; up < high - h2 + 1; up++) { let n = 0; for (let y = 0; y < h2; y += 7) n += row(y, up); if (n < best) { best = n; above = up; } } console.log(`the page begins ${above} pixels below the top; ${best.toFixed(1)}`); }
-  const bad = []; for (let y = 0; y < h2; y++) if (row(y, above) > 0.3) { const l = bad.at(-1); if (l && y - l[1] <= 3) l[1] = y; else bad.push([y, y]); } const big = bad.filter(([x, y]) => y - x > 12); if (big.length && shots < 8) { writeFileSync(`${OUT}/inside-${shots}.png`, Buffer.from(data, 'base64')); picture(`screen-${shots++}`); } return big.length ? JSON.stringify(big) : 'same';
+  const bad = []; for (let y = 0; y < h2; y++) if (row(y, above) > 0.3) { const l = bad.at(-1); if (l && y - l[1] <= 3) l[1] = y; else bad.push([y, y]); } const big = bad.filter(([x, y]) => y - x > 12); if (big.length && shots < 14) { writeFileSync(`${OUT}/inside-${shots}.png`, Buffer.from(data, 'base64')); picture(`screen-${shots++}`); } return big.length ? JSON.stringify(big) : 'same';
 }
 /** How often the process that draws the pages ended, and what the phone wrote around that. */
 const ended = () => (soft(() => sh('logcat -d -s ADS:W')).match(/The process that draws the pages ended/g) ?? []).length;
@@ -51,6 +51,22 @@ await booted(); console.log(`Android ${sh('getprop ro.build.version.release')}, 
 soft(() => adb('uninstall', ID)); await until(() => { adb('install', apk); return true; }, 'the installation', 180_000); adb('reverse', 'tcp:8787', 'tcp:8787'); sh('settings put global window_animation_scale 0'); sh(`pm grant ${ID} android.permission.ACCESS_COARSE_LOCATION`); await app.start(); picture('01-start'); const own = [(await app.do('where')).took]; await app.restart(); own.push((await app.do('where')).took); console.log(`first start: the page ${own[0]} ms, second start: ${own[1]} ms`);
 /** Whether Android draws its clock and signs dark, for a light page, or light, for a dark one. */
 const signs = () => (/mLastAppearance=([^\n]*)/.exec(sh('dumpsys window'))?.[1] ?? 'unknown').trim(); const atStart = signs(); await nap(2500); picture('01-start-later');
+
+if (process.env.PROBE) {
+  const out = {}; const PAGES = ['/prayer', '/duas', '/between-prayers', '/lessons', '/ramadan', '/prayer', '/calendar', '/about', '/prayer'];
+  const tour = async (name, style = '') => { const r = []; for (const x of PAGES) { try { await app.go(x); if (style) { await app.run(`(() => { const e = document.createElement('style'); e.textContent = ${JSON.stringify(style)}; document.head.append(e); })()`); await nap(700); } r.push(`${x} ${await compare()}`); } catch (e) { r.push(`${x} ${e.message.slice(0, 90)}`); } } out[name] = r; console.log('TOUR', name, JSON.stringify(r)); };
+  const flags = async (f) => { sh(f ? `"echo '_ ${f}' > /data/local/tmp/webview-command-line"` : 'rm -f /data/local/tmp/webview-command-line'); await app.restart(); };
+  await app.run(`localStorage.setItem('ads.v1', JSON.stringify(${JSON.stringify(LONDON)})); 1`).catch(() => {}); await app.restart(); console.log('BUILD', sh('getprop ro.build.type'));
+  await tour('as it is');
+  await flags('--disable-partial-raster'); await tour('no partial repainting');
+  await flags('--disable-gpu-rasterization'); await tour('painted by the processor');
+  await flags(''); await tour('as it is, again');
+  await tour('card with a layer of its own', '.day-card { will-change: transform; }');
+  await tour('header without blur', '.site-header { backdrop-filter: none !important; background: var(--paper) !important; }');
+  await tour('nothing hidden by overflow', '.page-head, .day-card { overflow: clip; isolation: auto; }');
+  await tour('everything painted anew', 'main { opacity: .999; }');
+  await w.end?.(); process.exit(0);
+}
 
 await check('the app asks for these permissions and no others', async () => {
   const want = ['INTERNET', 'ACCESS_COARSE_LOCATION', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'RECEIVE_BOOT_COMPLETED', 'WAKE_LOCK', 'ACCESS_NETWORK_STATE', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK'];
