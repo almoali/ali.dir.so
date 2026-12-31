@@ -14,4 +14,5 @@ exclude:
   - package-lock.json
   - playwright.config.mjs
   - render.yaml
+  - render.staging.yaml
   - README.md

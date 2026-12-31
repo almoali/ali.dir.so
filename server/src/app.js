@@ -81,7 +81,7 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
   const siteOf = (req) => { const origin = req.get('origin'); return config.origins.includes(origin) || (origin && origin === config.base) ? origin : config.site; };
   const notABot = (b) => { if (b.website || !(Number(b.elapsed) >= 2000)) throw invalid('We could not accept that. Please reload the page and try again.'); };
 
-  api.get('/health', (_, res) => res.json({ ok: true }));
+  api.get('/health', (_, res) => res.json({ ok: true, ...(config.version ? { version: config.version } : {}) }));
   api.get('/status', (_, res) => res.json({ features: features(), ...(accounts ? { registration: open().registration, providers: oidc.providers() } : {}) }));
 
   // ---- A.D.S Guide
@@ -163,6 +163,7 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
   // ---- The website, for local work and for the Render address
   app.get('/ar', (req, res, next) => (req.path === '/ar' ? res.redirect(301, '/ar/') : next()));
   app.use((req, res, next) => { let p; try { p = decodeURIComponent(req.path); } catch { p = ''; } if (!PUBLIC.test(p) || p.includes('..') || p.includes('/.')) return res.status(404).sendFile(join(ROOT, '404.html')); return next(); });
+  const known = new URL(config.site).hostname; app.use((req, res, next) => { if (req.hostname !== known) res.set('X-Robots-Tag', 'noindex'); next(); }); // search engines should find the website itself, not this copy or a test server
   app.use(express.static(ROOT, { extensions: ['html'], dotfiles: 'ignore', index: 'index.html', redirect: false }));
   app.use((_, res) => { if (existsSync(join(ROOT, '404.html'))) res.status(404).sendFile(join(ROOT, '404.html')); else res.sendStatus(404); });
 

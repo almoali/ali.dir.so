@@ -29,7 +29,7 @@ Most of the site needs no server at all. Prayer times, the Quran, hadith, duas, 
 | Learning | `paths.js`, `learn.js`, `foundations.js`, `change*.js`, `quiz.js`, `new-muslim.js`, `life-map.js` | none |
 | Evidence and search | `evidence.js`, `hadith-core.js`, `search.js`, `lib/` | the same `lib/` files |
 | A.D.S Guide | `guide.js`, `guide-store.js` | `guide/` |
-| Reminders | calendar files, alerts while a page is open | none yet |
+| Reminders | calendar files, alerts while a page is open, and `alerts.js` in the apps | none |
 | Memberships | `plans.js` shows what the server says | `membership.js`, `plans.js`, `family.js`, `billing/` |
 | Help requests | in `account.js` | `support.js` |
 | Administration | `admin.js` | `admin.js` |
@@ -85,41 +85,17 @@ Deleting an account deletes all of its rows at once. Only payment records stay, 
 
 ## Phone apps
 
-**Recommendation: React Native with Expo**, from one code base for both systems, using this same server.
+The Android and iPhone app in `app/` packs the same pages with [Capacitor](https://capacitorjs.com/docs) and adds a small native part: alerts, secure storage, sharing, player controls. How to build, test and release it is in [app/README.md](../app/README.md).
 
-What an app can reuse as it is:
+An earlier version of this page recommended React Native. It was dropped because every screen would have to be written a second time, and every later change made twice. The price of the choice made here is that lists and menus feel like a very good website rather than like Apple's or Google's own controls.
 
-- the API and accounts. Tokens are already sent in a header, which suits an app. They would go into the phone's secure storage;
-- the data files, and the calculation modules: `prayer-core`, `plan-core`, `hifz-core`, `change-core`, `hijri` and `lib/`. Before the app starts, move them into a shared folder and pass storage and language in, because three of them import the browser versions today;
-- all texts in both languages, the colours and the icons.
-
-What has to be written again: every screen, navigation, audio in the background, and notifications.
-
-### Milestones
-
-| Step | Result | Begin when |
-|---|---|---|
-| 0 | Shared folder for calculations, with the present tests running against it | Before any app work |
-| 1 | Prayer app: times, qibla, adhan alerts, Hijri date, both languages. No account needed | A few hundred people return each week |
-| 2 | Quran reader offline, plan, memorisation, duas | Step 1 is stable |
-| 3 | Sign-in, sync, dashboard, Ramadan, fasting | Accounts are live on the website |
-| 4 | Guide and learning | The Guide's answers have been reviewed |
-| 5 | Widgets, then memberships through the stores | People ask for them |
-
-You will need a Google Play account and an Apple Developer account (fees in [BUSINESS.md](BUSINESS.md)), permission for the adhan and recitation audio, and real phones for testing. Nothing has been built or tested for the app stores yet.
-
-### What each platform can and cannot do
-
-| | Website and installed website | Android app | iPhone app |
-|---|---|---|---|
-| Alert at prayer time while closed | **Not reliably.** A page cannot schedule one. Our calendar file can | Yes. Exact timing needs a permission that is [off by default since Android 14](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms) | Yes, but only [64 alerts can wait at a time](https://developer.apple.com/forums/thread/811171), so the app must refill them when opened |
-| Messages sent by a server | On iPhone only [after adding it to the Home Screen](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/), from iOS 16.4 | Yes | Yes |
-| Full adhan sound | While the page is open | Yes | [30 seconds at most](https://developer.apple.com/documentation/usernotifications/unnotificationsound) |
-| Compass for qibla | Where the browser allows it | Yes | Yes |
-| Widgets | No | Yes | Yes |
-| Reading offline | Yes, but the system may clear stored data | Yes | Yes |
-
-An installed website is not a full app, and we do not describe it as one.
+| Question | Answer |
+|---|---|
+| Where do pages come from? | From the app itself, at the same addresses as on the website. `Pages.java` and `CapacitorView.swift` find the file for an address |
+| How does a page know that it is in the app? | `app` in `assets/js/native.js` is `android`, `ios` or null. Styles use `app-only` and `web-only` |
+| How do new texts arrive without a new release? | Content, plans, switches and notices come from the server. New pages or code need a release |
+| How does signing in with Google or Apple return? | In the phone's browser to the server, and from there to `so.dir.ali.app://open`. The result is useless without a secret that never left the app |
+| Why no service worker in the app? | It has all pages already |
 
 ## Later features, prepared for but not built
 

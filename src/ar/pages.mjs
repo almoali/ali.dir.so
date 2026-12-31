@@ -1298,5 +1298,13 @@ Open the focus page when I tap a prayer alert || افتح صفحة التركي�
 Android may give these alerts a few minutes late. Allow exact alarms for this app if you want them on the minute. || قد يؤخر أندرويد هذه التنبيهات بضع دقائق. اسمح لهذا التطبيق بالمنبهات الدقيقة إن أردتها في دقيقتها.
 Allow exact alarms || السماح بالمنبهات الدقيقة
 The soft tone is two quiet notes, not an adhan. We do not have a licence for a recording of the adhan, and no phone can promise to play a long one every time. || النغمة الهادئة نغمتان خافتتان، وليست أذانًا. ليس لدينا ترخيص لتسجيل للأذان، ولا يضمن أي هاتف تشغيل أذان طويل في كل مرة.
+In this app || في هذا التطبيق
+The app shows the pages of the website from your phone, so reading and prayer times need no connection. What is said above about your browser is true of the app: it is kept in the app on this phone, and is gone when you delete the app. || يعرض التطبيق صفحات الموقع من هاتفك، فلا تحتاج القراءة ولا مواقيت الصلاة إلى اتصال. وما قيل أعلاه عن المتصفح ينطبق على التطبيق: يُحفظ داخل التطبيق على هذا الهاتف، ويزول إذا حذفت التطبيق.
+Prayer alerts and daily reminders are set in your phone and given by your phone. We do not send them and do not know about them. || تنبيهات الصلاة والتذكيرات اليومية تُضبط في هاتفك ويصدرها هاتفك. نحن لا نرسلها ولا نعلم بها.
+If you allow it, the app uses your approximate location to find the nearest city in a list inside the app. Your location is not sent anywhere. || إذا أذنت، يستخدم التطبيق موقعك التقريبي ليجد أقرب مدينة في قائمة داخل التطبيق. ولا يُرسل موقعك إلى أي مكان.
+The microphone is used only when you record your own recitation, and the compass only to show the qibla. || لا يُستخدم الميكروفون إلا حين تسجّل تلاوتك، ولا البوصلة إلا لبيان اتجاه القبلة.
+When you are signed in, the key of your session lies in the secure storage of the phone. || عندما تكون مسجّل الدخول، يُحفظ مفتاح جلستك في التخزين الآمن للهاتف.
+The app asks our server whether there is a newer version, and says only which system it runs on. || يسأل التطبيق خادمنا هل يوجد إصدار أحدث، ولا يذكر إلا نظام الهاتف.
+The app holds no code from advertising or analytics companies. || لا يحتوي التطبيق على أي برمجيات من شركات الإعلانات أو التحليلات.
 `;
 export const words = Object.fromEntries([...names.map((n) => [n.en, n.meaning]), ...TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || '))]);

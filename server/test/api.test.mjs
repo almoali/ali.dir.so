@@ -268,3 +268,7 @@ test('tokens and cost are counted by day, without the question', async () => {
   const [today, before] = await u.days(2); assert.equal(today.day, '2027-01-05'); assert.equal(today.cost, 0.55); assert.equal(before.cost, 0); assert.equal(today.made_up, undefined); t += 864e5; assert.equal(u.today('tokens_in'), 0); assert.equal((await u.days(2))[1].tokens_in, 1_000_000);
   const cols = (await db.query("SELECT column_name FROM information_schema.columns WHERE table_name = 'usage_days'")).rows.map((r) => r.column_name).sort(); assert.deepEqual(cols, ['day', 'kind', 'n']);
 });
+test('the health address says which version runs, and search engines are kept to the website itself', async () => {
+  const s = await start({ env: { RENDER_GIT_COMMIT: 'abcdef1234567890' } }); assert.deepEqual((await s.call('GET', '/api/health')).json, { ok: true, version: 'abcdef1' }); const page = await s.call('GET', '/prayer'); assert.equal(page.status, 200); assert.equal(page.headers.get('x-robots-tag'), 'noindex'); await s.close();
+  const plain = await start({}); assert.deepEqual((await plain.call('GET', '/api/health')).json, { ok: true }); await plain.close();
+});

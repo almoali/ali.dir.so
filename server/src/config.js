@@ -8,6 +8,7 @@ export function readConfig(env = process.env) {
   return {
     port: int(env.PORT, 3000),
     onRender: !!env.RENDER,
+    version: text(env.RENDER_GIT_COMMIT)?.slice(0, 7) ?? null, // which commit is running, shown at /api/health
     origins,
     appOrigins: ['https://app.ali.dir.so', 'capacitor://app.ali.dir.so'], // how the pages inside the Android and the iPhone app name themselves
     site: origins[0], // where links in emails lead
