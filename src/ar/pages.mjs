@@ -724,5 +724,34 @@ Read one short lesson || اقرأ درسًا قصيرًا
 Read one lesson and tell someone what you learned || اقرأ درسًا وأخبر أحدًا بما تعلّمت
 Read one lesson and answer a quiz question || اقرأ درسًا وأجب عن سؤال من الاختبار
 Read one lesson and act on it || اقرأ درسًا واعمل به
+# About
+About A.D.S Islam || عن A.D.S Islam
+What A.D.S Islam is, who it is for, how it is made and who founded it. || ما هو A.D.S Islam، ولمن هو، وكيف أُعدّ، ومن أسّسه.
+A free place to learn Islam from its sources, at your own pace. || مكان مجاني لتعلّم الإسلام من مصادره، بالسرعة التي تناسبك.
+A.D.S Islam is for people who are new to Islam and for Muslims who want to understand their faith better. It brings the Quran, graded hadith, practical guides and daily tools together, and it shows where each piece of information comes from. || A.D.S Islam موجّه إلى حديثي العهد بالإسلام، وإلى المسلمين الذين يريدون فهم دينهم على نحو أفضل. يجمع القرآن والحديث المحكوم عليه والأدلة العملية والأدوات اليومية في مكان واحد، ويبيّن مصدر كل معلومة.
+A.D.S Islam emblem || شعار A.D.S Islam
+A.D.S Islam began as a small website and is growing into a wider set of tools for learning and practice. || بدأ A.D.S Islam موقعًا صغيرًا، وهو ينمو ليصبح مجموعة أوسع من أدوات التعلّم والعمل.
+About the Founder || نبذة عن المؤسّس
+Hi, I’m Ali Mohamed, the founder of A.D.S Islam and an aspiring medical student with a passion for learning, technology, and helping others. || مرحبًا، أنا علي محمد، مؤسّس A.D.S Islam، وأطمح إلى دراسة الطب، ولديّ شغف بالتعلّم والتقنية ومساعدة الآخرين.
+I’ve always wanted my work to be useful to people, whether that means supporting someone directly, sharing what I learn, or building something others can rely on. You don’t have to start big to make a real impact. Small efforts, when they come from the right intention, tend to last. || لطالما أردت أن يكون عملي نافعًا للناس، سواء بمساندة شخص مباشرةً، أو بمشاركة ما أتعلّمه، أو ببناء شيء يستطيع الآخرون الاعتماد عليه. ولا يلزم أن تبدأ بشيء كبير لتترك أثرًا حقيقيًا، فالجهود الصغيرة، إذا صدرت عن نية صالحة، تدوم في الغالب.
+A.D.S Islam started from wanting to put that interest in tech toward serving others. I wanted to build a simple, accessible place for authentic Islamic knowledge, somewhere people can learn at their own pace and strengthen their connection with Islam. || بدأ A.D.S Islam من رغبتي في أن أوجّه هذا الاهتمام بالتقنية إلى خدمة الآخرين. أردت أن أبني مكانًا بسيطًا يسهل الوصول إليه للمعرفة الإسلامية الموثوقة، يتعلّم فيه الناس بالسرعة التي تناسبهم، ويقوّون صلتهم بالإسلام.
+I’m still growing and working toward my own goals, and this project is very much part of that journey. More than anything, I want to make good use of the opportunities I have, and I hope A.D.S Islam becomes something genuinely helpful to people around the world. || ما زلت أنمو وأسعى إلى أهدافي، وهذا المشروع جزء أصيل من تلك الرحلة. وأكثر ما أريده أن أحسن الاستفادة من الفرص المتاحة لي، وأرجو أن يصبح A.D.S Islam شيئًا نافعًا حقًا للناس في أنحاء العالم.
+Seek Knowledge. Find Peace. || اطلب العلم، تجد السكينة.
+What we try to do || ما نسعى إليه
+Show the source. || أن نُظهر المصدر.
+A verse, a collection, a grade and a link, so you can check it. || الآية، واسم الكتاب، ودرجة الحديث، ورابط، لتتحقّق بنفسك.
+Say when scholars differ. || أن نبيّن مواضع اختلاف العلماء.
+We name the view and who holds it. || نذكر القول ومن قال به.
+Know our limits. || أن نعرف حدودنا.
+We explain. We do not issue fatwas. || نحن نشرح، ولا نُصدر الفتاوى.
+Respect your attention. || أن نحترم انتباهك.
+No adverts, no tracking, no streaks to keep alive. || لا إعلانات، ولا تتبّع، ولا سلاسل أيام تخشى انقطاعها.
+Who checks the content? || من يراجع المحتوى؟
+The Quran and hadith texts come from established projects, named on the pages where the texts appear. The explanatory articles were written from those sources and || نصوص القرآن والحديث مأخوذة من مشاريع معروفة، تُذكر أسماؤها في الصفحات التي ترد فيها النصوص. أما المقالات الشارحة فقد كُتبت اعتمادًا على تلك المصادر،
+have not yet been reviewed by a qualified scholar || ولم يراجعها بعدُ عالم مؤهّل
+. We would like to change that. If you are qualified and willing to help, please || . ونودّ أن يتغيّر ذلك. فإن كنت مؤهّلًا وترغب في المساعدة، فنرجو أن
+get in touch || تتواصل معنا
+The A.D.S Guide || مرشد A.D.S
+The Guide is an AI assistant. It searches this library before it answers, and our server checks each reference against the database. It can still misunderstand or explain something poorly, so treat it as a study companion. || المرشد مساعد يعمل بالذكاء الاصطناعي. يبحث في هذه المكتبة قبل أن يجيب، ويتحقّق خادمنا من كل مرجع في قاعدة البيانات. ومع ذلك قد يسيء الفهم أو يقصّر في الشرح، فاعتبره رفيقًا للدراسة.
 `;
 export const words = Object.fromEntries(TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || ')));
