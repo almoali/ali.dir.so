@@ -7,7 +7,9 @@ The website works without any of this. Each part below switches on one feature. 
 | A.D.S Guide | Gemini key | Shows matching sources from the library, without an AI answer |
 | Private questions | Resend key and `MAIL_FROM` | Says it was not sent and offers a ready-made email |
 | Contact form | Resend key and `MAIL_FROM` | Uses the existing Web3Forms service |
-| Accounts | Database, secret and email | Progress stays on the visitor's device |
+| Accounts, library in the cloud, saved conversations | Database, two secrets and email | Progress stays on the visitor's device |
+| Google and Apple buttons | Keys from Google and Apple | The buttons do not appear |
+| Paid plans | Approval and keys from Polar | The plans page says that plans cannot be bought yet |
 
 ## 1. Revoke the old Gemini key first
 
@@ -66,11 +68,11 @@ The free Render plan sleeps after 15 minutes without visitors, and the first que
 
 ## 5. Accounts (optional)
 
-Only needed if people should see their progress on more than one device.
+Needed for progress on more than one device, saved conversations, memberships and the administration page. **[ACCOUNTS.md](ACCOUNTS.md) has the full guide**, with Google, Apple, payments, backups and recovery. In short:
 
-1. Create a Postgres database, for example the free plan at [Neon](https://neon.com). Copy the pooled connection address.
+1. Create a Postgres database and copy its connection address. For a first try a free one is enough. Before you invite people, choose one with backups: see [ACCOUNTS.md](ACCOUNTS.md), section 4.
 2. Add `DATABASE_URL` in Render.
-3. `ACCOUNT_SECRET` is created for you by `render.yaml`. For an existing service, make one with:
+3. `ACCOUNT_SECRET` and `DATA_KEY` are created for you by `render.yaml`. **Copy `DATA_KEY` to a password manager**, because a backup cannot be read without it. For an existing service, make each one with:
 
    ```bash
    openssl rand -hex 32
@@ -78,17 +80,17 @@ Only needed if people should see their progress on more than one device.
 
 Tables are created on the first start. Email (step 4) must be working, because codes are emailed to open an account, to reset a password, and to open the administration page.
 
-4. Add `ADMIN_EMAILS` with your own address (several are separated by commas). Then open `/account`, create an account with that address, and choose **Administration**. For these pages an emailed code is always needed, and it counts for 12 hours.
+4. Add `ADMIN_EMAILS` with your own address (several are separated by commas). Then open `/register`, create an account with that address, and choose **Administration** in your account. For these pages an emailed code is always needed, and it counts for 12 hours.
 
 What each role may do:
 
-| Role | Overview | Members | Content | Usage, settings, roles, activity log |
+| Role | Overview | Members, help requests | Content | Usage, settings, payments, problems, roles, activity log |
 |---|---|---|---|---|
-| Support | yes | look only | no | no |
+| Support | yes | look and answer | no | no |
 | Editor | yes | no | yes | no |
 | Admin | yes | yes | yes | yes |
 
-Nobody can see a member's prayers, fasts or other progress there. The server has no route that returns them.
+Nobody can see a member's prayers, fasts, library or conversations there. The server has no route that returns them.
 
 ## 6. Check that it works
 

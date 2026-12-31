@@ -1,6 +1,44 @@
 # Report
 
-Part A is the second stage, finished on 31 December 2026 and not yet published. Part B is the rebuild that is live.
+Part C is the newest: accounts and memberships, finished on 31 December 2026, on the work branch and not yet published. Parts A and B are live.
+
+# Part C: accounts, saved conversations and memberships
+
+The guide to all of it, with what you need to supply, is [ACCOUNTS.md](ACCOUNTS.md).
+
+| Asked for | State |
+|---|---|
+| Sign In and Get Started, account menu, on phones too | Built and tested |
+| Register, verify by email, sign in, forgotten password, change of email, devices | Built and tested. Real email not tested yet |
+| Google and Apple | Built. Tested against a stand-in that speaks the same protocol, not against Google or Apple. The buttons stay hidden until the keys are there |
+| Welcome, My journey, "Continue where you left off" | Built and tested on two devices |
+| Guide history: titles, dates, search, reopen, continue, rename, archive, delete one or all | Built and tested. Saved only with permission |
+| Library with groups, search and notes | Built and tested |
+| Free, Plus and Family with prices from the server | Built and tested. Plus has one real extra: 60 Guide questions a day instead of 30 |
+| Payments, renewals, failures, refunds, repeated and forged messages | Built for Polar. Tested against a stand-in, **not in Polar's sandbox and not with real money** |
+| One place that decides who may use what | Built and tested, also with changed requests |
+| Settings, download, deletion | Built and tested |
+| Administration with four roles | Built and tested |
+| Arabic for every page, message and email | Built and tested. Needs a native proof-reader. The administration page is in English only |
+| Backup and recovery | Rehearsed with a real PostgreSQL 16. Automatic backups come with a paid database |
+| Alerts when something breaks | Not built. Problems are listed at `/admin` |
+| Memberships sold inside phone apps | Not built. There is no phone app yet |
+
+## Test results (31 December 2026)
+
+| Checks | Result |
+|---|---|
+| Server: accounts, privacy between members, conversations, payments, roles, limits, Guide | 111 of 111 pass |
+| The account, conversation and payment tests again on PostgreSQL 16 | 35 of 35 pass |
+| Website: links, sources, Quran text, Arabic pairs, messages, no secrets | 41 of 41 pass |
+| Features in a real browser, 22 of them for accounts, memberships and administration | 73 of 73 pass |
+| 42 English page types, each at five combinations of size and theme, with accessibility checks | 42 of 42 pass |
+| 22 Arabic pages, and five more checks of the language choice and direction | 27 of 27 pass |
+| Known security problems in the software used (`npm audit`) | 0 |
+
+**Failed on the way, and corrected:** the new account button did not fit beside the logo on very narrow phones. A sync that finished just after signing out brought the session back. Signing in on an Arabic device changed the language to English. The privacy policy said nothing about our own backup copies. Six messages about payments and registration had no Arabic.
+
+**Not tested, because it is not possible from here:** the hosted server and database, real email, Google, Apple and Polar themselves, real phones and screen readers.
 
 # Part A: from website to daily companion
 

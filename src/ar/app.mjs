@@ -662,6 +662,24 @@ You already have a seat in a family. Leave it first. || لديك مقعد في �
 This way to sign in is not switched on. || هذه الطريقة لتسجيل الدخول غير مفعّلة.
 That password is too long. The limit is 200 characters. || كلمة المرور هذه أطول من اللازم. الحد ٢٠٠ حرف.
 That device was not found. || لم يُعثر على ذلك الجهاز.
+Memberships cannot be bought yet. || لا يمكن شراء العضويات بعد.
+The payment service could not complete that. Nothing was changed. Please try again in a moment. || لم تتمكن خدمة الدفع من إتمام ذلك، ولم يتغير شيء. حاول مرة أخرى بعد قليل.
+The payment page could not be opened. || تعذّر فتح صفحة الدفع.
+The receipt could not be opened. || تعذّر فتح الإيصال.
+New accounts cannot be opened at the moment. You can still sign in. || لا يمكن فتح حسابات جديدة في الوقت الحالي. ما زال بإمكانك تسجيل الدخول.
+The invitation could not be sent just now. Please try again later. || تعذّر إرسال الدعوة الآن. حاول مرة أخرى لاحقًا.
+Please fill in the question. || اكتب سؤالك من فضلك.
+Please fill in the message. || اكتب رسالتك من فضلك.
+Please fill in the email address. || اكتب بريدك الإلكتروني من فضلك.
+The question is too short. || السؤال قصير جدًا.
+The message is too short. || الرسالة قصيرة جدًا.
+The email address is too short. || البريد الإلكتروني قصير جدًا.
+The question is too long. The limit is 1,000 characters. || السؤال أطول من اللازم. الحد ١٠٠٠ حرف.
+The question is too long. The limit is 4,000 characters. || السؤال أطول من اللازم. الحد ٤٠٠٠ حرف.
+The message is too long. The limit is 5,000 characters. || الرسالة أطول من اللازم. الحد ٥٠٠٠ حرف.
+The conversation is too long. The limit is 8,000 characters. || المحادثة أطول من اللازم. الحد ٨٠٠٠ حرف.
+The name is too long. The limit is 100 characters. || الاسم أطول من اللازم. الحد ١٠٠ حرف.
+The email address is too long. The limit is 200 characters. || البريد الإلكتروني أطول من اللازم. الحد ٢٠٠ حرف.
 Your membership could not be ended just now, so your account was not deleted. Please try again in a few minutes. || تعذّر إنهاء عضويتك الآن، ولذلك لم يُحذف حسابك. حاول بعد دقائق.
 Please choose a topic. || اختر موضوعًا من فضلك.
 `;

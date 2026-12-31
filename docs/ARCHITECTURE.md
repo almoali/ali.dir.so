@@ -8,18 +8,20 @@ One product, one server, one account. The website, the installable website and t
            \______________  the same API, /api/*  _____________/
                                      |
                      Server (Node.js, Express, Render)
-               Guide | questions | accounts | admin | usage
+        Guide | questions | accounts | memberships | admin | usage
                                      |
-              Postgres (accounts only)      Gemini      Email (Resend)
+   Postgres      Gemini      Email (Resend)      Google, Apple      Polar
 ```
 
-Most of the site needs no server at all. Prayer times, the Quran, hadith, duas, plans, fasting and lessons work in the browser, also without a connection. The server is needed only for the Guide, messages and accounts. If it stops, worship and learning go on.
+Most of the site needs no server at all. Prayer times, the Quran, hadith, duas, plans, fasting and lessons work in the browser, also without a connection. The server is needed only for the Guide, messages, accounts and memberships. If it stops, worship and learning go on.
 
 ## Parts and their borders
 
 | Area | In the browser | On the server |
 |---|---|---|
-| Accounts | `account.js`, `sync.js`, `store.js` | `accounts.js`, `passwords.js`, `mail.js` |
+| Accounts | `sign-in.js`, `account.js`, `identity.js`, `sync.js`, `store.js` | `accounts.js`, `oidc.js`, `passwords.js`, `seal.js`, `mail.js`, `emails.js` |
+| Saved conversations | `guide-store.js` | `conversations.js` |
+| Library | `saves.js`, `library.js` | part of the synced record |
 | Profile and settings | `store.js`, `/account` | part of the synced record |
 | Prayer | `prayer-core.js`, `prayer.js`, `ics.js` | none |
 | Quran | `reader.js`, `mushaf*.js`, `plan*.js`, `hifz-core.js`, `memorise.js` | none |
@@ -28,7 +30,8 @@ Most of the site needs no server at all. Prayer times, the Quran, hadith, duas, 
 | Evidence and search | `evidence.js`, `hadith-core.js`, `search.js`, `lib/` | the same `lib/` files |
 | A.D.S Guide | `guide.js`, `guide-store.js` | `guide/` |
 | Reminders | calendar files, alerts while a page is open | none yet |
-| Memberships | shows the plan | `plans.js`, table `entitlements` |
+| Memberships | `plans.js` shows what the server says | `membership.js`, `plans.js`, `family.js`, `billing/` |
+| Help requests | in `account.js` | `support.js` |
 | Administration | `admin.js` | `admin.js` |
 
 Each area can be changed without touching the others. They share only the store, the language file and the page frame. There are no separate services, because one small server is cheaper, easier to secure and enough for many thousands of people.
@@ -48,20 +51,25 @@ Lessons and articles are in English for now. On Arabic pages, links to them are 
 
 **Public:** the Quran, hadith and lessons are files on the website.
 
-**On the device:** progress, settings and location are in the browser's storage under one key, `ads.v1`. Guide conversations are kept apart and are never synced.
+**On the device:** progress, settings and location are in the browser's storage under one key, `ads.v1`. Guide conversations are kept apart, and go to the account only if the member agrees.
 
 **On the server**, only for people who open an account:
 
 | Table | Holds |
 |---|---|
-| `users` | email, scrambled password if chosen, role, day joined, last day seen |
-| `sessions`, `login_codes`, `password_tries` | sign-in, always scrambled |
-| `progress` | one record per person with everything synced, up to 256 KB |
-| `entitlements` | the plan, who gave it, when it ends |
-| `settings`, `audit` | Guide on or off, and a log of what administrators did |
+| `users`, `identities` | email, name, language, scrambled password if chosen, role, Google or Apple number, day joined, last day seen |
+| `sessions`, `login_codes`, `email_links`, `email_changes`, `password_tries`, `oauth_flows`, `handoffs` | signing in. Tokens and codes are always scrambled |
+| `progress` | one encrypted record per person with everything synced, the library included |
+| `conversations`, `messages` | Guide conversations, encrypted, only for members who agreed |
+| `prices`, `products` | what the plans cost |
+| `subscriptions`, `payments`, `webhook_events` | what the payment provider confirmed |
+| `entitlements`, `family_seats` | plans given by an administrator, and seats in a family plan |
+| `support` | help requests, encrypted |
+| `events` | sign-in and server problems, for 60 days |
+| `settings`, `audit` | switches, and a log of what administrators did |
 | `usage_days` | daily totals with no link to a person |
 
-Deleting an account deletes all of its rows at once.
+Deleting an account deletes all of its rows at once. Only payment records stay, without a name or address. How to set all this up and keep it safe is in [ACCOUNTS.md](ACCOUNTS.md).
 
 **Syncing.** The device sends its record with the revision it last saw. If another device has written since, the two are joined, and nothing is lost from either. The newest wording wins where only one can stay. Each person can keep fasting, prayers, goals or the Life Map off the server.
 
@@ -115,10 +123,10 @@ An installed website is not a full app, and we do not describe it as one.
 
 ## Later features, prepared for but not built
 
-**Family Deen.** Needs `families` (owner, name) and `family_members` (user or child profile, role). A child's profile has a first name only, no email, no Guide and no messages, and is managed by a parent. Shared goals would be a new table. A parent sees goals the family shares, not another adult's prayers. Laws on children's data, such as consent by a parent, must be checked with a lawyer first.
+**Family Deen.** The Family plan today is only seats: five other adults with their own private accounts. Shared goals and children's profiles are not built. They need `families` (owner, name) and `family_members` (user or child profile, role). A child's profile has a first name only, no email, no Guide and no messages, and is managed by a parent. Shared goals would be a new table. A parent sees goals the family shares, not another adult's prayers. Laws on children's data, such as consent by a parent, must be checked with a lawyer first.
 
 **Accountability Circles.** Needs `circles`, `circle_members` and `circle_checkins`. By invitation only, small, for learning goals only. No ranking, no list of who prayed or fasted, leave at any time, and a way to report someone. Do not open them without a person who can moderate.
 
 **Teachers and courses.** Not planned now, because there is no Academy plan. If that changes, it needs `instructors` (with checked qualifications), `courses`, `enrolments` and `submissions`.
 
-**Payments.** `plans.js` already decides in one place what a plan may use, and refuses anything unknown. A payment provider would only write to `entitlements` through a signed message to the server. See [BUSINESS.md](BUSINESS.md).
+**Payments inside phone apps.** Apple and Google usually require their own payment systems there. The `subscriptions` table already names the provider of each row, so they can be added beside Polar. That part is not built.

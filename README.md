@@ -54,7 +54,8 @@ GitHub Pages serves the `main` branch, so merging to `main` publishes the websit
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): how it is built, data, and the plan for phone apps
 - [REPORT.md](docs/REPORT.md): audit, what changed, new features, test results, known limits
 - [GUIDE.md](docs/GUIDE.md): how A.D.S Guide works and how references are checked
-- [SETUP.md](docs/SETUP.md): Gemini, email, server and accounts, step by step
+- [SETUP.md](docs/SETUP.md): Gemini, email and server, step by step
+- [ACCOUNTS.md](docs/ACCOUNTS.md): accounts, Google and Apple, saved conversations, memberships, payments, backups and recovery
 - [SOURCES.md](docs/SOURCES.md): Quran, hadith and other sources, with licences
 - [SECURITY.md](docs/SECURITY.md): security, privacy and the leaked key
 - [BUSINESS.md](docs/BUSINESS.md): running costs, memberships, payment providers and apps

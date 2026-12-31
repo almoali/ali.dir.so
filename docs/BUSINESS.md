@@ -37,39 +37,43 @@ In this order:
 3. **A.D.S Family**, after its privacy check.
 4. **Licences for mosques, schools and new-Muslim groups**: a branded page, a class area, printed material.
 
-| Plan | Price to test | You keep, after Stripe's fees | What it adds |
+| Plan | Price, VAT included | You keep | What it adds today |
 |---|---|---|---|
-| Free, always | £0 | | All worship and learning basics, private questions, sync, and Guide questions up to a daily limit |
-| Plus | £4.99 a month | about £4.68 | More Guide questions, extra study tools and programmes |
-| Family | £9.99 a month | about £9.57 | Everything in Plus, family profiles and shared goals |
+| Free, always | £0 | | All worship and learning, private questions, syncing, saved conversations, library, 30 Guide questions a day |
+| Plus | £4.99 a month | about £3.50 from a buyer in the UK, £4.35 where no VAT is due | 60 Guide questions a day |
+| Family | £9.99 a month | about £7.45 in the UK, £9.10 without VAT | The same for you and up to five others, each with a private account |
 
-There are two paid plans and no Academy. Fees are for a standard UK card: [1.5% plus 20p](https://stripe.com/gb/pricing), and 0.7% for subscriptions.
+There are two paid plans and no Academy. What you keep is counted with [Polar's fee](https://polar.sh/resources/pricing) of 5% plus 50 US cents (about 39p) and 20% VAT in the UK. Fees for foreign cards and for paying out to your bank come on top.
 
-£4.99 is about 347 Egyptian pounds and £9.99 about 695, at [69.6 to the pound](https://www.bankygate.com/en/204058) in mid-December 2026. That suits buyers in the UK more than buyers in Egypt. The Family features are designed but not built, so that plan cannot be sold yet.
+**Plus has only one real extra so far.** Most people will never need 60 questions a day, so few will buy it. A second useful extra would help more than a lower price. The plans page never promises something that is not there.
 
-Before building anything paid, ask ten people in the countries you want to serve what they would pay and for what. Offer a free place to anyone who cannot pay. Tax, and any VAT on the fee, are not included.
+£4.99 is about 347 Egyptian pounds and £9.99 about 695, at [69.6 to the pound](https://www.bankygate.com/en/204058) in mid-December 2026. That suits buyers in the UK more than buyers in Egypt.
 
-**Break-even.** An always-awake server (£5.50) and the Guide at its set daily limit (£15) cost about £20 a month. That is 5 Plus members, or 3 Family members.
+Before selling, ask ten people in the countries you want to serve what they would pay and for what. Offer a free place to anyone who cannot pay. Income tax is not included.
+
+**Break-even.** An always-awake server (£5.50) and the Guide at its set daily limit (£15) cost about £20 a month. That is 6 Plus members in the UK, or 3 Family members. Paying members also ask more questions: the server allows all members together 300 a day, which would cost about £30 a month if it were ever reached.
 
 ## Payment providers
 
-| | Stripe | Paymob | International seller of record (Polar, Dodo, Fungies and others) | Apple and Google |
-|---|---|---|---|---|
-| Fits | Prices in sterling, with a business and bank account in the UK or another country Stripe accepts | Egypt: local cards and wallets, in Egyptian pounds | Buyers abroad. They handle foreign sales tax | Needed for digital plans sold inside phone apps |
-| Card fee | [1.5% plus 20p](https://stripe.com/gb/pricing) for standard UK cards, more for others. No monthly fee | [2.75% plus a fixed fee of about 4p](https://paymob.com/en/pricing), no monthly fee | Usually higher, because tax is included | See the table on apps |
-| Subscriptions | Yes, for another 0.7% | [Yes](https://developers.paymob.com/paymob-docs/payments-and-features/core-features/subscriptions): plans, automatic charges, retries, pause and cancel | Yes | Yes |
-| Not clear yet | Whether it opens accounts for a business in Egypt. [Check its list](https://stripe.com/global) | **Whether it can charge or pay out in sterling:** I found nothing that confirms it. Also fees for wallets and for repeat charges, and the approval that repeat charges without the customer need. **Ask Paymob in writing** | Whether they pay out to a seller in Egypt. [Fungies lists Egypt](https://fungies.io/global-availability.md). For [Polar](https://polar.sh/docs/merchant-of-record/supported-countries.md) and [Dodo](https://dodopayments.com/blogs/merchant-of-record-in-egypt), confirm with them directly | |
+**Recommendation: Polar.** It is a *seller of record*: Polar is the legal seller, takes the payment, works out and pays the sales tax of each country, and pays you what is left. The payment part of this website is written for it.
 
-**Recommendation:** with prices in sterling, it depends on where your business and bank account are.
+Why this matters: a seller outside the UK must [register for UK VAT from the first sale](https://www.gov.uk/government/publications/vat-notice-7001-should-i-be-registered-for-vat/vat-notice-7001-should-i-be-registered-for-vat) to people there, and other countries have similar rules. With Stripe or Paymob that is your work. With a seller of record it is theirs.
 
-- **In the UK:** Stripe.
-- **In Egypt:** first get a written answer from Paymob, or from a seller of record, that they can charge in sterling and pay you.
+| | Polar | Paddle | Stripe | Paymob | Lemon Squeezy, Dodo |
+|---|---|---|---|---|---|
+| Pays out to Egypt | [Listed](https://polar.sh/docs/merchant-of-record/supported-countries) | Egypt is [not excluded](https://www.paddle.com/help/start/intro-to-paddle/which-countries-are-supported-by-paddle), payouts not confirmed | Not for a business in Egypt, as far as I could find | Yes, it is Egyptian | Reported closed to [new sellers](https://agentaos.ai/lemon-squeezy-alternative), or to [new ones in Egypt](https://agentaos.ai/answers/which-merchant-of-record-pays-out-to-my-country) |
+| Prices in pounds | Yes | Yes | Yes | Nothing found that confirms it | |
+| Handles VAT for you | Yes | Yes | No | No | Yes |
+| Fee | [5% plus 50 US cents](https://polar.sh/resources/pricing) | Similar | [1.5% plus 20p](https://stripe.com/gb/pricing), and 0.7% for subscriptions | [2.75% plus about 4p](https://paymob.com/en/pricing) | |
+| Good for | Selling abroad from Egypt | The second choice | A UK business that does its own VAT | Local cards and wallets in Egyptian pounds | |
 
-People paying with an Egyptian card would be paying in a foreign currency. Their bank may add a fee or set a limit. If many members are in Egypt, a second price in Egyptian pounds may be worth adding later.
+**Ask Polar first, in writing:** "We sell a membership with more questions a day to an AI study assistant on a website about Islam. Do you accept us?" Their [rules](https://polar.sh/legal/acceptable-use-policy) forbid donations and some kinds of services, they check each seller, and they say nothing about religious education. If they refuse, ask Paddle. Changing the provider means replacing one file.
 
-**Payments stay off until all of these pass in the provider's test mode:** a first payment, a renewal, a failed renewal and retry, cancelling, a refund, an upgrade, a message from the provider that arrives twice or is forged, access ending on the right day, and deleting an account that has a plan. The part that decides who may use what is already built and tested. No payment code exists.
+People paying with an Egyptian card pay in a foreign currency. Their bank may add a fee or set a limit. If many members are in Egypt, Paymob with prices in Egyptian pounds could be added later.
 
-**To start you need:** a registered business or whatever proof the provider accepts from an individual, a bank account in a country and currency it can pay into, and an account with it. Then enter their keys on the server yourself, never in a message.
+**Payments stay off until the checklist in [ACCOUNTS.md](ACCOUNTS.md), section 3.4, has passed in Polar's sandbox.** The code was tested only against a stand-in for Polar so far.
+
+**To start you need:** whatever proof of identity or business Polar asks for, a bank account it can pay into, and a refund rule. Then enter the keys on the server yourself, never in a message.
 
 **Avoid:** adverts beside Quran or hadith (HadeethEnc's terms forbid unsuitable ones), paid answers to religious questions, selling data, streak pressure, and partners whose products are doubtful (interest-based finance, for example).
 
