@@ -95,6 +95,9 @@ test('a change on one device reaches the other by itself, and says only that som
   const l = await hear(laptop); const p = await hear(phone); const s = await hear(stranger); await phone.call('PUT', '/api/account/progress', { data: { bookmarks: ['2:255'] } }); await w.settled();
   assert.deepEqual(l.got, ['hello', 'progress']); assert.deepEqual(p.got, ['hello'], 'the device that wrote it knows already'); assert.deepEqual(s.got, ['hello'], 'nobody else hears it');
   await laptop.call('POST', '/api/account/trial', yes); await w.settled(); assert.deepEqual(p.got, ['hello', 'account']); for (const x of [l, p, s]) x.stop();
+  // The greeting names the copy that the account holds, so a device that was closed knows whether to read it again.
+  const greeting = async (m) => { const stop = new AbortController(); const r = await fetch(`${w.server.url}/api/account/live`, { headers: m.h, signal: stop.signal }); const { value } = await r.body.getReader().read(); stop.abort(); return JSON.parse(new TextDecoder().decode(value).split('\n')[0]); };
+  assert.deepEqual(await greeting(laptop), { type: 'hello', rev: (await laptop.call('GET', '/api/account/progress')).json.rev }); assert.deepEqual(await greeting(stranger), { type: 'hello', rev: (await stranger.call('GET', '/api/account/progress')).json.rev });
 });
 test('the progress report counts what is there and judges nothing', () => {
   const today = '2026-12-31'; const r = insights({ plan: { from: 1, to: 604, done: 80, log: { '2026-12-10': 20, '2026-12-17': 20, '2026-12-24': 16, '2026-12-30': 4, bad: 9 } }, khatm: [{ end: 'x', log: { '2026-10-20': 10 } }], hifz: { items: [{ s: 67, a: 1, b: 5, step: 0, due: '2026-12-31', log: [['2026-12-30', 'new'], ['2026-12-31', 'again'], ['2026-12-31', 'again']] }] }, prayers: { '2026-12-30': { fajr: true, dhuhr: false, asr: true } }, learn: { 1: true, 2: true } }, today);

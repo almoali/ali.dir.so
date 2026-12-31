@@ -34,7 +34,7 @@ One server answers the website and both apps. All addresses begin with `/api`. B
 | `GET`, `PUT`, `DELETE /account` | Read or change the profile and privacy choices; delete everything |
 | `POST`, `PUT /account/email` | Change the address, with a code sent to the new one |
 | `GET`, `PUT /account/progress` | The synced record. `PUT` names the revision it is based on and gets 409 if another device was faster |
-| `GET /account/live` | A line that stays open and says that something changed on another device |
+| `GET /account/live` | A line that stays open and says that something changed on another device. The first line names the copy the account holds, so a device that missed something reads it again |
 | `GET /account/export` | Everything stored about the person |
 | `/account/conversations` | Saved Guide conversations: list, search, open, rename, archive, delete |
 | `POST /account/support` | A help request |

@@ -5,6 +5,8 @@
     <!-- Prayer times and the qibla need the approximate place only -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <!-- The location package brings this for a button of Android 17 that the app does not have -->
+    <uses-permission android:name="android.permission.USE_LOCATION_BUTTON" tools:node="remove" />
     <!-- "Record myself" on the memorisation page. The recording never leaves the phone. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

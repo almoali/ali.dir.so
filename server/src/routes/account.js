@@ -64,7 +64,7 @@ export function accountRoutes({ api, accounts, conversations, billing, family, s
   api.get('/account/progress', sync, async (req, res) => res.json(await accounts.synced(req.user)));
   api.put('/account/progress', sync, express.json({ limit: '900kb' }), async (req, res) => { const rev = await accounts.saveProgress(req.user, req.body?.data, req.body?.base); live.tell(req.user, 'progress', req.session.sid); res.json({ ok: true, rev }); });
   /** One line stays open while a page is in view, so that a change on another device arrives by itself. */
-  api.get('/account/live', limiter(60_000, 300, 'Please wait a moment.'), signedIn, limiter(60_000, 20, 'Please wait a moment.', { keyGenerator: (req) => `live:${req.user}` }), (req, res) => { if (!live.join(req.user, req.session.sid, res)) throw new PublicError(503, 'busy', 'Please wait a moment.'); });
+  api.get('/account/live', limiter(60_000, 300, 'Please wait a moment.'), signedIn, limiter(60_000, 20, 'Please wait a moment.', { keyGenerator: (req) => `live:${req.user}` }), async (req, res) => { if (!live.join(req.user, req.session.sid, res)) throw new PublicError(503, 'busy', 'Please wait a moment.'); live.greet(res, await accounts.rev(req.user).catch(() => undefined)); });
 
   // ---- What A.D.S Plus adds. The plan is checked here, whatever a page shows.
   const extra = (feature, key) => (req, _, next) => next(!rules.on(key, req.user) ? new PublicError(404, 'off', 'This part is not switched on.') : rules.allowed(req.session.plan, feature) ? undefined : new PublicError(403, 'plan', 'This is part of A.D.S Plus.'));

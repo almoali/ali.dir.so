@@ -3,7 +3,7 @@
 globalThis.T = (() => {
   const $ = (s) => document.querySelector(s); const nap = (ms) => new Promise((r) => { setTimeout(r, ms); });
   const until = async (f, what, ms = 15000) => { const end = Date.now() + ms; for (;;) { const v = await f(); if (v) return v; if (Date.now() > end) throw new Error(`waited for ${what}`); await nap(100); } };
-  const mod = (n) => import(`/assets/js/${n}.js`); const LN = (m, o = {}) => Capacitor.nativePromise('LocalNotifications', m, o);
+  const mod = (n) => import(new URL(`/assets/js/${n}.js`, location.href).href); const LN = (m, o = {}) => Capacitor.nativePromise('LocalNotifications', m, o);
   const type = (sel, v) => { const e = $(sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
   return {
     where: () => ({ path: location.pathname + location.search, origin: location.origin, ready: document.readyState, app: document.documentElement.dataset.app ?? null, title: document.title }),
@@ -16,10 +16,9 @@ globalThis.T = (() => {
     async pages(list) { const out = {}; for (const p of list) { const r = await fetch(p); const d = new DOMParser().parseFromString(await r.text(), 'text/html'); out[p] = d.querySelector('h1')?.textContent.trim() ?? null; } return out; },
     data: async () => { const c = await fetch('/assets/data/surahs.json'); return (await c.json()).length; },
     async place(p) { (await mod('store')).set('place', p); return true; },
-    async locate() { await until(() => $('[data-geo]'), 'the page'); $('[data-geo]').click(); return until(() => !$('[data-times]').hidden && $('[data-place]').textContent, 'the place', 40000); },
+    async locate() { await until(() => $('[data-geo]'), 'the page'); $('[data-geo]').click(); return until(() => (!$('[data-times]').hidden && $('[data-place]').textContent) || (/could not get/.test(document.querySelector('main').innerText) && 'The page says that it could not get the location.'), 'the place or a message', 40000); },
     async signIn(email, code) {
-      await until(() => !$('[data-part="in"]')?.hidden && !$('[data-part="in"] .btn-primary').disabled, 'the form');
-      if (!code) { type('#au-email', email); $('[data-by-code]').click(); await until(() => !$('[data-part="code"]').hidden, 'the code field'); return 'asked'; }
+      if (!code) { await until(() => $('[data-part="in"]')?.hidden === false, 'the form'); type('#au-email', email); $('[data-by-code]').click(); await until(() => !$('[data-part="code"]').hidden, 'the code field'); return 'asked'; }
       type('#au-code', code); $('[data-part="code"] form').requestSubmit(); await until(() => !$('[data-part="welcome"]').hidden || !/sign-in/.test(location.pathname), 'being signed in'); return 'in';
     },
     async session() { const s = (await mod('sync')).session(); return { email: s?.email ?? null, token: !!s?.token, stored: !!s?.token && JSON.stringify({ ...localStorage, ...sessionStorage }).includes(s.token) }; },
@@ -27,7 +26,7 @@ globalThis.T = (() => {
     async write(key, value) { (await mod('store')).set(key, value); await (await mod('sync')).sync(); return true; },
     async reads(key, want, ms = 20000) { const s = await mod('store'); return until(() => JSON.stringify(s.get(key)) === JSON.stringify(want) && s.get(key), `${key} from the account`, ms); },
     get: async (key) => (await mod('store')).get(key) ?? null,
-    async alerts(on) { const box = await until(() => $('[data-alerts-on]'), 'the settings'); await until(async () => box.closest('.app-only').offsetParent || ($('#reminders').open = true), 'the settings to open'); if (box.checked !== on) box.click(); await nap(300); await (await mod('alerts')).arm(); await until(() => (on ? /alerts are set/.test($('[data-alerts-msg]').textContent) : $('[data-alerts-msg]').textContent === ''), `alerts ${on}: ${$('[data-alerts-msg]').textContent}`, 60000); return $('[data-alerts-msg]').textContent; },
+    async alerts(on) { const box = await until(() => $('[data-alerts-on]'), 'the settings'); await until(async () => box.closest('.app-only').offsetParent || ($('#reminders').open = true), 'the settings to open'); await until(() => box.checked === (localStorage.getItem('ads.alerts') === 'on'), 'the settings to be read'); if (box.checked !== on) box.click(); await nap(300); await (await mod('alerts')).arm(); await until(() => (on ? /alerts are set/.test($('[data-alerts-msg]').textContent) : $('[data-alerts-msg]').textContent === ''), `alerts ${on}: ${$('[data-alerts-msg]').textContent}`, 60000); return $('[data-alerts-msg]').textContent; },
     async set(name, value) { const f = $('[data-alerts]'); const e = f[name]; if (e.type === 'checkbox') { if (e.checked !== value) e.click(); } else type(`[name="${name}"]`, value); await nap(200); return (await mod('alerts')).arm(); },
     arm: async (force) => (await mod('alerts')).arm(force),
     async pending() {

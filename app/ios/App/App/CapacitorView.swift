@@ -19,8 +19,10 @@ struct Pages: Router {
         if path.isEmpty || path == "/" { return basePath + "/index.html" }
         let last = path.split(separator: "/", omittingEmptySubsequences: false).last ?? ""
         if last.contains(".") { return basePath + path }
-        let page = path.hasSuffix("/") ? path + "index.html" : path + ".html"
-        return basePath + (FileManager.default.fileExists(atPath: basePath + page) ? page : "/404.html")
+        // iOS hands over "/ar/" as "/ar", so a page is looked for first, then the start page of a folder.
+        let name = path.hasSuffix("/") ? String(path.dropLast()) : path
+        let page = [name + ".html", name + "/index.html"].first { FileManager.default.fileExists(atPath: basePath + $0) }
+        return basePath + (page ?? "/404.html")
     }
 }
 

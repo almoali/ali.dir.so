@@ -43,7 +43,8 @@ export function follow() {
   // The language chosen here is remembered in the account, for other devices and for emails.
   const s = session(); const lang = store.get('lang'); if (s && lang && lang !== s.lang) api('/account', { method: 'PUT', token: s.token, body: { lang } }).then(() => { const now = session(); if (now) keep({ ...now, lang }); }, () => { /* next time */ });
 }
-/** Keeps a line to the server open while the page can be seen, on which it says that something changed elsewhere. */
+/** Keeps a line to the server open while the page can be seen, on which it says that something changed elsewhere,
+ *  and at the beginning which copy the account holds, in case something changed while no line was open. */
 function listen(heard, caughtUp) {
   let line = null; let wait = 0; let timer; let missed = false;
   const close = () => { clearTimeout(timer); line?.abort(); line = null; }; const later = () => { wait = Math.min(300_000, (wait || 2500) * 2); clearTimeout(timer); timer = setTimeout(open, wait * (0.8 + Math.random() * 0.4)); };
@@ -52,7 +53,7 @@ function listen(heard, caughtUp) {
     try {
       const res = await fetch(`${API}/api/account/live`, { headers: { authorization: `Bearer ${s.token}` }, signal: mine.signal, cache: 'no-store' }); status = res.status; if (!res.ok || !res.body) throw new Error(String(status));
       const text = res.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = '';
-      for (;;) { const { value, done } = await text.read(); if (done) break; const lines = (rest + value).split('\n'); rest = lines.pop(); for (const l of lines) if (l) { const { type } = JSON.parse(l); if (type !== 'hello') heard(type); else { wait = 0; if (missed) caughtUp(); missed = true; } } }
+      for (;;) { const { value, done } = await text.read(); if (done) break; const lines = (rest + value).split('\n'); rest = lines.pop(); for (const l of lines) if (l) { const { type, rev } = JSON.parse(l); if (type !== 'hello') heard(type); else { wait = 0; if (rev === undefined ? missed : rev !== session()?.rev) caughtUp(); missed = true; } } }
     } catch { /* the line broke, or there is no server yet */ }
     if (line !== mine) return; line = null; if (status === 401) caughtUp(); else later(); // 401: signed out elsewhere, which the next sync finds and says
   }

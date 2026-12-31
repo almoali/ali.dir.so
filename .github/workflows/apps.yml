@@ -39,6 +39,9 @@ jobs:
           npx cap telemetry off
           node pack.mjs && npx cap sync android
           cd android && ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug bundleRelease
+      - name: What the app asks for, and which part of it brings each permission
+        if: always()
+        run: grep -A3 -E '^(uses-permission|permission)#' app/android/app/build/outputs/logs/manifest-merger-debug-report.txt | cut -c1-220 || true
       - name: What Google's code check says
         if: always()
         run: grep -hE '(Warning|Error):' app/android/app/build/reports/lint-results-debug.txt app/android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/*.txt | cut -c1-300 || true

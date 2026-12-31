@@ -196,6 +196,7 @@ export async function createAccounts({ db, mailer, secret, dataKeys = [], admins
     // ---- Progress
     async progress(user) { return (await this.synced(user)).data; },
     /** `rev` changes with every save, so a device can tell whether another one wrote in the meantime. */
+    async rev(user) { return (await one('SELECT rev FROM progress WHERE user_id = $1', [user]))?.rev ?? ''; },
     async synced(user) { const r = await one('SELECT data, rev FROM progress WHERE user_id = $1', [user]); return { data: r?.data?.sealed ? sealed.open(r.data.sealed, `progress:${user}`) : r?.data ?? {}, rev: r?.rev ?? '' }; },
     async saveProgress(user, data, base) {
       if (!data || typeof data !== 'object' || Array.isArray(data)) throw invalid('That progress could not be read.');

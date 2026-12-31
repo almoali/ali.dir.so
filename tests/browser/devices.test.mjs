@@ -12,6 +12,10 @@ test('a prayer ticked on the phone shows on the laptop without touching it, and 
   await put(a, 'prayers', { [day]: { fajr: true, dhuhr: true } }); await has(b, (d) => JSON.parse(localStorage['ads.v1']).prayers?.[d]?.dhuhr === true, day); await b.waitForFunction(() => document.querySelectorAll('main [aria-pressed="true"], main input:checked').length > 0);
   await put(b, 'prayers', { [day]: { fajr: true, dhuhr: false } }); await has(a, (d) => JSON.parse(localStorage['ads.v1']).prayers[d].dhuhr === false, day); assert.equal((await P.row('both@example.com')).prayers[day].dhuhr, false); assert.deepEqual([...a.errors, ...b.errors], []);
 });
+test('a change made while the page was closed is there soon after it is opened again', async () => {
+  const [a, b] = await both('closed@example.com'); await lined(b); await P.synced(b); const at = new URL('/duas', b.url()).href; await b.goto('about:blank'); await put(a, 'bookmarks', ['36:1']); await P.synced(a); await b.goto(at); await has(b, () => JSON.parse(localStorage['ads.v1']).bookmarks?.[0] === '36:1', undefined, 6000);
+  const asked = []; b.on('request', (r) => { if (/account\/progress/.test(r.url())) asked.push(r.method()); }); await P.synced(b); await b.reload(); await b.waitForTimeout(2500); assert.deepEqual(asked, [], 'nothing is fetched when nothing changed');
+});
 test('changes made on both devices while one has no connection are joined when it comes back', async () => {
   const [a, b] = await both('offline@example.com'); await put(a, 'intentions', [{ id: 'one', text: 'Read', done: {} }, { id: 'two', text: 'Give', done: {} }]); await has(b, () => JSON.parse(localStorage['ads.v1']).intentions?.length === 2);
   await b.context().setOffline(true); await put(b, 'reading', { last: { s: 18, a: 10, name: 'al-Kahf' } }); await put(b, 'intentions', [{ id: 'one', text: 'Read', done: { '2026-12-31': true } }, { id: 'two', text: 'Give', done: {} }]); await put(a, 'intentions', [{ id: 'one', text: 'Read', done: {} }]); await P.synced(a);
