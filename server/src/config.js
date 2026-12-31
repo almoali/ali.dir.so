@@ -9,6 +9,7 @@ export function readConfig(env = process.env) {
     port: int(env.PORT, 3000),
     onRender: !!env.RENDER,
     origins,
+    appOrigins: ['https://app.ali.dir.so', 'capacitor://app.ali.dir.so'], // how the pages inside the Android and the iPhone app name themselves
     site: origins[0], // where links in emails lead
     base: (text(env.PUBLIC_URL) ?? text(env.RENDER_EXTERNAL_URL))?.replace(/\/$/, '') ?? null, // this server's own address, as Google and Apple know it
     gemini: {

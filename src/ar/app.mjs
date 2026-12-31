@@ -655,7 +655,7 @@ This invitation has expired or was withdrawn. Ask for a new one. || انتهت �
 Seats for your family are part of A.D.S Family. || مقاعد العائلة جزء من باقة A.D.S Family.
 That is your own address. || هذا عنوانك أنت.
 This person already has a seat. || لهذا الشخص مقعد بالفعل.
-All 5 seats are taken. Remove one first. || المقاعد الخمسة مشغولة. أزل واحدًا أولًا.
+All seats are taken. Remove one first. || كل المقاعد مشغولة. أزل واحدًا أولًا.
 That is your own invitation. || هذه دعوتك أنت.
 This invitation was sent to another email address. Sign in with that one, or ask for a new invitation. || أُرسلت هذه الدعوة إلى بريد آخر. سجّل الدخول به، أو اطلب دعوة جديدة.
 You already have a seat in a family. Leave it first. || لديك مقعد في باقة عائلية أخرى. غادرها أولًا.
@@ -682,6 +682,17 @@ The name is too long. The limit is 100 characters. || الاسم أطول من �
 The email address is too long. The limit is 200 characters. || البريد الإلكتروني أطول من اللازم. الحد ٢٠٠ حرف.
 Your membership could not be ended just now, so your account was not deleted. Please try again in a few minutes. || تعذّر إنهاء عضويتك الآن، ولذلك لم يُحذف حسابك. حاول بعد دقائق.
 Please choose a topic. || اختر موضوعًا من فضلك.
+There is no database to keep this in. || لا توجد قاعدة بيانات لحفظ هذا.
+Please confirm that you have read how the trial works. || أكّد من فضلك أنك قرأت كيف تعمل التجربة.
+There is no trial to end. || لا توجد تجربة لإنهائها.
+This part is not switched on. || هذا الجزء غير مفعّل.
+This is part of A.D.S Plus. || هذا من مزايا A.D.S Plus.
+That date could not be read. || تعذّرت قراءة هذا التاريخ.
+That setting could not be read. || تعذّرت قراءة هذا الإعداد.
+The free trial is not offered at the moment. || التجربة المجانية غير متاحة في الوقت الحالي.
+You already have a membership, so there is nothing to try. || لديك عضوية بالفعل، فلا حاجة إلى التجربة.
+The free trial can be used once, and it was already used with this address. || يمكن استعمال التجربة المجانية مرة واحدة، وقد استُعملت بهذا العنوان من قبل.
+The free trial is for people who have not had a paid membership yet. || التجربة المجانية لمن لم تكن لديه عضوية مدفوعة من قبل.
 `;
 export const words = Object.fromEntries(TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || ')));
 

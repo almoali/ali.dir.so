@@ -32,6 +32,7 @@ import { duas } from '../src/content/duas.mjs';
 import { quiz } from '../src/content/quiz.mjs';
 import { days } from '../src/content/learn.mjs';
 import { tokenize } from '../server/src/lib/search.js';
+import { REVIEW, VERSION, similar, starter } from './similar.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -74,6 +75,9 @@ json('assets/data/verses-ar.json', bySurah('ar'));
   json('assets/data/mushaf/index.json', { basmala: R.quran.basmala, pages: mushafPages, juz: juzPages });
   for (let i = 0; i < text.length; i += 20) json(`assets/data/mushaf/${i / 20}.json`, text.slice(i, i + 20));
 }
+
+// Verses that are easy to confuse. Everyone gets the first set; the server gives the rest to A.D.S Plus.
+{ const all = similar(R.quran); const set = (pairs) => ({ version: VERSION, source: 'Tanzil, Uthmani', review: REVIEW, all: all.length, pairs }); json('assets/data/similar.json', set(starter(all))); json('server/data/similar.json', set(all)); }
 
 const SHARD = 80;
 const all = [...R.hadithData.hadith.values()];

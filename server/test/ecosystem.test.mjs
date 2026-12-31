@@ -1,0 +1,103 @@
+// The trial, features per plan, remote settings, the content system, live updates, the progress report and roles.
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { closeAll } from './helpers.mjs';
+import { polarService, POLAR_SECRET } from './standins.mjs';
+import { SITE, world } from './world.mjs';
+import { createPolar } from '../src/billing/polar.js';
+import { mailbox } from '../src/trial.js';
+import { bucket, older } from '../src/rules.js';
+import { insights } from '../src/insights.js';
+import { ESSENTIAL } from '../src/plans.js';
+
+const DAY = 864e5; let w; let chief; const { subscribe, order, message, fetcher } = polarService(() => w.time.now);
+before(async () => { w = await world({ payments: (now) => createPolar({ token: 't', webhookSecret: POLAR_SECRET, sandbox: false }, { fetcher, now }), env: { PAYMENTS_OPEN: 'yes' } }); chief = await w.enter('chief@example.com'); const r = await chief.call('PUT', '/api/admin/billing/price', { plan: 'plus', period: 'month', amount: 499, product: 'prod_plus_month', active: true }); assert.equal(r.status, 200, r.text); });
+after(async () => { await closeAll(); await w.db.close(); });
+const account = async (m) => (await m.call('GET', '/api/account')).json; let signed = 0; const boss = async () => { if (w.time.now - signed > 6 * 3_600_000) { chief = await w.enter('chief@example.com'); signed = w.time.now; } return chief; }; const rules = async (b) => { await boss(); return chief.call('PUT', '/api/admin/rules', b); };
+const yes = { agree: true, remind: true }; const mails = (to) => w.sent.filter((m) => m.to === to && /trial/i.test(m.subject)).map((m) => m.subject);
+
+test('the trial: everything is said before, it is given once, and it ends by itself', async () => {
+  const a = await w.enter('try@example.com'); const before_ = (await a.call('GET', '/api/plans')).json.trial;
+  assert.deepEqual([before_.eligible, before_.days, before_.card, before_.renews, before_.charge, before_.after.amount], [true, 7, false, false, 0, 499]); assert.ok(before_.benefits.includes('insights')); assert.equal((Date.parse(before_.ends) - Date.parse(before_.starts)) / DAY, 7);
+  assert.equal((await a.call('GET', '/api/account/insights?today=' + new Date(w.time.now).toISOString().slice(0, 10))).json.error.code, 'plan', 'free accounts do not get the report');
+  assert.equal((await a.call('POST', '/api/account/trial', {})).status, 400, 'not without agreeing'); assert.equal((await account(a)).plan, 'free');
+  const both = await Promise.all([a.call('POST', '/api/account/trial', yes), a.call('POST', '/api/account/trial', yes)]); assert.deepEqual(both.map((r) => r.status).sort(), [200, 409], 'two clicks give one trial');
+  const on = await account(a); assert.equal(on.plan, 'plus'); assert.equal(on.via, 'trial'); assert.equal(on.guidePerDay, 60); assert.equal(on.trial.active, true); assert.equal(on.trial.ends, new Date(on.until).toISOString());
+  assert.equal((await a.call('GET', '/api/account/insights?today=' + new Date(w.time.now).toISOString().slice(0, 10))).status, 200, 'the real thing, not a picture of it'); assert.ok((await a.call('GET', '/api/account/similar-verses')).json.pairs.length > 100);
+  await a.call('PUT', '/api/account/progress', { data: { reading: { last: { s: 2, a: 5, name: 'al-Baqarah' } }, bookmarks: ['2:255'], hifz: { items: [] }, library: { 'note:1': { k: 'note', at: 1 } } } }); const said = (await a.call('GET', '/api/account/progress')).json.data;
+  w.time.now += 7 * DAY + 1000; const off = await account(a); assert.equal(off.plan, 'free'); assert.equal(off.trial.active, false); assert.equal((await a.call('GET', '/api/account/similar-verses')).status, 403);
+  assert.deepEqual((await a.call('GET', '/api/account/progress')).json.data, said, 'nothing the person saved is touched'); assert.equal((await a.call('POST', '/api/account/trial', yes)).json.error.code, 'used');
+});
+test('the trial cannot be had again with a new account, another spelling of the address, or after paying', async () => {
+  assert.equal(mailbox('First.Last+x@googlemail.com'), 'firstlast@gmail.com'); assert.equal(mailbox('a.b+x@example.com'), 'a.b@example.com');
+  const a = await w.enter('one.person@gmail.com'); assert.equal((await a.call('POST', '/api/account/trial', yes)).status, 200); assert.equal((await a.call('DELETE', '/api/account')).status, 200);
+  const again = await w.enter('one.person@gmail.com'); assert.equal((await again.call('POST', '/api/account/trial', yes)).json.error.code, 'used'); const other = await w.enter('oneperson+2@gmail.com'); assert.equal((await other.call('POST', '/api/account/trial', yes)).json.error.code, 'used');
+  const kept = JSON.stringify((await w.db.query('SELECT * FROM trial_marks', [])).rows); assert.ok(!kept.includes('person'), 'the address itself is not kept');
+  const p = await w.enter('paid@example.com'); const s = subscribe(p.id); await w.call('POST', '/api/webhooks/payments', ...message('order.paid', order(s))); assert.equal((await account(p)).plan, 'plus'); assert.equal((await p.call('POST', '/api/account/trial', yes)).json.error.code, 'has_plan');
+  w.time.now += 40 * DAY; const p2 = await w.enter('paid@example.com'); assert.equal((await account(p2)).plan, 'free'); assert.equal((await p2.call('POST', '/api/account/trial', yes)).json.error.code, 'paid_before');
+  assert.equal((await w.call('POST', '/api/account/trial', yes, SITE)).status, 401); const g = await w.enter('forge@example.com'); await g.call('PUT', '/api/account', { plan: 'plus', trial: true, via: 'trial' }); assert.equal((await account(g)).plan, 'free');
+});
+test('reminders go only to people who asked, once each, and stop when there is nothing to remind of', async () => {
+  const jobs = () => w.app.locals.jobs.reminders(); const a = await w.enter('remind@example.com'); const b = await w.enter('quiet@example.com'); const c = await w.enter('stop@example.com');
+  for (const [m, remind] of [[a, true], [b, false], [c, true]]) assert.equal((await m.call('POST', '/api/account/trial', { agree: true, remind })).status, 200); await jobs(); assert.equal(mails('remind@example.com').length, 0);
+  assert.equal((await c.call('DELETE', '/api/account/trial')).json.plan, 'free', 'ended early');
+  w.time.now += 4 * DAY + 3_600_000; await Promise.all([jobs(), jobs()]); assert.equal(mails('remind@example.com').length, 1, 'three days before, and not twice'); w.time.now += 2 * DAY; w.mailer.broken = true; await jobs(); w.mailer.broken = false; await jobs(); assert.equal(mails('remind@example.com').length, 2, 'one day before, also after a failure');
+  w.time.now += DAY; await jobs(); await jobs(); assert.equal(mails('remind@example.com').length, 3); assert.match(mails('remind@example.com').at(-1), /has ended/); assert.equal(mails('quiet@example.com').length, 0); assert.equal(mails('stop@example.com').length, 0);
+});
+test('an administrator moves extras between plans, but never the basics', async () => {
+  const a = await w.enter('free@example.com'); const today = new Date(w.time.now).toISOString().slice(0, 10); assert.equal((await a.call('GET', `/api/account/insights?today=${today}`)).status, 403);
+  assert.equal((await rules({ plans: { insights: ['free', 'plus', 'family'] } })).status, 200); assert.equal((await a.call('GET', `/api/account/insights?today=${today}`)).status, 200); assert.ok((await w.call('GET', '/api/plans', undefined, SITE)).json.plans[0].benefits.includes('insights')); await rules({ plans: { insights: ['plus', 'family'] } });
+  for (const f of ESSENTIAL) assert.equal((await rules({ plans: { [f]: ['plus'] } })).status, 400, f);
+  for (const bad of [{ plans: { family_seats: ['free'] } }, { plans: { invented: ['plus'] } }, { seats: 40 }, { trial: { days: 0 } }, { trial: { days: 2.5 } }, { guide: { member: 5000 } }, { guide: { free: 30, member: 10 } }, { switches: { prayer_times: { on: false } } }, { notice: { on: true, en: 'Only English' } }, { apps: { android: { min: '2.0.0', latest: '1.0.0', url: 'https://play.google.com/x' } } }, { apps: { ios: { latest: '1.0.0', url: 'https://evil.example' } } }, {}]) assert.equal((await rules(bad)).status, 400, JSON.stringify(bad));
+  const r = await rules({ trial: { days: 14, remind: [2, 5] }, seats: 3 }); assert.deepEqual([r.json.rules.trial.days, r.json.rules.trial.remind, r.json.rules.seats], [14, [5, 2], 3]); assert.equal((await w.call('GET', '/api/plans', undefined, SITE)).json.trial.days, 14); await rules({ trial: { days: 7, remind: [3, 1, 0] }, seats: 5 });
+  await rules({ trial: { on: false } }); assert.equal((await a.call('POST', '/api/account/trial', yes)).json.error.code, 'off'); await rules({ trial: { on: true } });
+  assert.ok((await chief.call('GET', '/api/admin/audit')).json.rows.some((x) => x.action === 'rules' && /trial days: 14/.test(x.detail)));
+});
+test('switches, step-by-step release, a notice and app versions', async () => {
+  const config = async (q = '', h = SITE) => (await w.call('GET', `/api/config${q}`, undefined, h)).json; assert.deepEqual((await config()).off, []); assert.equal((await config()).notice, null);
+  await rules({ switches: { similar_verses: { on: false } }, notice: { on: true, en: 'Back at 9.', ar: 'نعود الساعة ٩.' } }); assert.deepEqual((await config()).off, ['similar_verses']); assert.equal((await config()).notice.en, 'Back at 9.'); assert.equal((await chief.call('GET', '/api/account/similar-verses')).status, 404, 'also closed on the server');
+  await rules({ switches: { similar_verses: { on: true, percent: 30 } }, notice: { on: false } }); assert.deepEqual((await config()).share, { similar_verses: 30 }); const n = Array.from({ length: 3000 }, (_, i) => bucket(`person-${i}`, 'similar_verses')).filter((x) => x < 30).length / 30; assert.ok(n > 26 && n < 34, `${n}%`);
+  const one = (await config('', chief.h)).off; for (let i = 0; i < 3; i++) assert.deepEqual((await config('', chief.h)).off, one, 'the same answer every time'); await rules({ switches: { similar_verses: { percent: 100 } } });
+  await rules({ apps: { android: { min: '1.2.0', latest: '1.10.0', url: 'https://play.google.com/store/apps/details?id=so.dir.ali' } } }); assert.equal((await config('?platform=android')).app.min, '1.2.0'); assert.equal((await config('?platform=ios')).app, null); assert.equal((await config('?platform=windows')).app, undefined);
+  assert.equal(older('1.9.3', '1.10.0'), true); assert.equal(older('1.10.0', '1.10.0'), false); assert.equal(older('2.0.0', '1.10.0'), false);
+  for (const o of ['https://app.ali.dir.so', 'capacitor://app.ali.dir.so']) assert.equal((await w.call('GET', '/api/config', undefined, { origin: o })).status, 200, 'the apps may ask'); assert.equal((await w.call('GET', '/api/config', undefined, { origin: 'https://evil.example' })).status, 403);
+});
+const piece = (o = {}) => ({ title: { en: 'Patience', ar: 'الصبر' }, summary: { en: 'What it is.', ar: 'ما هو.' }, text: { en: 'Allah is with the patient [[q:2:153]].\n\n{{q:2:153}}', ar: 'إن الله مع الصابرين [[q:2:153]].' }, ...o });
+test('a lesson is written, corrected, published, taken off and brought back, in both languages', async () => {
+  await boss(); const cms = (m, p, b) => chief.call(m, `/api/admin/cms${p}`, b); const list = async (l = 'en') => (await w.call('GET', `/api/content?lang=${l}`, undefined, SITE)).json.items; const read = (l = 'en') => w.call('GET', `/api/content/lesson/patience?lang=${l}`, undefined, SITE);
+  const made = await cms('POST', '', { kind: 'lesson', slug: 'patience', body: piece() }); assert.equal(made.status, 200, made.text); const { id } = made.json; assert.equal(made.json.state, 'draft'); assert.equal((await list()).length, 0, 'a draft is not public'); assert.equal((await read()).status, 404);
+  assert.equal((await cms('PUT', `/${id}/publish`, {})).json.state, 'published'); assert.equal((await list())[0].title, 'Patience'); assert.equal((await list('ar'))[0].title, 'الصبر');
+  const en = (await read()).json; const verse = readFileSync(new URL('../../data/quran/quran-uthmani.txt', import.meta.url), 'utf8').match(/^2\|153\|(.+)$/m)[1].trim(); assert.ok(en.html.includes(verse), 'the verified wording'); assert.equal(en.review, null); const ar = (await read('ar')).json; assert.match(ar.html, /البقرة: ١٥٣/); assert.ok(!/Quran|Saheeh/.test(ar.html));
+  const tag = (await read()).text && (await fetch(`${w.server.url}/api/content/lesson/patience`, { headers: { ...SITE } })).headers.get('etag'); assert.equal((await fetch(`${w.server.url}/api/content/lesson/patience`, { headers: { ...SITE, 'if-none-match': tag } })).status, 304, 'nothing is sent twice');
+  const two = await cms('PUT', `/${id}`, { version: 1, body: piece({ title: { en: 'Patience, corrected', ar: 'الصبر' } }) }); assert.equal(two.json.version, 2); assert.equal((await read()).json.title, 'Patience', 'the public text stays until it is published'); assert.equal((await cms('PUT', `/${id}`, { version: 1, body: piece() })).json.error.code, 'changed', 'two editors do not overwrite each other');
+  await cms('PUT', `/${id}/publish`, {}); assert.equal((await read()).json.title, 'Patience, corrected'); assert.equal((await fetch(`${w.server.url}/api/content/lesson/patience`, { headers: { ...SITE, 'if-none-match': tag } })).status, 200, 'a change is seen at once');
+  assert.equal((await cms('DELETE', `/${id}`)).status, 400, 'not while it is public'); await cms('PUT', `/${id}/unpublish`); assert.equal((await read()).status, 404); assert.equal((await cms('PUT', `/${id}/restore`, { version: 1 })).json.version, 3); assert.equal((await cms('GET', `/${id}`)).json.body.title.en, 'Patience'); assert.equal((await cms('GET', `/${id}`)).json.versions.length, 3); assert.equal((await cms('DELETE', `/${id}`)).status, 200);
+});
+test('scheduling, ending by itself, and texts that cannot be saved', async () => {
+  await boss(); const cms = (m, p, b) => chief.call(m, `/api/admin/cms${p}`, b); const items = async () => (await w.call('GET', '/api/content', undefined, SITE)).json.items; const iso = (t) => new Date(t).toISOString();
+  const a = (await cms('POST', '', { kind: 'announcement', slug: 'eid', body: piece({ title: { en: 'Eid', ar: 'العيد' } }) })).json; const r = await cms('PUT', `/${a.id}/publish`, { when: iso(w.time.now + 3_600_000), until: iso(w.time.now + 2 * 3_600_000) }); assert.equal(r.json.state, 'scheduled'); assert.equal((await items()).length, 0);
+  w.time.now += 3_600_000 + 1000; const [now] = await items(); assert.equal(now.title, 'Eid'); assert.match(now.html, /<p>/); w.time.now += 3_600_000; assert.equal((await items()).length, 0, 'it has ended'); assert.equal((await cms('PUT', `/${a.id}/publish`, { until: iso(w.time.now - 1) })).status, 400);
+  // A new version of something public waits, while the old one stays.
+  await boss(); const f = (await cms('POST', '', { kind: 'faq', slug: 'what', body: piece({ title: { en: 'One', ar: '' }, text: { en: 'Yes.', ar: '' } }) })).json; await cms('PUT', `/${f.id}/publish`, {}); await cms('PUT', `/${f.id}`, { version: 1, body: piece({ title: { en: 'Two', ar: '' }, text: { en: 'No.', ar: '' } }) }); await cms('PUT', `/${f.id}/publish`, { when: iso(w.time.now + 7_200_000) }); assert.equal((await items())[0].title, 'One'); w.time.now += 7_200_001; assert.equal((await items())[0].title, 'Two'); assert.equal((await w.call('GET', '/api/content?lang=ar', undefined, SITE)).json.items[0].lang, 'en', 'a missing language is named, not hidden');
+  await boss();
+  for (const bad of [{ title: { en: '' } }, piece({ text: { en: '{{q:2:999}}' } }), piece({ text: { en: '{{h:1}}' } }), piece({ text: { en: '[x](javascript:alert(1))' } }), piece({ text: { en: '[x](//evil.example)' } }), piece({ text: { en: '{{typed by hand}}' } }), piece({ link: 'http://example.com' }), piece({ title: { en: '', ar: 'ع' }, text: { en: 'x' } }), piece({ review: { name: 'A' } })]) assert.equal((await cms('POST', '', { kind: 'lesson', slug: 'bad', body: bad })).status, 400, JSON.stringify(bad).slice(0, 90));
+  assert.equal((await cms('POST', '', { kind: 'sermon', slug: 'x', body: piece() })).status, 400); assert.equal((await cms('POST', '', { kind: 'plan', slug: 'gold', body: piece() })).status, 400); const x = (await cms('POST', '/preview', { kind: 'lesson', body: piece({ text: { en: '<img src=x onerror=alert(1)> **ok**' } }) })).json.en; assert.ok(!x.includes('<img') && x.includes('<strong>ok</strong>')); assert.ok((await cms('GET', '')).json.originals.length > 20); assert.ok((await cms('GET', '/original/' + (await cms('GET', '')).json.originals[0].slug)).json.text.en.length > 100);
+});
+test('each administrator role reaches its own part and nothing else', async () => {
+  const roles = { editor: { cms: 200, rules: 403, members: 403, billing: 403, help: 403, settings: 403 }, membership: { cms: 403, rules: 200, members: 200, billing: 200, help: 403, settings: 403 }, support: { cms: 403, rules: 403, members: 200, billing: 403, help: 200, settings: 403 }, member: { cms: 403, rules: 403, members: 403, billing: 403, help: 403, settings: 403 } };
+  for (const [role, paths] of Object.entries(roles)) { const email = `${role}@staff.example`; const m = await w.enter(email); await boss(); await chief.call('PUT', `/api/admin/members/${m.id}/role`, { role }); const me = await w.enter(email); for (const [p, s] of Object.entries(paths)) assert.equal((await me.call('GET', `/api/admin/${p}`)).status, s, `${role} ${p}`); assert.equal((await me.call('PUT', `/api/admin/members/${chief.id}/role`, { role: 'member' })).status, 403); assert.equal((await me.call('PUT', `/api/admin/members/${me.id}/plan`, { plan: 'family', days: 9 })).status, role === 'membership' ? 400 : 403, 'nobody gives themselves a plan'); }
+  const m = await w.enter('membership@staff.example'); assert.equal((await m.call('PUT', '/api/admin/rules', { trial: { days: 8 } })).status, 200); assert.equal((await m.call('PUT', '/api/admin/rules', { notice: { on: true, en: 'a', ar: 'b' } })).status, 403); assert.equal((await m.call('GET', '/api/admin/rules')).json.switches, undefined); await rules({ trial: { days: 7 } });
+});
+test('a change on one device reaches the other by itself, and says only that something changed', async () => {
+  const phone = await w.enter('two@example.com'); const laptop = await w.enter('two@example.com'); const stranger = await w.enter('else@example.com'); assert.equal((await w.call('GET', '/api/account/live', undefined, SITE)).status, 401);
+  const hear = async (m) => { const stop = new AbortController(); const r = await fetch(`${w.server.url}/api/account/live`, { headers: m.h, signal: stop.signal }); assert.equal(r.status, 200); const got = []; (async () => { const d = new TextDecoder(); try { for await (const c of r.body) got.push(...d.decode(c).split('\n').filter(Boolean).map((x) => JSON.parse(x).type)); } catch { /* stopped */ } })(); return { got, stop: () => stop.abort() }; };
+  const l = await hear(laptop); const p = await hear(phone); const s = await hear(stranger); await phone.call('PUT', '/api/account/progress', { data: { bookmarks: ['2:255'] } }); await w.settled();
+  assert.deepEqual(l.got, ['hello', 'progress']); assert.deepEqual(p.got, ['hello'], 'the device that wrote it knows already'); assert.deepEqual(s.got, ['hello'], 'nobody else hears it');
+  await laptop.call('POST', '/api/account/trial', yes); await w.settled(); assert.deepEqual(p.got, ['hello', 'account']); for (const x of [l, p, s]) x.stop();
+});
+test('the progress report counts what is there and judges nothing', () => {
+  const today = '2026-12-31'; const r = insights({ plan: { from: 1, to: 604, done: 80, log: { '2026-12-10': 20, '2026-12-17': 20, '2026-12-24': 16, '2026-12-30': 4, bad: 9 } }, khatm: [{ end: 'x', log: { '2026-10-20': 10 } }], hifz: { items: [{ s: 67, a: 1, b: 5, step: 0, due: '2026-12-31', log: [['2026-12-30', 'new'], ['2026-12-31', 'again'], ['2026-12-31', 'again']] }] }, prayers: { '2026-12-30': { fajr: true, dhuhr: false, asr: true } }, learn: { 1: true, 2: true } }, today);
+  assert.equal(r.reading.weeks.length, 12); assert.equal(r.reading.total, 70); assert.equal(r.reading.weeks.at(-1).n, 4); assert.equal(r.reading.perDay, 2); assert.equal(r.reading.finish, '2027-09-19'); assert.deepEqual(r.memorising.load.filter((d) => d.passages).map((d) => d.day), ['2026-12-31', '2027-01-03', '2027-01-10']); assert.equal(r.memorising.hard[0].again, 2); assert.equal(r.prayers.at(-1).n, 2); assert.equal(r.learning.introduction, 2);
+  for (const odd of [{}, { plan: 5, khatm: {}, hifz: [], prayers: 'x' }, { plan: { log: null }, hifz: { items: [null, {}] } }]) assert.ok(insights(odd, today).reading, 'an odd record breaks nothing');
+});

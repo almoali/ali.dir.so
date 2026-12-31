@@ -22,6 +22,6 @@ export async function start({ env = {}, guide = createGuide({ gemini: null, libr
   const form = (path, params, headers) => call('POST', path, params.toString(), { ...headers, 'content-type': 'application/x-www-form-urlencoded' });
   const close = () => { open.delete(close); return new Promise((ok) => { server.closeAllConnections(); server.close(ok); }); };
   open.add(close);
-  return { url, call, form, close };
+  return { url, app, call, form, close };
 }
 export const events = (text) => text.trim().split('\n').map((l) => JSON.parse(l));

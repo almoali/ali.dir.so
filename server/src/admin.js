@@ -6,10 +6,10 @@ import express from 'express';
 import { PublicError, invalid } from './errors.js';
 
 const CONTENT = new URL('../data/content.json', import.meta.url);
-const MAY = { overview: ['support', 'editor', 'admin'], members: ['support', 'admin'], help: ['support', 'admin'], content: ['editor', 'admin'], usage: ['admin'], settings: ['admin'], billing: ['admin'], problems: ['admin'], roles: ['admin'], audit: ['admin'] };
+const MAY = { overview: ['support', 'editor', 'membership', 'admin'], members: ['support', 'membership', 'admin'], help: ['support', 'admin'], content: ['editor', 'admin'], usage: ['admin'], settings: ['admin'], billing: ['membership', 'admin'], plans: ['membership', 'admin'], problems: ['admin'], roles: ['admin'], audit: ['admin'] };
 const FRESH = 12 * 3_600_000; // an admin sign-in lasts half a day
 
-export function createAdmin({ accounts, billing, family, support, oidc, usage, config, features, open, flip, signedIn, limiter, controls, now = () => Date.now() }) {
+export function createAdmin({ accounts, billing, family, support, oidc, usage, config, rules, trial, content, features, open, flip, signedIn, limiter, controls, now = () => Date.now() }) {
   const api = express.Router(); const body = express.json({ limit: '4kb' });
   const may = (what) => (req, _, next) => {
     const s = req.session;
@@ -31,11 +31,11 @@ export function createAdmin({ accounts, billing, family, support, oidc, usage, c
   api.get('/members/:id', may('members'), async (req, res) => {
     const m = await accounts.member(id(req)); if (!m) throw new PublicError(404, 'not_found', 'That member was not found.'); const paid = await billing.mine(m.id); const f = await family.of(m.id);
     await accounts.record(req.session.email, 'member opened', `member ${m.id}`);
-    res.json({ ...m, membership: paid.access, subscription: paid.subscription, payments: MAY.billing.includes(req.session.role) ? paid.payments.slice(0, 12) : [], ways: (await accounts.identities(m.id)).map((i) => i.provider), devices: (await accounts.devices(m.id)).length, seats: f.seats.length });
+    res.json({ ...m, membership: paid.access, subscription: paid.subscription, payments: MAY.billing.includes(req.session.role) ? paid.payments.slice(0, 12) : [], ways: (await accounts.identities(m.id)).map((i) => i.provider), devices: (await accounts.devices(m.id)).length, seats: f.seats.length, trial: await trial.of(m.id) });
   });
   api.post('/members/:id/refresh', may('billing'), async (req, res) => { await billing.refresh(id(req)); await accounts.record(req.session.email, 'membership checked', `member ${req.params.id}`); res.json({ ok: true }); });
   api.put('/members/:id/role', may('roles'), body, async (req, res) => { const role = req.body?.role; await accounts.setRole(notSelf(req), role); await accounts.record(req.session.email, 'role', `member ${req.params.id} is now ${role}`); res.json({ ok: true }); });
-  api.put('/members/:id/plan', may('roles'), body, async (req, res) => { const plan = req.body?.plan; await accounts.grant(notSelf(req), plan, req.body?.days); await accounts.record(req.session.email, 'plan', `member ${req.params.id} was given ${plan}`); res.json({ ok: true }); });
+  api.put('/members/:id/plan', may('plans'), body, async (req, res) => { const plan = req.body?.plan; await accounts.grant(notSelf(req), plan, req.body?.days); await accounts.record(req.session.email, 'plan', `member ${req.params.id} was given ${plan}`); res.json({ ok: true }); });
   api.get('/content', may('content'), (_, res) => res.json(JSON.parse(readFileSync(CONTENT, 'utf8'))));
   api.get('/usage', may('usage'), async (req, res) => { const n = Math.min(90, Math.max(1, Number(req.query.days) || 30)); res.json({ days: await usage.days(n), kept: usage.kept, prices: config.prices }); });
   api.get('/settings', may('settings'), (_, res) => res.json({ switches: { registration: open().registration, selling: open().sellingSwitch }, guide: { ...controls.now(), ceiling: config.limits.totalDay, perVisitorDay: config.limits.perVisitorDay, models: { answer: config.gemini.answerModel, planner: config.gemini.plannerModel, fallback: config.gemini.fallbackModel }, keySet: !!config.gemini.key } }));
@@ -47,6 +47,24 @@ export function createAdmin({ accounts, billing, family, support, oidc, usage, c
     await controls.set(next); await accounts.record(req.session.email, 'guide settings', Object.entries(next).map(([k, v]) => `${k}: ${v}`).join(', ')); res.json({ ok: true, guide: controls.now() });
   });
   api.put('/switches', may('settings'), body, async (req, res) => { const next = {}; for (const k of ['registration', 'selling']) if (req.body?.[k] !== undefined) { if (typeof req.body[k] !== 'boolean') throw invalid('That setting could not be read.'); next[k] = req.body[k]; } if (!Object.keys(next).length) throw invalid('Nothing was changed.'); await flip(next); await accounts.record(req.session.email, 'switches', Object.entries(next).map(([k, v]) => `${k}: ${v}`).join(', ')); res.json({ ok: true, open: open() }); });
+
+  // ---- Plans, the trial, switches, notices and app versions
+  const PLANS_ONLY = ['plans', 'guide', 'seats', 'trial'];
+  api.get('/rules', may('plans'), (req, res) => { const v = rules.view(); res.json(req.session.role === 'admin' ? v : Object.fromEntries(['essential', 'extras', ...PLANS_ONLY].map((k) => [k, v[k]]))); });
+  api.put('/rules', may('plans'), body, async (req, res) => { const b = req.body ?? {}; if (req.session.role !== 'admin' && Object.keys(b).some((k) => !PLANS_ONLY.includes(k))) throw new PublicError(403, 'forbidden', 'This part is for the administration.'); const said = await rules.change(b); await accounts.record(req.session.email, 'rules', said.slice(0, 500)); res.json({ ok: true, rules: rules.view() }); });
+
+  // ---- The content system. `text` takes a whole article in two languages.
+  const text = express.json({ limit: '400kb' }); const log = (req, what, c, more = '') => accounts.record(req.session.email, `content ${what}`, `${c.kind} ${c.slug}${more}`);
+  api.get('/cms', may('content'), async (_, res) => res.json({ kinds: Object.entries(content.kinds).map(([key, k]) => ({ key, label: k.label, items: !!k.items, ends: !!k.ends, slugs: k.slugs ?? null })), rows: await content.list(), originals: content.originals() }));
+  api.get('/cms/original/:slug', may('content'), (req, res) => res.json(content.original(req.params.slug)));
+  api.post('/cms/preview', may('content'), text, (req, res) => res.json(content.preview(req.body?.kind, req.body?.body)));
+  api.post('/cms', may('content'), text, async (req, res) => { const { kind, slug, position, body: b } = req.body ?? {}; const c = await content.save({ kind, slug, position, body: b }, req.session.email); await log(req, 'created', c); res.json(c); });
+  api.get('/cms/:id', may('content'), async (req, res) => res.json(await content.get(id(req))));
+  api.put('/cms/:id', may('content'), text, async (req, res) => { const { position, version, body: b } = req.body ?? {}; const c = await content.save({ id: id(req), position, version, body: b }, req.session.email); await log(req, 'saved', c, `, version ${c.version}`); res.json(c); });
+  api.put('/cms/:id/publish', may('content'), body, async (req, res) => { const c = await content.publish(id(req), { when: req.body?.when, until: req.body?.until }); await log(req, c.state === 'scheduled' ? 'scheduled' : 'published', c, `, version ${c.version}`); res.json(c); });
+  api.put('/cms/:id/unpublish', may('content'), async (req, res) => { const c = await content.unpublish(id(req)); await log(req, 'taken off', c); res.json(c); });
+  api.put('/cms/:id/restore', may('content'), body, async (req, res) => { const c = await content.restore(id(req), Number(req.body?.version), req.session.email); await log(req, 'restored', c, `, from version ${Number(req.body?.version)}`); res.json(c); });
+  api.delete('/cms/:id', may('content'), async (req, res) => { const c = await content.remove(id(req)); await log(req, 'deleted', c); res.json({ ok: true }); });
 
   api.get('/billing', may('billing'), async (_, res) => res.json({ prices: await billing.priceList(), report: await billing.report(), open: open() }));
   api.put('/billing/price', may('billing'), body, async (req, res) => { const b = req.body ?? {}; await billing.setPrice({ plan: b.plan, period: b.period, amount: b.amount, product: b.product, active: b.active }); await accounts.record(req.session.email, 'price', `${b.plan} each ${b.period}: ${b.amount / 100} GBP, ${b.active === false ? 'not offered' : 'offered'}`); res.json({ ok: true }); });

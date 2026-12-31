@@ -19,7 +19,7 @@ const hook = (type, data, o) => w.call('POST', '/api/webhooks/payments', ...mess
 const plan = async (who) => (await who.call('GET', '/api/account')).json.plan;
 
 test('the plans page reads prices and real benefits from the server', async () => {
-  const { json } = await w.call('GET', '/api/plans', undefined, SITE); assert.equal(json.open, true); assert.deepEqual(json.plans.map((p) => [p.plan, p.prices[0]?.amount, p.benefits]), [['free', undefined, []], ['plus', 499, ['guide_more_questions']], ['family', 999, ['guide_more_questions', 'family_seats']]]); assert.deepEqual(json.guide, { free: 30, member: 60 });
+  const { json } = await w.call('GET', '/api/plans', undefined, SITE); assert.equal(json.open, true); assert.deepEqual(json.plans.map((p) => [p.plan, p.prices[0]?.amount, p.benefits]), [['free', undefined, []], ['plus', 499, ['guide_more_questions', 'insights', 'similar_verses_all']], ['family', 999, ['guide_more_questions', 'insights', 'similar_verses_all', 'family_seats']]]); assert.deepEqual(json.guide, { free: 30, member: 60 });
 });
 test('starting a payment gives nothing; only the provider’s confirmation does', async () => {
   const a = await w.enter('buyer@example.com'); assert.equal((await w.call('POST', '/api/account/membership/checkout', { plan: 'plus', period: 'month' }, SITE)).status, 401); const r = await a.call('POST', '/api/account/membership/checkout', { plan: 'plus', period: 'month', amount: 1, user: 'x' }); assert.match(r.json.url, /^https:\/\/sandbox\.polar\.sh\//); const sent = polar.asked.findLast((x) => x.path === '/v1/checkouts/').b; assert.equal(sent.external_customer_id, a.id); assert.deepEqual(sent.products, ['prod_plus_month']);

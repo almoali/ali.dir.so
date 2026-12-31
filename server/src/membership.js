@@ -1,6 +1,6 @@
 // Which plan someone has right now. This is the only place that decides it, and every service asks here.
-// It comes from what the payment provider confirmed, from a seat in someone's family plan, or from an
-// administrator. Nothing the browser says is used.
+// It comes from what the payment provider confirmed, from a seat in someone's family plan, from a
+// trial, or from an administrator. Nothing the browser says is used.
 import { PLANS } from './plans.js';
 
 const DAY = 864e5;
@@ -16,13 +16,14 @@ export function until(s) {
 }
 const SOURCES = `
 SELECT 'granted' AS via, plan, expires_at, NULL AS status, NULL::timestamptz AS period_end, false AS cancel_at_end, NULL::timestamptz AS past_due_at FROM entitlements WHERE user_id = $1
+UNION ALL SELECT 'trial', plan, coalesce(ended_at, ends_at), NULL, NULL, false, NULL FROM trials WHERE user_id = $1
 UNION ALL SELECT 'subscription', plan, NULL, status, period_end, cancel_at_end, past_due_at FROM subscriptions WHERE user_id = $1`;
 
 export function createMembership({ db, now = () => Date.now() }) {
   async function own(user) {
     let best = { plan: 'free', via: null, until: null };
     for (const r of (await db.query(SOURCES, [user])).rows) {
-      const end = r.via === 'granted' ? (r.expires_at ? ms(r.expires_at) : Infinity) : until(r); if (!PLANS.includes(r.plan) || end <= now()) continue;
+      const end = r.via !== 'subscription' ? (r.expires_at ? ms(r.expires_at) : Infinity) : until(r); if (!PLANS.includes(r.plan) || end <= now()) continue;
       if (PLANS.indexOf(r.plan) > PLANS.indexOf(best.plan) || (r.plan === best.plan && end > (best.until ?? Infinity))) best = { plan: r.plan, via: r.via, until: Number.isFinite(end) ? end : null };
     }
     return best;

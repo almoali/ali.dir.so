@@ -24,4 +24,6 @@ if (config.accounts.databaseUrl && mailer && (config.accounts.secret?.length ?? 
 const guide = createGuide({ gemini: createGemini(config.gemini), log });
 const app = await createApp({ config, guide, mailer, accounts, usage, payments: createPolar(config.payments), log });
 const server = app.listen(config.port, () => log({ listening: config.port, guide: guide.enabled, mail: !!mailer, accounts: !!accounts, payments: accounts && config.payments.open ? (config.payments.sandbox ? 'test mode' : 'on') : 'off' }));
+// Reminders that people asked for. Safe on several servers at once: each one is claimed before it is sent.
+const chores = () => Promise.resolve(app.locals.jobs.reminders()).catch((e) => log({ error: 'reminders', name: e?.name })); chores(); setInterval(chores, 5 * 60_000).unref();
 process.on('SIGTERM', () => { server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); });

@@ -1,7 +1,7 @@
 // Daily totals only: how many questions, tokens and emails. Never who, and never what was asked.
 import { migrate } from './db.js';
 
-export const KINDS = ['guide_questions', 'guide_questions_members', 'guide_answers', 'guide_failures', 'tokens_in', 'tokens_out', 'private_questions', 'contact_messages', 'mail_failures', 'accounts_created', 'accounts_deleted', 'sign_ins', 'sign_in_failures'];
+export const KINDS = ['guide_questions', 'guide_questions_members', 'guide_answers', 'guide_failures', 'tokens_in', 'tokens_out', 'private_questions', 'contact_messages', 'mail_failures', 'accounts_created', 'accounts_deleted', 'sign_ins', 'sign_in_failures', 'trials_started'];
 const keyOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 export async function createUsage({ db = null, prices = { in: 0, out: 0 }, now = () => Date.now(), log = () => {} } = {}) {

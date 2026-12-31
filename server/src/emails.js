@@ -1,6 +1,7 @@
 // The emails about an account, in English and Arabic. Each is a list of short paragraphs, and at most
 // one code and one link. Nothing in them says what someone reads, asks or records here.
 const SITE = 'https://ali.dir.so';
+const date = (v, lang) => new Date(v).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const TEXT = {
   en: {
     code: (v) => ({ subject: `${v.code} is your A.D.S Islam code`, lines: ['Your code is:', { code: v.code }, 'It works for ten minutes. Never share it: we will not ask you for it.', v.exists ? 'There is already an account with this address, so the code signs you in to it.' : null, 'If you did not ask for it, you can ignore this email.'] }),
@@ -12,6 +13,8 @@ const TEXT = {
     moved: (v) => ({ subject: 'Your A.D.S Islam address was changed', lines: [`Your account now uses this address: ${v.masked}`, 'Other devices were signed out. If this was not you, reply to this email straight away.'] }),
     linked: (v) => ({ subject: `${v.provider} was connected to your A.D.S Islam account`, lines: [`You can now sign in with ${v.provider}.`, 'If this was not you, open Account and settings, disconnect it, and sign out other devices.'] }),
     invite: (v) => ({ subject: 'An invitation to A.D.S Family', lines: [`${v.from} invited you to join their A.D.S Family membership.`, 'You keep an account of your own. They can see your name and email address, and nothing you read, ask, save or record.', { link: v.link, label: 'See the invitation' }, 'The link works for 14 days. If you do not know this person, ignore this email.'] }),
+    trialSoon: (v) => ({ subject: `Your A.D.S Plus trial ends on ${date(v.ends, 'en')}`, lines: [`Your free trial of A.D.S Plus ends on ${date(v.ends, 'en')}.`, 'Nothing will be charged and nothing renews. Your account goes back to the free plan, and your notes, bookmarks, progress and conversations all stay.', 'If you would like to keep A.D.S Plus, you can choose it here:', { link: v.link, label: 'See the plans' }, 'You asked for this reminder when you started the trial. You can turn it off under Account and settings.'] }),
+    trialOver: (v) => ({ subject: 'Your A.D.S Plus trial has ended', lines: ['Your free trial of A.D.S Plus has ended, and your account is on the free plan again. Nothing was charged.', 'Everything you saved is still there. Prayer times, the Quran, duas and your records work as before.', { link: v.link, label: 'See the plans' }, 'You asked for this reminder when you started the trial. There will be no more of them.'] }),
   },
   ar: {
     code: (v) => ({ subject: `${v.code} هو رمزك في A.D.S Islam`, lines: ['رمزك هو:', { code: v.code }, 'يعمل عشر دقائق. لا تشاركه مع أحد، فلن نطلبه منك أبدًا.', v.exists ? 'يوجد حساب بهذا العنوان من قبل، ولذلك يُدخلك الرمز إليه.' : null, 'إن لم تطلب هذا الرمز فتجاهل هذه الرسالة.'] }),
@@ -23,6 +26,8 @@ const TEXT = {
     moved: (v) => ({ subject: 'تغيّر عنوان بريدك في A.D.S Islam', lines: [`يستعمل حسابك الآن هذا العنوان: ${v.masked}`, 'سُجّل الخروج من الأجهزة الأخرى. إن لم تكن أنت من غيّره، فردّ على هذه الرسالة فورًا.'] }),
     linked: (v) => ({ subject: `رُبط ${v.provider} بحسابك في A.D.S Islam`, lines: [`يمكنك الآن تسجيل الدخول باستخدام ${v.provider}.`, 'إن لم تكن أنت من فعل ذلك، فافتح «الحساب والإعدادات» وافصله، ثم سجّل الخروج من الأجهزة الأخرى.'] }),
     invite: (v) => ({ subject: 'دعوة إلى عضوية A.D.S Family', lines: [`دعاك ${v.from} إلى الانضمام إلى عضوية A.D.S Family.`, 'يبقى لك حسابك الخاص. ويرى صاحب الدعوة اسمك وعنوان بريدك فقط، ولا يرى شيئًا مما تقرؤه أو تسأل عنه أو تحفظه أو تسجّله.', { link: v.link, label: 'عرض الدعوة' }, 'يعمل الرابط ١٤ يومًا. إن كنت لا تعرف هذا الشخص فتجاهل هذه الرسالة.'] }),
+    trialSoon: (v) => ({ subject: `تنتهي تجربة A.D.S Plus يوم ${date(v.ends, 'ar')}`, lines: [`تنتهي تجربتك المجانية لعضوية A.D.S Plus يوم ${date(v.ends, 'ar')}.`, 'لن يُخصم منك شيء، ولا يتجدد شيء تلقائيًا. يعود حسابك إلى الخطة المجانية، وتبقى ملاحظاتك وعلاماتك وتقدمك ومحادثاتك كلها.', 'إن أردت الاستمرار في A.D.S Plus فيمكنك اختيارها هنا:', { link: v.link, label: 'عرض الخطط' }, 'طلبت هذا التذكير عند بدء التجربة. ويمكنك إيقافه من «الحساب والإعدادات».'] }),
+    trialOver: (v) => ({ subject: 'انتهت تجربتك لعضوية A.D.S Plus', lines: ['انتهت تجربتك المجانية لعضوية A.D.S Plus، وعاد حسابك إلى الخطة المجانية. لم يُخصم منك شيء.', 'كل ما حفظته ما زال موجودًا. وتعمل مواقيت الصلاة والقرآن والأدعية وسجلاتك كما كانت.', { link: v.link, label: 'عرض الخطط' }, 'طلبت هذا التذكير عند بدء التجربة. ولن تصلك تذكيرات أخرى بشأنها.'] }),
   },
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

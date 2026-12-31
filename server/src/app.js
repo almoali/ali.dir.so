@@ -11,9 +11,12 @@ import { createBilling } from './billing/billing.js';
 import { createConversations } from './conversations.js';
 import { createFamily } from './family.js';
 import { createOidc } from './oidc.js';
-import { allowed, guideLimit } from './plans.js';
+import { createLive } from './live.js';
+import { createRules } from './rules.js';
 import { accountRoutes, outsideRoutes } from './routes/account.js';
+import { publicRoutes } from './routes/public.js';
 import { createSupport } from './support.js';
+import { createTrial } from './trial.js';
 import { createUsage } from './usage.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -39,14 +42,17 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
   let switches = accounts ? (await accounts.settings()).switches ?? {} : {};
   const open = () => ({ registration: switches.registration !== false, selling: config.payments.open && switches.selling !== false, sellingSwitch: switches.selling !== false });
   const flip = async (o) => { switches = { ...switches, ...o }; await accounts.set('switches', switches); };
+  const rules = createRules({ saved: accounts ? (await accounts.settings()).rules : {}, limits: config.limits, save: (v) => { if (!accounts) throw unavailable('There is no database to keep this in.'); return accounts.set('rules', v); } });
   const note = (kind, detail) => { accounts?.note(kind, detail).catch((e) => log({ error: 'events', name: e?.name })); };
-  const now = accounts?.now ?? Date.now; const parts = { accounts, mailer, site: config.site, contact: config.mail.to, now };
-  const conversations = accounts && createConversations(parts); const family = accounts && createFamily(parts); const support = accounts && createSupport(parts);
-  const billing = accounts && createBilling({ accounts, provider: payments, allowedToSell: () => open().selling, limits: config.limits, now });
+  const now = accounts?.now ?? Date.now; const parts = { accounts, mailer, rules, site: config.site, contact: config.mail.to, now };
+  const conversations = accounts && createConversations(parts); const family = accounts && createFamily(parts); const support = accounts && createSupport(parts); const trial = accounts && createTrial(parts); const live = createLive();
+  // Loaded only with a database: it holds the whole library, so that verses in a text can be filled in.
+  const content = accounts && (await import('./content.js')).createContent({ db: accounts.db, now });
+  const billing = accounts && createBilling({ accounts, provider: payments, allowedToSell: () => open().selling, rules, changed: (user) => live.tell(user, 'account'), now });
   const oidc = accounts && createOidc({ settings: config, accounts, base: config.base, sites: [...config.origins, ...(config.base ? [config.base] : [])], insecure: config.insecureProvider === true, now });
   const features = () => ({ guide: guide.enabled && !controls.now().paused, questions: !!mailer, contact: !!mailer, accounts: !!accounts });
   const app = express();
-  app.disable('x-powered-by'); app.set('trust proxy', config.onRender ? 1 : false);
+  app.disable('x-powered-by'); app.locals.jobs = { reminders: () => trial?.tell() ?? 0 }; app.set('trust proxy', config.onRender ? 1 : false);
   // Render sits behind Cloudflare, which sets this header itself, so a visitor cannot forge it there.
   const ip = (req) => ipKeyGenerator((config.onRender && req.get('cf-connecting-ip')) || req.ip || '0.0.0.0');
 
@@ -64,7 +70,7 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
   api.use((req, res, next) => {
     const origin = req.get('origin'); res.vary('Origin'); res.set('cache-control', 'no-store');
     const own = origin && origin === `${req.protocol}://${req.get('host')}`;
-    if (origin && !own && !config.origins.includes(origin)) return next(new PublicError(403, 'origin', 'This website is not allowed to use this service.'));
+    if (origin && !own && ![...config.origins, ...config.appOrigins].includes(origin)) return next(new PublicError(403, 'origin', 'This website is not allowed to use this service.'));
     if (origin) res.set({ 'access-control-allow-origin': origin, 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET, POST, PUT, DELETE', 'access-control-max-age': '86400' });
     if (req.method === 'OPTIONS') return res.sendStatus(204);
     return next();
@@ -80,9 +86,9 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
 
   // ---- A.D.S Guide
   let running = 0;
-  const member = (req) => allowed(req.session?.plan, 'guide_more_questions');
+  const member = (req) => rules.allowed(req.session?.plan, 'guide_more_questions');
   // A visitor is counted by address. Someone whose plan includes more questions is counted by account.
-  const perDay = limiter(24 * HOUR, (req) => guideLimit(req.session?.plan ?? 'free', config.limits), 'You have reached today’s limit for the Guide. Please come back tomorrow. The library and search are still open.', { keyGenerator: (req) => (member(req) ? `member:${req.session.id}` : ip(req)) });
+  const perDay = limiter(24 * HOUR, (req) => rules.guideLimit(req.session?.plan ?? 'free'), 'You have reached today’s limit for the Guide. Please come back tomorrow. The library and search are still open.', { keyGenerator: (req) => (member(req) ? `member:${req.session.id}` : ip(req)) });
   api.post('/guide',
     limiter(60_000, config.limits.perMinute, 'That is a lot of questions at once. Please wait a minute and try again.'),
     body,
@@ -113,7 +119,7 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
         const answer = await guide.ask({ question: req.question, history: req.history }, { stage: (stage, detail) => send({ type: 'stage', stage, ...(detail ? { detail } : {}) }), signal: gone.signal, spent: (u) => { usage.add('tokens_in', u?.total_input_tokens ?? 0); usage.add('tokens_out', (u?.total_output_tokens ?? 0) + (u?.total_thought_tokens ?? 0)); } });
         // If saving fails the answer still arrives, and the page says that it was not saved.
         let saved; if (req.save && !gone.signal.aborted) saved = await conversations.add(req.session.id, req.conversation, req.question, answer).catch((e) => { if (!(e instanceof PublicError)) { log({ error: 'saving a conversation', name: e?.name }); note('server', 'a conversation could not be saved'); } return { failed: e instanceof PublicError ? e.message : 'This answer could not be saved in your account.' }; });
-        usage.add('guide_answers'); send({ type: 'answer', answer, remaining: req.rateLimit?.remaining, ...(saved?.failed ? { notSaved: saved.failed } : saved ? { conversation: saved.conversation, id: saved.messages[1].id } : {}) });
+        usage.add('guide_answers'); if (saved && !saved.failed) live.tell(req.session.id, 'conversations', req.session.sid); send({ type: 'answer', answer, remaining: req.rateLimit?.remaining, ...(saved?.failed ? { notSaved: saved.failed } : saved ? { conversation: saved.conversation, id: saved.messages[1].id } : {}) });
       } catch (e) {
         if (!gone.signal.aborted) { usage.add('guide_failures'); if (!(e instanceof PublicError)) { log({ error: 'guide', name: e?.name, status: e?.status }); note('guide', `${e?.name ?? 'Error'} ${e?.status ?? ''}`.trim()); } send({ type: 'error', error: e instanceof PublicError ? { code: e.code, message: e.message } : { code: 'server', message: 'The Guide could not answer just now.' } }); }
       } finally { running--; res.end(); }
@@ -143,10 +149,13 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
     await deliver({ subject: `A.D.S Islam website: ${topic}`, replyTo: email, text: [`Submitted: ${new Date().toUTCString()}`, `From: ${name || 'no name given'} <${email}>`, `Topic: ${topic}`, '', message].join('\n') }, res, 'contact_messages');
   });
 
+  // ---- Switches, notices and content
+  publicRoutes({ api, accounts, rules, content, limiter, token });
+
   // ---- Optional accounts
   if (accounts) {
-    accountRoutes({ api, accounts, conversations, billing, family, support, oidc, usage, config, limiter, body, str, signedIn, token, siteOf, open, note, mailer, log });
-    api.use('/admin', createAdmin({ accounts, billing, family, support, oidc, usage, config, features, open, flip, signedIn, controls, now, limiter: limiter(60_000, 60, 'Please wait a moment.') }));
+    accountRoutes({ api, accounts, conversations, billing, family, support, oidc, usage, rules, trial, live, limiter, body, str, signedIn, token, siteOf, open, note, mailer, log });
+    api.use('/admin', createAdmin({ accounts, billing, family, support, oidc, usage, config, rules, trial, content, features, open, flip, signedIn, controls, now, limiter: limiter(60_000, 60, 'Please wait a moment.') }));
   }
   api.use((_, __, next) => next(new PublicError(404, 'not_found', 'There is nothing at this address.')));
   app.use('/api', api);

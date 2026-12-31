@@ -4,14 +4,14 @@
 import { tx } from '../db.js';
 import { PublicError, invalid, unavailable } from '../errors.js';
 import { until } from '../membership.js';
-import { FAMILY_SEATS, PERIODS, PLANS, extrasOf } from '../plans.js';
+import { PERIODS, PLANS } from '../plans.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIVE = ['active', 'trialing', 'past_due'];
 const iso = (v) => (v ? new Date(v).toISOString() : null);
 
 /** `allowedToSell` is the owner's switch in the server's settings. In the provider's test mode only administrators can buy. */
-export function createBilling({ accounts, provider = null, allowedToSell = false, limits, now = () => Date.now() }) {
+export function createBilling({ accounts, provider = null, allowedToSell = false, rules, changed = () => {}, now = () => Date.now() }) {
   const { db } = accounts; const at = (ms) => new Date(ms).toISOString(); const one = async (sql, p) => (await db.query(sql, p)).rows[0];
   const prices = async () => (await db.query('SELECT plan, period, amount, currency, product, active FROM prices ORDER BY amount', [])).rows.filter((p) => PLANS.includes(p.plan) && PERIODS.includes(p.period));
   const need = () => { if (!provider) throw unavailable('Memberships cannot be bought yet.'); return provider; };
@@ -39,8 +39,8 @@ export function createBilling({ accounts, provider = null, allowedToSell = false
     /** Everything the plans page shows. Prices and benefits come from here, never from the page. */
     async offer(session) {
       const list = (await prices()).filter((p) => p.active);
-      return { open: canBuy(session) && list.some((p) => p.product), test: !!provider?.test && canBuy(session), seller: provider?.label ?? null, seats: FAMILY_SEATS, guide: { free: limits.perVisitorDay, member: limits.perMemberDay },
-        plans: PLANS.map((plan) => ({ plan, benefits: extrasOf(plan), prices: list.filter((p) => p.plan === plan).map((p) => ({ period: p.period, amount: p.amount, currency: p.currency, ready: !!p.product })) })) };
+      return { open: canBuy(session) && list.some((p) => p.product), test: !!provider?.test && canBuy(session), seller: provider?.label ?? null, seats: rules.seats(), guide: rules.guide(),
+        plans: PLANS.map((plan) => ({ plan, benefits: rules.extrasOf(plan), prices: list.filter((p) => p.plan === plan).map((p) => ({ period: p.period, amount: p.amount, currency: p.currency, ready: !!p.product })) })) };
     },
     async mine(user) {
       const all = (await db.query('SELECT * FROM subscriptions WHERE user_id = $1 ORDER BY changed_at DESC LIMIT 5', [user])).rows; const s = all.find((x) => until(x) > now()) ?? all[0] ?? null;
@@ -80,7 +80,7 @@ export function createBilling({ accounts, provider = null, allowedToSell = false
         if (!(await c.query('INSERT INTO webhook_events (id, provider, type, received_at, result) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING id', [e.id, provider.name, e.type, at(now()), ''])).rows.length) return 'duplicate';
         const kept = sub ? await keepSubscription(c, sub) : null; if (pay) await keepPayment(c, pay);
         const text = `${kept === 'unknown product' ? kept : result === 'nothing to do' && (kept || pay) ? 'done' : result}${e.dispute ? ' (dispute)' : ''}`; await c.query('UPDATE webhook_events SET result = $2 WHERE id = $1', [e.id, text]); return text;
-      });
+      }).then((text) => { const who = sub?.user ?? pay?.user; if (who) changed(who); return text; });
     },
 
     // ---- For administrators

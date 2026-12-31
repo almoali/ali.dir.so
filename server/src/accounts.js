@@ -15,7 +15,7 @@ import { createSeal } from './seal.js';
 
 const MINUTE = 60_000; const HOUR = 60 * MINUTE; const DAY = 24 * HOUR;
 export const MAX_PROGRESS = 786432; const MAILS_A_DAY = 10;
-export const ROLES = ['member', 'support', 'editor', 'admin'];
+export const ROLES = ['member', 'support', 'editor', 'membership', 'admin'];
 export const emailOk = (v) => typeof v === 'string' && v.length <= 200 && /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/.test(v);
 
 export const cleanName = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -66,6 +66,8 @@ export async function createAccounts({ db, mailer, secret, dataKeys = [], admins
   return {
     db,
     membership, sealed, now,
+    /** The same scrambled form every time, for recognising something without keeping it. */
+    scramble: hash,
     /** `why` is in, create or reset. The answer is always the same, so it never says whether an account exists. */
     async sendCode(raw, { why = 'in', lang = 'en' } = {}) {
       if (!emailOk(raw)) throw invalid('Enter an email address, for example name@example.com.');

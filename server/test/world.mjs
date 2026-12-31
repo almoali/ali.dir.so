@@ -24,5 +24,5 @@ export async function world({ env = {}, guide, payments, extra, port } = {}) {
     const h = sign(r.json.token); const id = (await db.query('SELECT id FROM users WHERE email = $1', [email])).rows[0].id; return { h, id, email, token: r.json.token, call: (m, p, b) => call(m, p, b, h) };
   }
   const settled = () => new Promise((ok) => { setTimeout(ok, 40); });
-  return { db, sent, mailer, time, now, accounts, usage, server, call, code, sign, enter, settled, async stop() { await server.close(); await db.close(); } };
+  return { db, sent, mailer, time, now, accounts, usage, server, app: server.app, call, code, sign, enter, settled, async stop() { await server.close(); await db.close(); } };
 }
