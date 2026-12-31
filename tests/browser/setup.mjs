@@ -3,7 +3,9 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { start, guideWith, plan, draft, library } from '../../server/test/helpers.mjs';
 
-export const { chromium, devices } = createRequire(import.meta.url)('playwright');
+const playwright = createRequire(import.meta.url)('playwright'); export const { devices } = playwright;
+/** Chrome's engine, or with ENGINE=webkit the one of Safari and of every browser on an iPhone. */
+export const safari = process.env.ENGINE === 'webkit'; export const engine = safari ? playwright.webkit : playwright.chromium;
 export const bukhari = (n) => `H${library.byNumber.get(`bukhari:${n}`)}`;
 export { plan, draft };
 export async function site({ p = plan(), a = draft(), mailer = null, accounts = null, env = {} } = {}) {

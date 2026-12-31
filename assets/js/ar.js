@@ -1,5 +1,5 @@
 // Written by scripts/build.mjs from src/ar. Do not edit here.
-export default {
+globalThis.ADS_AR = {
  "words": {
   "(optional)": "(اختياري)",
   ". Finished. Tap to start again": ". انتهى العدّ. اضغط للبدء من جديد",

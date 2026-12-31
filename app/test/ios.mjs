@@ -22,13 +22,16 @@ const app = {
   restart: () => app.start(),
 };
 soft(() => sim('boot')); execFileSync('xcrun', ['simctl', 'bootstatus', phone.udid, '-b'], { timeout: 400_000 }); console.log(`${phone.name}, ${Object.entries(JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', '-j'], { encoding: 'utf8' })).devices).find(([, l]) => l.some((d) => d.udid === phone.udid))?.[0].split('.').at(-1)}`);
-soft(() => sim('uninstall', [ID])); sim('install', [build]); soft(() => sim('privacy', ['grant', 'location', ID])); soft(() => sim('location', ['set', '51.5074,-0.1278'])); await app.start(); picture('01-start');
+soft(() => sim('uninstall', [ID])); sim('install', [build]); soft(() => sim('privacy', ['grant', 'location', ID])); soft(() => sim('location', ['set', '51.5074,-0.1278'])); 
+// The simulator asks whether a link from outside may open the app, and nobody can tap here. This answer is only for the simulator.
+soft(() => sim('spawn', ['defaults', 'write', 'com.apple.launchservices.schemeapproval', `com.apple.CoreSimulator.CoreSimulatorBridge-->${ID}`, '-string', ID]));
+await app.start(); picture('01-start');
 
 await check('nothing is set before the person asks for it', async () => { assert.equal((await app.do('arm', true)).state, 'off'); assert.equal((await app.do('pending')).n, 0); });
 await shared({ app, w, check, system: 'ios' }); picture('02-alerts');
 await check('no more alerts than an iPhone keeps', async () => { const p = await app.do('pending'); assert.ok(p.n <= 60 && p.n > 40, String(p.n)); return `${p.n} alerts`; });
 await check('the header lies below the clock and the camera', async () => { const i = await app.do('insets'); assert.ok(i.bar >= 40, JSON.stringify(i)); return i; });
-await check('an alert is really delivered with the app in the background', async () => { await app.go('/prayer#reminders'); await app.do('oneAt', 7, 9000, 'Delivered in the test'); sim('launch', ['com.apple.Preferences']); await nap(14_000); picture('03-background'); await app.start(); const l = await app.do('delivered'); assert.ok(l.includes('Delivered in the test'), JSON.stringify(l)); });
+await check('an alert comes at its time and not before, with the app in the background', async () => { await app.go('/prayer#reminders'); await app.do('oneAt', 7, 12_000, 'Delivered in the test'); await nap(3000); assert.ok(!(await app.do('delivered')).includes('Delivered in the test'), 'it came at once'); sim('launch', ['com.apple.Preferences']); await nap(14_000); picture('03-background'); await app.start(); const l = await app.do('delivered'); assert.ok(l.includes('Delivered in the test'), JSON.stringify(l)); });
 await check('alerts wait in the phone, not in the app: they are there after the app was closed', async () => { const a = await app.do('pending'); await app.restart(); await app.go('/prayer#reminders'); const b = await app.do('pending'); assert.equal(b.n, a.n); assert.equal(b.missing, 0); });
 await check('switched off: nothing is left', async () => { await app.do('alerts', false); assert.equal((await app.do('pending')).n, 0); });
 await check('the phone’s own place, to the nearest city', async () => { await app.do('place', null); await app.go('/prayer'); const r = await app.do('locate'); assert.match(r, /London|Westminster/); return r; });

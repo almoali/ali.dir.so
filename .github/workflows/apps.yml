@@ -85,7 +85,7 @@ jobs:
       - name: The pictures, small, for reading the result without a download
         if: always()
         run: |
-          command -v convert > /dev/null || sudo apt-get install -y -q imagemagick > /dev/null
+          command -v convert > /dev/null || { sudo apt-get update -q > /dev/null; sudo apt-get install -y -q imagemagick > /dev/null; }
           for f in apps/*.png; do echo "picture $(basename "$f" .png) $(convert "$f" -resize 400x -quality 55 jpg:- | base64 -w 0)"; done
       - uses: actions/upload-artifact@v6
         if: always()

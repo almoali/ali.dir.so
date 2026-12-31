@@ -9,7 +9,8 @@ export const heard = (plugin, eventName, f) => { if (app) C.nativeCallback(plugi
 // ---- The key of the signed-in session. In the app it lies in the Android Keystore or the iPhone Keychain, not in the page's storage.
 const KEY = { prefixedKey: 'ads_session', sync: false }; let secret = null;
 const within = (ms, p) => Promise.race([p, new Promise((_, no) => { setTimeout(() => no(new Error('late')), ms); })]);
-if (app) secret = await within(4000, call('SecureStorage', 'internalGetItem', KEY)).then((r) => r?.data || null, () => null);
+/** Called once, before the scripts of a page start. See app-start.js. */
+export async function begin() { if (app) secret = await within(4000, call('SecureStorage', 'internalGetItem', KEY)).then((r) => r?.data || null, () => null); }
 export const held = () => secret;
 export function hold(token) { if (token === secret) return; secret = token; (token ? call('SecureStorage', 'internalSetItem', { ...KEY, data: token, access: 1 }) : call('SecureStorage', 'internalRemoveItem', KEY)).catch(() => { /* signed in until the app is closed */ }); }
 

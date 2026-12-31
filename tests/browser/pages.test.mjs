@@ -2,13 +2,13 @@
 // scrolling, and no WCAG A or AA failures that axe can detect.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { axe, chromium, logoGap, open, site, LONDON } from './setup.mjs';
+import { axe, engine, logoGap, open, site, LONDON } from './setup.mjs';
 
 export const PATHS = ['/', '/aboutislam', '/thepillars', '/aboutquran', '/surahs/1', '/surahs/36', '/hadith', '/hadith?q=patience', '/hadith?id=5866', '/duas', '/fiqh', '/seerah', '/theka3ba', '/prayer', '/calendar', '/learn', '/journey', '/plan', '/ramadan', '/paths', '/foundations', '/evidence', '/evidence?q=5:6', '/new-muslim', '/life-map', '/thirty-days', '/account', '/sign-in', '/register', '/plans', '/library', '/admin', '/mushaf?p=602', '/memorise', '/daily', '/tasbih', '/names', '/similar-verses', '/between-prayers', '/evening', '/missed-prayers', '/focus', '/listen', '/progress', '/lessons', '/quiz', '/guide', '/search?q=charity', '/contact', '/about', '/privacy', '/terms', '/404'];
 const SHARD = process.env.SHARD ? process.env.SHARD.split('/').map(Number) : [1, 1];
 const paths = process.env.ONLY ? process.env.ONLY.split(',') : PATHS.filter((_, i) => i % SHARD[1] === SHARD[0] - 1);
 let s; let b;
-before(async () => { [s, b] = await Promise.all([site(), chromium.launch()]); });
+before(async () => { [s, b] = await Promise.all([site(), engine.launch()]); });
 after(async () => { await b.close(); await s.close(); });
 
 const sizes = [['phone', { phone: true }], ['small phone, dark', { viewport: { width: 320, height: 640 }, store: { ...LONDON, theme: 'dark' } }], ['tablet', { viewport: { width: 768, height: 1024 }, store: LONDON }], ['desktop', { store: LONDON }], ['desktop, dark', { store: { ...LONDON, theme: 'dark' } }]];

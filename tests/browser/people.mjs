@@ -1,7 +1,7 @@
 // A server with accounts, payments, Google and Apple for the browser tests. The three companies are the
 // stand-ins from server/test/standins.mjs; the server, its database and the website are the real ones.
 import { createServer } from 'node:net';
-import { chromium, open, plan, draft, bukhari } from './setup.mjs';
+import { engine, open, plan, draft, bukhari } from './setup.mjs';
 import { guideWith } from '../../server/test/helpers.mjs';
 import { openid, polarService, POLAR_SECRET } from '../../server/test/standins.mjs';
 import { world } from '../../server/test/world.mjs';
@@ -9,7 +9,7 @@ import { createPolar } from '../../server/src/billing/polar.js';
 
 const freePort = () => new Promise((ok) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 export async function people({ selling = true, providers = true, env = {} } = {}) {
-  const port = await freePort(); const url = `http://127.0.0.1:${port}`; const b = await chromium.launch(); let time = () => Date.now();
+  const port = await freePort(); const url = `http://127.0.0.1:${port}`; const b = await engine.launch(); let time = () => Date.now();
   const idp = providers ? await openid({ back: () => url }) : null; const shop = polarService(() => time()); const { guide, gemini } = guideWith(plan({ standalone_question: 'intentions', search_en: ['deeds depend on intentions'] }), draft({ answer: `**Yes.** Actions are judged by the intention behind them [${bukhari(1)}].`, follow_ups: [] }));
   const w = await world({ port, guide, payments: (now) => createPolar({ token: 't', webhookSecret: POLAR_SECRET, sandbox: false }, { fetcher: shop.fetcher, now }), env: { PUBLIC_URL: url, GUIDE_PER_MINUTE: '100', ...(selling ? { PAYMENTS_OPEN: 'yes' } : {}), ...env }, extra: idp?.extra }); time = w.now;
   const hook = (type, data, o) => w.call('POST', '/api/webhooks/payments', ...shop.message(type, data, o)); const pages = [];

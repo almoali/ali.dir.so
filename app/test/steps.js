@@ -6,7 +6,7 @@ globalThis.T = (() => {
   const mod = (n) => import(new URL(`/assets/js/${n}.js`, location.href).href); const LN = (m, o = {}) => Capacitor.nativePromise('LocalNotifications', m, o);
   const type = (sel, v) => { const e = $(sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
   return {
-    where: () => ({ path: location.pathname + location.search, origin: location.origin, ready: document.readyState, app: document.documentElement.dataset.app ?? null, title: document.title }),
+    where: () => ({ path: location.pathname + location.search, origin: location.origin, ready: document.documentElement.dataset.started === undefined ? 'starting' : document.readyState, app: document.documentElement.dataset.app ?? null, title: document.title }),
     go: (to) => { setTimeout(() => location.assign(to), 20); return true; },
     async shell() {
       const css = getComputedStyle($('.site-header')); const img = document.createElement('img'); img.src = '/assets/img/icon-192.png'; await img.decode();
@@ -36,7 +36,7 @@ globalThis.T = (() => {
     },
     /** One alert in a few seconds, through the button "Try it". */
     async tryIt(k) { await until(() => $(`[data-alerts-try="${k}"]`), 'the button'); $(`[data-alerts-try="${k}"]`).click(); await nap(700); return $('.toast')?.textContent ?? ''; },
-    oneAt: (id, ms, title) => LN('schedule', { notifications: [{ id, title, body: 'test', schedule: { at: new Date(Date.now() + ms).toISOString(), allowWhileIdle: true }, isExactNotification: false }] }).then(() => true),
+    oneAt: (id, ms, title) => LN('schedule', { notifications: [{ id, title, body: 'test', schedule: { at: new Date(Date.now() + ms), allowWhileIdle: true }, isExactNotification: false }] }).then(() => true),
     delivered: async () => (await LN('getDeliveredNotifications')).notifications.map((x) => x.title),
     channels: async () => (await LN('listChannels')).channels.map((c) => ({ id: c.id, sound: String(c.sound ?? ''), importance: c.importance, vibration: c.vibration })),
     async play() { await until(() => $('[data-play]') && !$('[data-play]').disabled, 'the player'); $('[data-play]').click(); await nap(4000); return { label: $('[data-play]').getAttribute('aria-label'), sub: $('[data-sub]').textContent, msg: $('[data-listen-msg]').textContent }; },

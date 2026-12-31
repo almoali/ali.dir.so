@@ -1,7 +1,7 @@
 // The Arabic pages: nothing left in English, laid out from right to left, readable, and easy to switch.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { axe, chromium, logoGap, open, site, LONDON } from './setup.mjs';
+import { axe, engine, logoGap, open, site, LONDON } from './setup.mjs';
 import { AR, arUrl } from '../../src/ar/list.mjs';
 
 const CAIRO = { place: { name: 'القاهرة', cc: 'EG', lat: 30.05, lng: 31.25, tz: 'Africa/Cairo', method: 'Egyptian', madhab: 'shafi' } };
@@ -10,7 +10,7 @@ const FULL = { ...CAIRO, lang: 'ar', plan: { start: '2026-12-01', end: '2027-02-
 const LATIN = /A\.D\.S( Islam| ISLAM| Plus| Family)?|Apple|Polar|Resend|Web3Forms|GitHub|Render|GeoNames|cdn\.islamic\.network|\(ali\.dir\.so\)|\(hash\)|\bIP\b|\bAPI\b|ISLAM|Founded by Ali Mohamed|English|\bEN\b|admin@ali\.dir\.so|name@example\.com|GeoNames|CC BY [\d.]+|Adhan|QuranEnc\.com|[Qq]uran\.com|Islamic Network|iPhone|iPad|Mac\b|Android|Windows|Sunnah\.com|HadeethEnc\.com|Gemini|Google|JavaScript|ISNA|Moonsighting Committee|\b[AP]M\b/g;
 const only = process.env.ONLY?.split(','); const [part, of] = (process.env.SHARD ?? '1/1').split('/').map(Number); // SHARD=1/3 looks at a third of the pages
 let s; let b;
-before(async () => { [s, b] = await Promise.all([site(), chromium.launch()]); });
+before(async () => { [s, b] = await Promise.all([site(), engine.launch()]); });
 after(async () => { await b.close(); await s.close(); });
 
 /** Everything a reader or a screen reader meets, apart from parts marked as another language. */

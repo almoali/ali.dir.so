@@ -2,13 +2,13 @@
 import base, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chromium, open, site, LONDON } from './setup.mjs';
+import { engine, open, site, LONDON } from './setup.mjs';
 
 // SHARD=1/2 runs half of the tests, so two halves can run at once.
 const [part, of] = (process.env.SHARD ?? '1/1').split('/').map(Number); let nth = 0;
 const test = (name, fn) => { if (nth++ % of === part - 1) base(name, fn); };
 
-let s; let b; before(async () => { [s, b] = await Promise.all([site(), chromium.launch()]); }); after(async () => { await b.close(); await s.close(); });
+let s; let b; before(async () => { [s, b] = await Promise.all([site(), engine.launch()]); }); after(async () => { await b.close(); await s.close(); });
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ads.v1')));
 const done = async (page) => { assert.deepEqual(page.errors, []); await page.context().close(); };
 

@@ -5,7 +5,7 @@ import { $, $$, toast } from './ui.js';
 import { lang, num, t, to } from './i18n.js';
 import { NAMES, PRAYERS, settings } from './prayer-core.js';
 import { app, call } from './native.js';
-import { DAILY, ROOM, TEST, ours, plan, tidy } from './alert-plan.js';
+import { DAILY, ROOM, TEST, numbers, ours, plan, tidy } from './alert-plan.js';
 
 const LN = 'LocalNotifications'; const ON = 'ads.alerts'; const SET = 'ads.alerts.set';
 /** On or off is about this phone. Which prayers, and how, is the same on every device of the account. */
@@ -20,7 +20,7 @@ async function channels(list) {
   for (const [id, x] of names) await call(LN, 'createChannel', { id, name: x.prayer ? t(NAMES[x.prayer]) : t('Reminders'), description: x.prayer ? t('Alerts for this prayer') : '', importance: x.sound === 'silent' ? 2 : 4, visibility: 1, vibration: x.sound !== 'silent', ...({ tone: { sound: 'soft_tone.wav' }, vibrate: { sound: 'silence.wav' } })[x.sound] });
   const { channels: all } = await call(LN, 'listChannels'); for (const c of all) if (/^(fajr|dhuhr|asr|maghrib|isha|daily)-/.test(c.id) && !names.has(c.id)) await call(LN, 'deleteChannel', { id: c.id });
 }
-const when = (x) => (x.daily ? { on: { hour: Number(x.daily.slice(0, 2)), minute: Number(x.daily.slice(3)) }, allowWhileIdle: true } : { at: x.at.toISOString(), allowWhileIdle: true });
+const when = (x) => (x.daily ? { on: { hour: Number(x.daily.slice(0, 2)), minute: Number(x.daily.slice(3)) }, allowWhileIdle: true } : { at: x.at, allowWhileIdle: true }); // a real date: an iPhone does not read a time written as text, and would give every alert at once
 const sounds = { tone: 'soft_tone.wav', phone: 'default' };
 const shaped = (x, sharp) => ({ id: x.id, title: x.title, body: x.body, schedule: when(x), extra: { url: to(x.url) }, isExactNotification: sharp && !x.daily, smallIcon: 'ic_stat_ads', iconColor: '#047857', ...(app === 'android' ? { channelId: channelOf(x) } : { threadIdentifier: 'prayer', ...(sounds[x.sound] ? { sound: sounds[x.sound] } : { interruptionLevel: 'passive' }) }) });
 
@@ -32,7 +32,9 @@ async function run(force) {
   const mark = JSON.stringify([on, may, sharp, lang, place, a, list.find((x) => x.at)?.id, Intl.DateTimeFormat().resolvedOptions().timeZone]);
   // The mark lasts as long as the app runs. After a restart everything is set again, because Android forgets alarms when an app is stopped by force.
   if (force || sessionStorage.getItem(SET) !== mark) {
-    const ids = new Set(list.map((x) => x.id)); const old = (await call(LN, 'getPending')).notifications.map((x) => Number(x.id)).filter((id) => ours(id) && id !== TEST && !ids.has(id));
+    const ids = new Set(list.map((x) => x.id)); const known = (await call(LN, 'getPending')).notifications.map((x) => Number(x.id));
+    // When Android closes the app while alerts are being set, the phone holds some that the app has no note of. So every number is taken back, not only the noted ones.
+    const old = [...new Set([...known, ...(app === 'android' && (force || !sessionStorage.getItem(SET)) ? numbers() : [])])].filter((id) => ours(id) && id !== TEST && !ids.has(id));
     if (old.length) await call(LN, 'cancel', { notifications: old.map((id) => ({ id })) });
     if (list.length) { await channels(list); for (let i = 0; i < list.length; i += 60) await call(LN, 'schedule', { notifications: list.slice(i, i + 60).map((x) => shaped(x, sharp)) }); }
     sessionStorage.setItem(SET, mark);

@@ -37,7 +37,7 @@ export const card = (x) => `<li><a class="lesson-card" href="${esc(where(x))}"${
 const go = (x) => (x.link ? `<p><a class="btn btn-quiet" href="${esc(x.link.startsWith('/') ? to(x.link) : x.link)}"${x.link.startsWith('/') ? '' : ' rel="noopener external"'}>${esc(t('Read more'))}</a></p>` : '');
 
 function notice(c) {
-  const text = c.notice?.[lang]; const main = $('#main'); let seen; try { seen = sessionStorage.getItem('ads.notice'); } catch { /* storage blocked */ } $('.site-notice')?.remove(); if (!text || seen === text || !main) return;
+  const text = c.notice?.[lang]; const main = $('#main'); let seen; try { seen = sessionStorage.getItem('ads.notice'); } catch { /* storage blocked */ } $('.site-notice:not(.update)')?.remove(); if (!text || seen === text || !main) return;
   const p = document.createElement('div'); p.className = 'site-notice'; p.setAttribute('role', 'status'); p.innerHTML = `${icon('info')}<p>${esc(text)}</p><button type="button" class="icon-btn" aria-label="${esc(t('Close'))}">${icon('close')}</button>`; $('button', p).addEventListener('click', () => { try { sessionStorage.setItem('ads.notice', text); } catch { /* storage blocked */ } p.remove(); }); main.before(p);
 }
 /** Texts that belong on this page: in the places kept for them, and in front of an article that was corrected. */

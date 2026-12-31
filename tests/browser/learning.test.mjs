@@ -1,10 +1,10 @@
 // Learning paths, Foundations, the 30-day programme and the dashboard.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, LONDON, open, site } from './setup.mjs';
+import { engine, LONDON, open, site } from './setup.mjs';
 
 let s; let b;
-before(async () => { [s, b] = await Promise.all([site(), chromium.launch()]); });
+before(async () => { [s, b] = await Promise.all([site(), engine.launch()]); });
 after(async () => { await b.close(); await s.close(); });
 const text = (p, q) => p.locator(q).innerText();
 const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('ads.v1')));

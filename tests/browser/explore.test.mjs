@@ -1,10 +1,10 @@
 // Evidence Explorer, New Muslim Journey and Life Map.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, open, site } from './setup.mjs';
+import { engine, open, site } from './setup.mjs';
 
 let s; let b;
-before(async () => { [s, b] = await Promise.all([site(), chromium.launch()]); });
+before(async () => { [s, b] = await Promise.all([site(), engine.launch()]); });
 after(async () => { await b.close(); await s.close(); });
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ads.v1') ?? '{}'));
 const shown = (page) => page.locator('[data-ev]:visible').evaluateAll((l) => l.map((x) => x.id));

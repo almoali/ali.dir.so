@@ -20,6 +20,8 @@ export function tidy(a) {
 /** The same prayer on the same day always has the same number, so setting it again replaces it and never doubles it. */
 const number = (day, k, early) => Math.round(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 864e5) * 10 + PRAYERS.indexOf(k) * 2 + (early ? 1 : 0);
 export const ours = (id) => id < 10 || id > 100_000;
+/** Every number that an alert of these weeks can have, given or not. */
+export const numbers = (now = new Date()) => { const from = number(addDays(now, -2), PRAYERS[0]); return [...Object.values(DAILY).map((x) => x.id), LAST, ...Array.from({ length: (DAYS + 4) * 10 }, (_, i) => from + i)]; };
 
 /** The alerts from now on, in order: { id, at or daily, title, body, url, prayer?, sound }. */
 export function plan({ place, alerts, now = new Date(), room = ROOM.android }) {

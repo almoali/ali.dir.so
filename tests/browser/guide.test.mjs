@@ -1,9 +1,9 @@
 // The Guide and private question screens, with stand-ins for Gemini and email.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, open, site, plan, draft, bukhari } from './setup.mjs';
+import { engine, open, site, plan, draft, bukhari } from './setup.mjs';
 
-let b; before(async () => { b = await chromium.launch(); }); after(async () => { await b.close(); });
+let b; before(async () => { b = await engine.launch(); }); after(async () => { await b.close(); });
 const OK = { guideOk: '2026-01-01' };
 const askIn = async (page, q) => { await page.fill('#q', q); await page.press('#q', 'Enter'); };
 const answer = (page, n = 1) => page.waitForFunction((k) => document.querySelectorAll('.answer[data-id]').length >= k, n);

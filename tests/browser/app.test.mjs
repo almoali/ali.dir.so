@@ -2,10 +2,11 @@
 // that keeps its state here, in the test. The real apps are tested on an emulator and a simulator: see app/test.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { axe, chromium, devices, LONDON, open, site } from './setup.mjs';
+import { axe, engine, devices, LONDON, open, site } from './setup.mjs';
+import { forApp } from '../../app/page.mjs';
 import { world } from '../../server/test/world.mjs';
 
-let browser; before(async () => { browser = await chromium.launch(); }); after(() => browser.close());
+let browser; before(async () => { browser = await engine.launch(); }); after(() => browser.close());
 /** A phone with the plugins that the pages use. */
 function phone(platform, o = {}) {
   const s = { secure: {}, pending: new Map(), channels: new Map(), log: [], granted: 'prompt', exact: 'denied', version: '1.0.0', ...o };
@@ -13,7 +14,7 @@ function phone(platform, o = {}) {
     'SecureStorage.internalGetItem': ({ prefixedKey: k }) => ({ data: s.secure[k] ?? null }), 'SecureStorage.internalSetItem': ({ prefixedKey: k, data }) => { s.secure[k] = data; }, 'SecureStorage.internalRemoveItem': ({ prefixedKey: k }) => { delete s.secure[k]; return { success: true }; },
     'LocalNotifications.checkPermissions': () => ({ display: s.granted }), 'LocalNotifications.requestPermissions': () => { if (s.granted === 'prompt') s.granted = s.answer ?? 'granted'; return { display: s.granted }; },
     'LocalNotifications.checkExactNotificationSetting': () => ({ exact_alarm: s.exact }), 'LocalNotifications.changeExactNotificationSetting': () => { s.exact = 'granted'; return { exact_alarm: s.exact }; },
-    'LocalNotifications.getPending': () => ({ notifications: [...s.pending.values()] }), 'LocalNotifications.cancel': ({ notifications }) => { for (const n of notifications) s.pending.delete(n.id); },
+    'LocalNotifications.getPending': () => ({ notifications: [...s.pending.values()].filter((x) => !s.unknown?.has(x.id)) }), 'LocalNotifications.cancel': ({ notifications }) => { for (const n of notifications) s.pending.delete(n.id); },
     'LocalNotifications.schedule': ({ notifications }) => { for (const n of notifications) s.pending.set(n.id, n); return { notifications }; }, 'LocalNotifications.createChannel': (c) => { s.channels.set(c.id, c); }, 'LocalNotifications.deleteChannel': ({ id }) => { s.channels.delete(id); }, 'LocalNotifications.listChannels': () => ({ channels: [...s.channels.values()] }),
     'App.getInfo': () => ({ version: s.version, build: '1' }), 'Filesystem.writeFile': ({ path }) => ({ uri: `file:///cache/${path}` }), 'Geolocation.getCurrentPosition': () => ({ coords: { latitude: 30.044, longitude: 31.236 } }),
   };
@@ -21,11 +22,13 @@ function phone(platform, o = {}) {
   s.open = async (url, opts = {}) => {
     const c = await browser.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined, serviceWorkers: 'block', bypassCSP: !!opts.bypass }); c.setDefaultTimeout(7000); const page = await c.newPage(); page.errors = []; page.on('pageerror', (e) => { if (!/^Transition was/.test(e.message)) page.errors.push(e.message); });
     await page.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+    await page.route((u) => u.hostname === '127.0.0.1' && !/\.\w+$|^\/api\//.test(u.pathname), async (r) => { if (r.request().resourceType() !== 'document') { await r.continue(); return; } const a = await r.fetch(); await r.fulfill({ response: a, body: forApp(await a.text()) }); }); // as pack.mjs does
     await c.exposeFunction('__phone', (name, options) => s.call(name, options));
     await c.addInitScript(([p, store]) => {
-      window.__heard = {}; window.Capacitor = { isNativePlatform: () => true, getPlatform: () => p, nativePromise: (plugin, method, options) => window.__phone(`${plugin}.${method}`, JSON.parse(JSON.stringify(options))), nativeCallback: (plugin, method, options, f) => { if (method === 'addListener') (window.__heard[`${plugin}.${options.eventName}`] ??= []).push(f); } };
+      window.__heard = {}; window.Capacitor = { isNativePlatform: () => true, getPlatform: () => p, nativePromise: (plugin, method, options) => { if (p === 'ios' && method === 'schedule') for (const n of options.notifications) if (n.schedule.at && !(n.schedule.at instanceof Date)) n.schedule = {}; /* an iPhone reads only real dates, and gives such an alert at once */ return window.__phone(`${plugin}.${method}`, JSON.parse(JSON.stringify(options))); }, nativeCallback: (plugin, method, options, f) => { if (method === 'addListener') (window.__heard[`${plugin}.${options.eventName}`] ??= []).push(f); } };
       if (store && !localStorage.getItem('ads.v1')) localStorage.setItem('ads.v1', JSON.stringify(store));
     }, [platform, opts.store ?? {}]);
+    const go = page.goto.bind(page); page.goto = async (to) => { const r = await go(to); await page.waitForSelector('html[data-started]', { state: 'attached' }); return r; };
     await page.goto(url + (opts.path ?? '/')); return page;
   };
   return s;
@@ -43,11 +46,12 @@ test('alerts: asked for first, set for a month, changed one by one, and gone whe
   await page.locator('[name="day-quran"]').check(); await page.waitForTimeout(300); assert.deepEqual(s.pending.get(1).schedule.on, { hour: 20, minute: 0 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   if (process.env.SHOTS) { await page.locator('#reminders').scrollIntoViewIfNeeded(); await page.locator('#reminders').screenshot({ path: `${process.env.SHOTS}/alerts.png` }); }
-  await page.locator('[data-alerts-on]').uncheck(); await page.waitForTimeout(300); assert.equal(s.pending.size, 0); assert.deepEqual(page.errors, []); await page.context().close(); await w.close();
+  const lost = prayers(s).at(-1).id + 10; s.pending.set(lost, { id: lost, title: 'Set just before Android closed the app', schedule: {} }); s.unknown = new Set([lost]);
+  await page.locator('[data-alerts-on]').uncheck(); await page.waitForTimeout(400); assert.deepEqual([...s.pending.values()], [], 'also what the app has no note of'); assert.deepEqual(page.errors, []); await page.context().close(); await w.close();
 });
 test('alerts: a refusal is said plainly with the way to change it, and an iPhone gets at most sixty', async () => {
   const w = await site(); const no = phone('android', { answer: 'denied' }); const a = await no.open(w.url, { path: '/prayer#reminders', store: LONDON, bypass: true }); await a.locator('[data-alerts-on]').check(); await a.locator('[data-alerts-msg]', { hasText: 'does not allow this app' }).waitFor(); assert.equal(no.pending.size, 0); assert.deepEqual(await axe(a), []); await a.context().close();
-  const s = phone('ios'); const page = await s.open(w.url, { path: '/ar/prayer#reminders', store: LONDON }); await page.locator('[data-alerts-on]').check(); await page.waitForTimeout(500); assert.equal(s.pending.size, 60); assert.equal(s.channels.size, 0); const one = prayers(s)[0]; assert.equal(one.sound, 'soft_tone.wav'); assert.match(one.title, /[\u0600-\u06ff]/); assert.equal(one.extra.url, '/ar/prayer'); assert.equal(await page.locator('[name="sound-fajr"] [data-android]').first().evaluate((e) => getComputedStyle(e).display), 'none');
+  const s = phone('ios'); const page = await s.open(w.url, { path: '/ar/prayer#reminders', store: LONDON }); await page.locator('[data-alerts-on]').check(); await page.waitForTimeout(500); assert.equal(s.pending.size, 60); assert.ok(prayers(s).every((x) => x.schedule.at), 'each with its time'); assert.equal(s.channels.size, 0); const one = prayers(s)[0]; assert.equal(one.sound, 'soft_tone.wav'); assert.match(one.title, /[\u0600-\u06ff]/); assert.equal(one.extra.url, '/ar/prayer'); assert.equal(await page.locator('[name="sound-fajr"] [data-android]').first().evaluate((e) => getComputedStyle(e).display), 'none');
   // "Vibrate only", chosen on an Android phone, is silent here and stays chosen there.
   await page.evaluate(async () => { const m = await import('/assets/js/store.js'); const a = structuredClone(m.get('alerts')); a.p.asr.sound = 'vibrate'; m.set('alerts', a); }); assert.equal(await page.locator('[name="sound-asr"]').inputValue(), 'silent'); await page.locator('[name="before-isha"]').selectOption('10'); await page.waitForTimeout(400); assert.equal(await page.evaluate(() => JSON.parse(localStorage['ads.v1']).alerts.p.asr.sound), 'vibrate'); await page.locator('[name="before-isha"]').selectOption('0'); await page.waitForTimeout(400);
   // Opening another page sets nothing again; a new start of the app does.
@@ -71,7 +75,7 @@ test('coming back from the browser, the back button, files, the place, and a not
   await page.goto(`${w.url}/prayer`); await page.locator('[data-geo]').click(); await page.locator('[data-place]', { hasText: 'Cairo' }).waitFor();
   const cfg = (app) => page.evaluate((x) => localStorage.setItem('ads.config', JSON.stringify({ at: Date.now(), app: x })), app); const notice = page.locator('.site-notice.update');
   await cfg({ min: '1.0.0', latest: '1.0.0', url: '' }); await page.goto(`${w.url}/`); await page.waitForTimeout(400); assert.equal(await notice.count(), 0); await cfg({ min: '1.0.0', latest: '1.2.0', url: 'https://play.google.com/store/apps/details?id=so.dir.ali.app' }); await page.goto(`${w.url}/`); await notice.waitFor(); assert.match(await notice.textContent(), /A new version/); await notice.locator('button').click(); await page.goto(`${w.url}/`); await page.waitForTimeout(400); assert.equal(await notice.count(), 0, 'said once');
-  await cfg({ min: '1.1.0', latest: '1.2.0', url: 'https://evil.example/' }); await page.goto(`${w.url}/prayer`); await notice.waitFor(); assert.match(await notice.textContent(), /too old/); assert.equal(await notice.locator('a').count(), 0, 'only the two stores'); await page.locator('[data-times-list] li').first().waitFor(); assert.deepEqual(page.errors, []); await page.context().close(); await w.close();
+  await cfg({ min: '1.1.0', latest: '1.2.0', url: 'https://evil.example/' }); await page.goto(`${w.url}/prayer`); await notice.waitFor(); await page.evaluate(() => import('/assets/js/remote.js').then((r) => r.start())); assert.match(await notice.textContent({ timeout: 1000 }), /too old/, 'it stays when the announcements are read again'); assert.equal(await notice.locator('a').count(), 0, 'only the two stores'); await page.locator('[data-times-list] li').first().waitFor(); assert.deepEqual(page.errors, []); await page.context().close(); await w.close();
 });
 test('on the website nothing of this is there', async () => {
   const w = await site(); const page = await open(browser, w.url, { path: '/prayer#reminders', store: LONDON }); assert.equal(await page.locator('.app-only:visible').count(), 0); await page.locator('[data-ics]').waitFor(); assert.equal(await page.locator('.site-footer a[href="/plans"]').isVisible(), true); assert.equal(await page.evaluate(() => document.documentElement.dataset.app), undefined); await page.context().close(); await w.close();

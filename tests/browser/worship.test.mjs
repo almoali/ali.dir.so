@@ -1,9 +1,9 @@
 // The daily tools without an account: every page works, keeps its data on the device, and asks for nothing by force.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { LONDON, axe, chromium, open, site } from './setup.mjs';
+import { LONDON, axe, engine, open, site } from './setup.mjs';
 
-let s; let b; before(async () => { s = await site(); b = await chromium.launch(); }); after(async () => { await b.close(); await s.close(); });
+let s; let b; before(async () => { s = await site(); b = await engine.launch(); }); after(async () => { await b.close(); await s.close(); });
 const at = (path, o = {}) => open(b, s.url, { path, timezoneId: 'Europe/London', ...o, store: { ...LONDON, ...o.store } }); const kept = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('ads.v1'))); const day = (p) => p.evaluate(async () => (await import('/assets/js/store.js')).dayKey());
 /** Moves the clock of the page, as if it had been opened at that moment. */
 const clock = (p, iso) => p.addInitScript((t) => { const D = Date; const by = new D(t) - D.now(); globalThis.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + by])); } static now() { return D.now() + by; } }; }, iso);
