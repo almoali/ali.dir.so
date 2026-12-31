@@ -49,7 +49,8 @@ Optional settings:
 | `GEMINI_PLANNER_MODEL` | `gemini-3.5-flash-lite` | Works out what is being asked |
 | `GEMINI_FALLBACK_MODEL` | `gemini-3.1-flash-lite` | Used at once when either model above is overloaded, at its limit or retired |
 | `ADMIN_EMAILS` | none | Who may open `/admin`. Needs accounts (step 5) |
-| `GEMINI_PRICE_IN`, `GEMINI_PRICE_OUT` | 0.30 and 2.50 | Dollars per million tokens, for the estimate on the admin page |
+| `GEMINI_PRICE_IN`, `GEMINI_PRICE_OUT` | 0.30 and 2.50 | Google's prices in dollars per million tokens. The admin page shows the estimate in pounds |
+| `USD_TO_GBP` | 0.78 | What one dollar is in pounds, for the same estimate |
 
 Never put a key in the code, in a GitHub issue or in a chat. `server/.env` is ignored by Git and is only for your own computer.
 

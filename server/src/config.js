@@ -4,6 +4,7 @@ const num = (v, d) => { const n = Number.parseFloat(v ?? ''); return Number.isFi
 const text = (v) => (v ?? '').trim() || null;
 
 export function readConfig(env = process.env) {
+  const rate = num(env.USD_TO_GBP, 0.78);
   return {
     port: int(env.PORT, 3000),
     onRender: !!env.RENDER,
@@ -22,7 +23,7 @@ export function readConfig(env = process.env) {
     },
     mail: { key: text(env.RESEND_API_KEY), from: text(env.MAIL_FROM), to: text(env.MAIL_TO) ?? 'admin@ali.dir.so' },
     accounts: { databaseUrl: text(env.DATABASE_URL), secret: text(env.ACCOUNT_SECRET), admins: (text(env.ADMIN_EMAILS) ?? '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean) },
-    // Dollars per million tokens, for the cost estimate on the admin page. Check them against Google's price list.
-    prices: { in: num(env.GEMINI_PRICE_IN, 0.3), out: num(env.GEMINI_PRICE_OUT, 2.5) },
+    // Pounds per million tokens, for the cost estimate on the admin page. Google lists its prices in dollars.
+    prices: { in: num(env.GEMINI_PRICE_IN, 0.3) * rate, out: num(env.GEMINI_PRICE_OUT, 2.5) * rate, rate },
   };
 }

@@ -5,7 +5,7 @@ import { session } from './sync.js';
 const body = $('[data-admin-body]'); const nav = $('[data-admin-nav]'); const msg = $('[data-admin-msg]'); const token = session()?.token;
 const say = (text, bad) => { msg.textContent = text; msg.className = `form-msg ${bad ? 'is-bad' : 'is-ok'}`; };
 const get = (p) => api(`/admin/${p}`, { token }); const put = (p, b) => api(`/admin/${p}`, { method: 'PUT', token, body: b });
-const n = (x) => Number(x ?? 0).toLocaleString('en-GB'); const usd = (x) => `$${Number(x ?? 0).toFixed(x && x < 1 ? 3 : 2)}`;
+const n = (x) => Number(x ?? 0).toLocaleString('en-GB'); const gbp = (x) => `£${Number(x ?? 0).toFixed(x && x < 1 ? 3 : 2)}`;
 const stats = (list) => `<div class="admin-stats">${list.map(([v, l]) => `<p class="stat"><b>${esc(v)}</b>${esc(l)}</p>`).join('')}</div>`;
 const table = (label, head, rows) => `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(label)}"><table class="admin-table"><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
 const PLANS = { free: 'Free', plus: 'Plus', family: 'Family', academy: 'Academy' }; const ROLES = { member: 'Member', support: 'Support', editor: 'Editor', admin: 'Admin' };
@@ -14,7 +14,7 @@ let me = null;
 const VIEWS = {
   overview: ['Overview', async () => {
     const o = me; const on = (x) => (x ? `<span class="tag is-on">${icon('check')}On</span>` : '<span class="tag">Off</span>');
-    return `${stats([[n(o.members.total), 'accounts'], [n(o.members.week), 'new in 7 days'], [n(o.members.active), 'visited in 30 days'], [n(o.week.questions), 'Guide questions in 7 days'], [n(o.week.private), 'private questions in 7 days'], [n(o.week.contact), 'contact messages in 7 days'], [usd(o.week.cost), 'estimated Gemini cost in 7 days']])}
+    return `${stats([[n(o.members.total), 'accounts'], [n(o.members.week), 'new in 7 days'], [n(o.members.active), 'visited in 30 days'], [n(o.week.questions), 'Guide questions in 7 days'], [n(o.week.private), 'private questions in 7 days'], [n(o.week.contact), 'contact messages in 7 days'], [gbp(o.week.cost), 'estimated Gemini cost in 7 days']])}
       ${o.week.mailFailures ? `<p class="standing is-warn">${icon('alert')}<span>${n(o.week.mailFailures)} emails could not be sent in the last 7 days. Check the Resend account.</span></p>` : ''}
       <h2>Services</h2>${table('Services', ['Service', 'State'], [['A.D.S Guide', on(o.features.guide)], ['Private questions and contact form', on(o.features.questions)], ['Accounts', on(o.features.accounts)], ['Payments', '<span class="tag">Not built</span>'], ['Push notifications from the server', '<span class="tag">Not built</span>'], ['Instructors and taught courses', '<span class="tag">Not built</span>']])}
       <p class="help">Private questions and messages go to the administration’s mailbox. The server keeps only how many there were, never their words.</p>`;
@@ -27,9 +27,9 @@ const VIEWS = {
   }],
   usage: ['Usage and costs', async () => {
     const u = await get('usage?days=30'); const sum = (k) => u.days.reduce((a, d) => a + (d[k] ?? 0), 0); const answered = sum('guide_answers');
-    return `${stats([[n(sum('guide_questions')), 'questions in 30 days'], [n(sum('tokens_in')), 'tokens in'], [n(sum('tokens_out')), 'tokens out'], [usd(sum('cost')), 'estimated cost'], [answered ? usd(sum('cost') / answered) : '–', 'per answer']])}
-      <p class="help">Estimated from ${usd(u.prices.in)} per million tokens in and ${usd(u.prices.out)} out. Google’s bill is what counts.${u.kept ? '' : ' These numbers are lost when the server restarts, because there is no database.'}</p>
-      ${table('Usage by day', ['Day', 'Questions', 'Answers', 'Failed', 'Tokens in', 'Tokens out', 'Cost', 'Emails', 'New accounts'], u.days.filter((d, i) => i < 7 || Object.keys(d).length > 2).map((d) => [esc(d.day), n(d.guide_questions), n(d.guide_answers), n(d.guide_failures), n(d.tokens_in), n(d.tokens_out), usd(d.cost), n((d.private_questions ?? 0) + (d.contact_messages ?? 0)), n(d.accounts_created)]))}`;
+    return `${stats([[n(sum('guide_questions')), 'questions in 30 days'], [n(sum('tokens_in')), 'tokens in'], [n(sum('tokens_out')), 'tokens out'], [gbp(sum('cost')), 'estimated cost'], [answered ? gbp(sum('cost') / answered) : '–', 'per answer']])}
+      <p class="help">Estimated from ${gbp(u.prices.in)} per million tokens in and ${gbp(u.prices.out)} out. Google charges in dollars, counted here at £${u.prices.rate} each. Google’s bill is what counts.${u.kept ? '' : ' These numbers are lost when the server restarts, because there is no database.'}</p>
+      ${table('Usage by day', ['Day', 'Questions', 'Answers', 'Failed', 'Tokens in', 'Tokens out', 'Cost', 'Emails', 'New accounts'], u.days.filter((d, i) => i < 7 || Object.keys(d).length > 2).map((d) => [esc(d.day), n(d.guide_questions), n(d.guide_answers), n(d.guide_failures), n(d.tokens_in), n(d.tokens_out), gbp(d.cost), n((d.private_questions ?? 0) + (d.contact_messages ?? 0)), n(d.accounts_created)]))}`;
   }],
   settings: ['Guide settings', async () => {
     const { guide: g } = await get('settings');

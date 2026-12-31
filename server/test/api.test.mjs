@@ -8,6 +8,7 @@ import { createUsage } from '../src/usage.js';
 import { ESSENTIAL, allowed, planNow } from '../src/plans.js';
 import { createGemini } from '../src/guide/gemini.js';
 import { createGuide, tidyLists, dropRepeatedViews } from '../src/guide/guide.js';
+import { readConfig } from '../src/config.js';
 
 const SITE = { origin: 'https://ali.dir.so' };
 const ask = (s, question, more = {}, headers = SITE) => s.call('POST', '/api/guide', { question, adult: true, ...more }, headers);
@@ -257,6 +258,10 @@ test('an administrator can pause the Guide and lower its limit, but not raise it
   assert.equal((await put({ paused: true })).status, 200); assert.equal((await ask(g, 'What is patience?')).status, 503); assert.equal((await g.call('GET', '/api/status')).json.features.guide, false);
   assert.equal((await put({ paused: false, dailyTotal: 1 })).status, 200); assert.equal((await ask(g, 'What is patience?')).status, 200); assert.match((await ask(g, 'What is patience?')).text, /daily_limit/);
   const again = await start({ accounts, mailer, guide, usage: await createUsage({ db, now: () => clock }), env: { GUIDE_DAILY_TOTAL: '5' } }); assert.match((await ask(again, 'What is patience?')).text, /daily_limit/, 'the limit and the count survive a restart');
+});
+test('the cost estimate is in pounds, at the rate in the settings', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`); const p = readConfig({}).prices; near(p.in, 0.234); near(p.out, 1.95); assert.equal(p.rate, 0.78);
+  const q = readConfig({ GEMINI_PRICE_IN: '1', GEMINI_PRICE_OUT: '4', USD_TO_GBP: '0.5' }).prices; near(q.in, 0.5); near(q.out, 2);
 });
 test('tokens and cost are counted by day, without the question', async () => {
   let t = Date.parse('2027-01-05T10:00:00Z'); const u = await createUsage({ db, prices: { in: 0.3, out: 2.5 }, now: () => t }); u.add('tokens_in', 1_000_000); u.add('tokens_out', 100_000); u.add('made_up', 5); u.add('tokens_in', -3); await new Promise((ok) => { setTimeout(ok, 60); });

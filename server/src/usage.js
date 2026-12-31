@@ -6,7 +6,7 @@ const keyOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 export async function createUsage({ db = null, prices = { in: 0, out: 0 }, now = () => Date.now(), log = () => {} } = {}) {
   const days = new Map(); const bucket = (k) => { if (!days.has(k)) { days.set(k, {}); while (days.size > 95) days.delete(days.keys().next().value); } return days.get(k); };
   if (db) { await db.query(SCHEMA); const { rows } = await db.query('SELECT kind, n FROM usage_days WHERE day = $1', [keyOf(now())]); for (const r of rows) bucket(keyOf(now()))[r.kind] = Number(r.n); }
-  /** Dollars, from the prices in the settings. An estimate: Google's own bill is what counts. */
+  /** Pounds, from the prices in the settings. An estimate: Google's own bill is what counts. */
   const cost = (d) => ((d.tokens_in ?? 0) * prices.in + (d.tokens_out ?? 0) * prices.out) / 1e6;
   return {
     add(kind, n = 1) {
