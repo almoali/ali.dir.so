@@ -15,7 +15,7 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.engine }} > /dev/null
       - run: |
           cat > live.mjs <<'X'
-          import * as pw from 'playwright';
+          import * as pw from '@playwright/test';
           const b = await pw[process.env.E].launch(); const L = 'https://ali.dir.so';
           const pages = ['', 'about', 'aboutquran', 'account', 'calendar', 'contact', 'duas', 'guide', 'journey', 'life-map', 'memorise', 'mushaf', 'plan', 'prayer', 'ramadan', 'thirty-days'].map((p) => `/ar/${p}`).concat('/', '/about', '/prayer');
           let bad = 0; const todo = [...pages];
