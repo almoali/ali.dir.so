@@ -32,7 +32,7 @@ const alarms = () => { const s = sh('dumpsys alarm'); return new Set([...s.match
 const shown = () => { const s = sh('dumpsys notification --noredact'); return [...s.matchAll(/NotificationRecord\([^\n]*pkg=so\.dir\.ali\.app[\s\S]*?(?=NotificationRecord\(|mArchive|$)/g)].map((m) => ({ title: /android\.title=(?:String|SpannableString) \(([^\n]*)\)/.exec(m[0])?.[1] ?? '', channel: /channel=(\S+)/.exec(m[0])?.[1] ?? '' })); };
 const linkBack = async (ms) => { sh(`am start -W -a android.intent.action.VIEW -d 'so.dir.ali.app://open/sign-in#auth=cancelled' ${ID}`); await app.ready('/sign-in', ms); };
 /** How much taller the dark prayer card is on the screen of the phone than in the page. Web views 124 and 133 mixed up two background
- *  patterns in one tile, and a strip of the card lay over the heading in about half of the views. The page itself knows nothing of it.
+ *  patterns in one tile, and a strip of the card lay over the heading in up to 13 of 18 views. The page itself knows nothing of it.
  *  Measured near the right edge, where the heading has no letters. */
 async function tooTall() {
   const c = JSON.parse(await app.run("JSON.stringify((() => { const r = document.querySelector('.day-card').getBoundingClientRect(); return { x: r.right - 8, tall: Math.min(r.bottom, document.querySelector('.tabbar').getBoundingClientRect().top) - r.top, d: devicePixelRatio, y: scrollY }; })())")); assert.equal(c.y, 0);
@@ -93,10 +93,12 @@ await check('coming back again and again never ends the process that draws the p
   assert.deepEqual([ended() - n, lost], [0, 0], `ended, not opened\n${around()}`); return '10 of 10';
 });
 await check('if the process that draws the pages ends, the app opens the same page again', async () => { await app.go('/duas'); const pid = sh(`pidof ${ID}`); const before = ended(); await app.crash(); await until(() => ended() === before + 1, 'the end of the process'); await app.ready('/duas'); assert.equal(sh(`pidof ${ID}`), pid, 'the app itself went on'); await app.do('message', '[data-dua], .dua, article'); });
-await check('without Android’s web view the app says so instead of closing', async () => {
-  const view = 'com.google.android.webview'; sh(`am force-stop ${ID}`); sh(`pm disable-user --user 0 ${view}`);
-  try { await nap(1500); sh(`am start -W -n ${ID}/.MainActivity`); await nap(3000); picture('07-no-web-view'); sh('uiautomator dump /sdcard/seen.xml'); assert.match(sh('cat /sdcard/seen.xml'), /The app needs “Android System WebView”/); assert.ok(sh(`pidof ${ID}`), 'the app goes on'); } finally { sh(`am force-stop ${ID}`); sh(`pm enable ${view}`); await nap(2000); }
-  await app.start(); assert.equal((await app.do('where')).ready, 'complete');
+await check('without a working web view the app says so instead of closing', async () => {
+  // Android switches its web view on again by itself, so its file is hidden behind an empty one, as it was in the crash this is for.
+  restarting = true; adb('root'); await nap(3000); adb('wait-for-device'); restarting = false; const file = sh('pm path com.google.android.webview').split('\n')[0].replace('package:', '').trim(); assert.match(file, /\.apk$/);
+  sh(`am force-stop ${ID}`); sh(`touch /data/local/tmp/empty.apk; mount -o bind /data/local/tmp/empty.apk ${file}`);
+  try { assert.equal(sh(`stat -c %s ${file}`), '0'); sh(`am start -W -n ${ID}/.MainActivity`); await nap(4000); picture('07-no-web-view'); sh('uiautomator dump /sdcard/seen.xml'); const seen = [...sh('cat /sdcard/seen.xml').matchAll(/ text="([^"]+)"/g)].map((m) => m[1]).join(' | '); assert.match(seen, /The app needs “Android System WebView”/); assert.ok(soft(() => sh(`pidof ${ID}`)), 'the app goes on'); } finally { sh(`am force-stop ${ID}`); sh(`umount ${file}`); }
+  await app.start(); assert.equal((await app.do('where')).ready, 'complete'); return 'and works again afterwards';
 });
 picture('06-end'); await check('the app itself never crashed', async () => { const s = soft(() => sh('logcat -d -b crash')); assert.ok(!/>>> so\.dir\.ali\.app <<<|Process: so\.dir\.ali\.app,/.test(s), around()); });
 await w.end(); done(); process.exit(process.exitCode);

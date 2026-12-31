@@ -21,7 +21,7 @@ const app = {
   async start() { soft(() => sim('terminate', [ID])); await nap(500); sim('launch', [ID], { SIMCTL_CHILD_ADS_TEST: script }); const t = Date.now(); for (;;) { const p = await w.ask('where', [], 90_000); if (p.ready === 'complete') break; if (Date.now() - t > 60_000) throw new Error(`the app did not start: ${JSON.stringify(p)}`); await nap(200); } app.took = Date.now() - t; app.own = (await w.ask('where', [])).took; await nap(700); },
   restart: () => app.start(),
 };
-soft(() => sim('boot')); execFileSync('xcrun', ['simctl', 'bootstatus', phone.udid, '-b'], { timeout: 400_000 }); console.log(`${phone.name}, ${Object.entries(JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', '-j'], { encoding: 'utf8' })).devices).find(([, l]) => l.some((d) => d.udid === phone.udid))?.[0].split('.').at(-1)}`);
+soft(() => sim('boot')); const from = Date.now(); execFileSync('xcrun', ['simctl', 'bootstatus', phone.udid, '-b'], { timeout: 900_000, maxBuffer: 64e6 }); console.log(`The simulator took ${Math.round((Date.now() - from) / 1000)} s to start.`); console.log(`${phone.name}, ${Object.entries(JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', '-j'], { encoding: 'utf8' })).devices).find(([, l]) => l.some((d) => d.udid === phone.udid))?.[0].split('.').at(-1)}`);
 soft(() => sim('uninstall', [ID])); sim('install', [build]); soft(() => sim('privacy', ['grant', 'location', ID])); soft(() => sim('location', ['set', '51.5074,-0.1278'])); 
 // The simulator asks whether a link from outside may open the app, and nobody can tap here. This answer is only for the simulator.
 soft(() => sim('spawn', ['defaults', 'write', 'com.apple.launchservices.schemeapproval', `com.apple.CoreSimulator.CoreSimulatorBridge-->${ID}`, '-string', ID]));
