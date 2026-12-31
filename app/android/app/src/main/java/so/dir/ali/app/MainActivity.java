@@ -20,6 +20,8 @@ public class MainActivity extends BridgeActivity {
         if (savedInstanceState != null) setIntent(new Intent(this, MainActivity.class));
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // Android's web view is missing, switched off or just being updated. The screen says so (no_webview.xml).
+        if (getBridge() == null) return;
         getBridge().setWebViewClient(new Pages(getBridge(), getAssets(), this::reopen));
         if (again != null) getBridge().getWebView().loadUrl(again);
         again = null;

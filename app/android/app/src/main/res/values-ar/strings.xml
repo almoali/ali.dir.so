@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_webview_text">يحتاج التطبيق إلى «Android System WebView»، وهو غير جاهز على هاتفك. قد يكون قيد التحديث الآن. انتظر دقيقة ثم افتح التطبيق مرة أخرى. وإن لم ينفع ذلك ففعِّله أو حدِّثه من Google Play.</string>
+</resources>

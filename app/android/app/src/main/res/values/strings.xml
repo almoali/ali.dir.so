@@ -4,4 +4,5 @@
     <string name="title_activity_main">A.D.S Islam</string>
     <string name="package_name">so.dir.ali.app</string>
     <string name="custom_url_scheme">so.dir.ali.app</string>
+    <string name="no_webview_text">The app needs “Android System WebView”, and your phone has none ready. It may just be updating. Wait a minute and open the app again. If that does not help, switch it on or update it in Google Play.</string>
 </resources>

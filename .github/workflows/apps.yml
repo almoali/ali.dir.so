@@ -15,7 +15,6 @@ concurrency:
 jobs:
   android-build:
     name: Android app, as people would get it
-    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -54,12 +53,10 @@ jobs:
         with: { name: android-app, path: apps, if-no-files-found: ignore, retention-days: 14 }
 
   android-test:
-    name: Android app, tested on an emulator (${{ matrix.which }})
+    name: Android app, tested on an emulator with Android ${{ matrix.api == 36 && 16 || 15 }}
     strategy:
       fail-fast: false
-      matrix:
-        which: ['36', '35', 'new']
-    env: { PROBE: '1' }
+      matrix: { api: [36, 35] }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -87,13 +84,7 @@ jobs:
       - name: The test build, which talks to a server on this machine
         working-directory: app
         run: npx cap telemetry off && ADS_API=http://localhost:8787 node pack.mjs && npx cap sync android && cd android && ./gradlew --no-daemon assembleDebug
-      - run: command -v convert > /dev/null || { sudo apt-get update -q > /dev/null; sudo apt-get install -y -q imagemagick > /dev/null; }
-      - if: matrix.which == 'new'
-        run: |
-          curl -sSf -o "$RUNNER_TEMP/w.zip" https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1785030/chrome-android-desktop.zip
-          unzip -q -j "$RUNNER_TEMP/w.zip" chrome-android-desktop/apks/SystemWebView.apk -d "$RUNNER_TEMP"; rm "$RUNNER_TEMP/w.zip"; ls -la "$RUNNER_TEMP/SystemWebView.apk"
-          echo "NEWVIEW=$RUNNER_TEMP/SystemWebView.apk" >> "$GITHUB_ENV"; echo "IMAGE=system-images;android-36;default;x86_64" >> "$GITHUB_ENV"
-      - run: OUT=apps app/test/emulator.sh ${{ matrix.which == 'new' && '36' || matrix.which }} app/android/app/build/outputs/apk/debug/app-debug.apk
+      - run: OUT=apps app/test/emulator.sh ${{ matrix.api }} app/android/app/build/outputs/apk/debug/app-debug.apk
       - name: The pictures, small, for reading the result without a download
         if: always()
         run: |
@@ -101,11 +92,10 @@ jobs:
           for f in apps/*.png; do echo "picture $(basename "$f" .png) $(convert "$f" -resize 400x -quality 55 jpg:- | base64 -w 0)"; done
       - uses: actions/upload-artifact@v6
         if: always()
-        with: { name: 'android-pictures-${{ strategy.job-index }}', path: apps, if-no-files-found: ignore, retention-days: 14 }
+        with: { name: 'android-pictures-${{ matrix.api }}', path: apps, if-no-files-found: ignore, retention-days: 14 }
 
   iphone-build:
     name: iPhone app, as people would get it
-    if: false
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -124,7 +114,6 @@ jobs:
 
   iphone-test:
     name: iPhone app, tested in a simulator
-    if: false
     runs-on: macos-26
     timeout-minutes: 45
     steps:
