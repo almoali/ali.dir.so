@@ -53,18 +53,18 @@ soft(() => adb('uninstall', ID)); await until(() => { adb('install', apk); retur
 const signs = () => (/mLastAppearance=([^\n]*)/.exec(sh('dumpsys window'))?.[1] ?? 'unknown').trim(); const atStart = signs(); await nap(2500); picture('01-start-later');
 
 if (process.env.PROBE) {
-  const out = {}; const PAGES = ['/prayer', '/duas', '/between-prayers', '/lessons', '/ramadan', '/prayer', '/calendar', '/about', '/prayer'];
-  const tour = async (name, style = '') => { const r = []; for (const x of PAGES) { try { await app.go(x); if (style) { await app.run(`(() => { const e = document.createElement('style'); e.textContent = ${JSON.stringify(style)}; document.head.append(e); })()`); await nap(700); } r.push(`${x} ${await compare()}`); } catch (e) { r.push(`${x} ${e.message.slice(0, 90)}`); } } out[name] = r; console.log('TOUR', name, JSON.stringify(r)); };
-  const flags = async (f) => { sh(f ? `echo '_ ${f}' > /data/local/tmp/webview-command-line` : 'rm -f /data/local/tmp/webview-command-line'); await app.restart(); };
-  await app.go('/prayer'); await app.do('place', LONDON); await app.restart(); console.log('BUILD', sh('getprop ro.build.type'));
-  await tour('as it is');
-  await flags('--disable-partial-raster'); await tour('no partial repainting');
-  await flags('--disable-gpu-rasterization'); await tour('painted by the processor');
-  await flags(''); await tour('as it is, again');
-  await tour('card with a layer of its own', '.day-card { will-change: transform; }');
-  await tour('header without blur', '.site-header { backdrop-filter: none !important; background: var(--paper) !important; }');
-  await tour('nothing hidden by overflow', '.page-head, .day-card { overflow: clip; isolation: auto; }');
-  await tour('everything painted anew', 'main { opacity: .999; }');
+  const seen = async (name) => { let r; try { const at = await app.run("JSON.stringify([location.pathname + location.hash, Math.round(scrollY), Math.round(visualViewport.pageTop), document.documentElement.scrollHeight, Math.round(document.querySelector('.day-card')?.getBoundingClientRect().height ?? 0), document.querySelector('#reminders')?.open])"); r = `${await compare()} ${at}`; } catch (e) { r = e.message.slice(0, 120); } console.log('SEEN', name, r); return !r.startsWith('same'); };
+  const js = async (code) => { await app.run(`(async () => { ${code} })()`); await nap(900); };
+  const css = (id, text) => js(`document.querySelector('#x-${id}')?.remove(); ${text ? `const e = document.createElement('style'); e.id = 'x-${id}'; e.textContent = ${JSON.stringify(text)}; document.head.append(e);` : ''}`);
+  await app.go('/prayer'); await app.do('place', LONDON); await seen('place just chosen');
+  await app.go('/prayer'); await seen('plain'); await app.restart(); await app.go('/prayer'); await seen('plain after a start');
+  await js("document.querySelector('#reminders').open = true;"); await seen('section opened by a tap'); await js("document.querySelector('#reminders').open = false;"); await seen('and closed');
+  await app.go('/prayer#reminders'); await seen('with #reminders'); await app.go('/prayer#reminders'); await seen('and loaded again'); await js("document.querySelector('#reminders').open = false;"); await seen('section closed'); await js("document.querySelector('#reminders').open = true;"); await seen('section opened');
+  await app.go('/prayer'); await seen('plain again'); await app.do('alerts', true); await seen('alerts on'); await app.go('/prayer'); await seen('alerts on, plain'); await app.go('/prayer#reminders'); await seen('alerts on, with #reminders');
+  await js('scrollTo({ top: 60, behavior: "instant" });'); await seen('60 lower'); await js('scrollTo({ top: 0, behavior: "instant" });'); await seen('and back');
+  sh('input swipe 360 1000 360 500 300'); await nap(1500); await seen('swiped down'); sh('input swipe 360 500 360 1300 300'); await nap(700); sh('input swipe 360 500 360 1300 300'); await nap(1500); await seen('swiped back up');
+  for (const [name, text] of Object.entries({ 'card with its own layer': '.day-card { will-change: transform; }', 'card without pattern': '.day-card { background: var(--deep) !important; }', 'card without round corners': '.day-card { border-radius: 0 !important; }', 'arc gone': '.day-card svg { display: none !important; }', 'numbers gone': '.day-card [data-count], .day-card [data-left] { display: none !important; }', 'head without pattern': '.page-head::after { display: none !important; }', 'header without blur': '.site-header { backdrop-filter: none !important; }', 'header not sticky': '.site-header { position: static !important; }', 'no tab bar': '.tabbar { display: none !important; }', 'main as its own layer': 'main { will-change: transform; }', 'reminders not drawn': '#reminders { display: none !important; }', 'page shorter': 'main > *:nth-child(n+3), footer { display: none !important; }' })) { await css('a', text); const bad = await seen(`remedy ${name}`); if (!bad) { await css('a', ''); await seen('  and without it again'); } }
+  await css('a', ''); await seen('without any remedy'); sh('input keyevent KEYCODE_HOME'); await nap(2500); await app.start(); await seen('background and back');
   await w.end?.(); process.exit(0);
 }
 
