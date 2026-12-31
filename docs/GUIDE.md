@@ -34,6 +34,12 @@ Also shown when it applies: whether scholars agree or differ, who holds which vi
 
 **What it cannot do:** confirm that the AI has *understood* a source correctly. It proves that the source exists, was found for this question and is quoted exactly. This is why every answer shows its sources and why a person should review real answers.
 
+## History, counting and switching off
+
+- Conversations, saved answers and search in the history are kept only in the visitor's browser. They are not part of the synced account.
+- The server counts questions, answers, failures and tokens per day, with no text and no link to a person. `/admin` turns that into an estimated cost.
+- An administrator can pause the Guide or lower the daily limit without a new version. The highest limit stays a setting on the server.
+
 ## Sensitive questions
 
 Questions about abuse or doubt always bring fitting hadiths, whatever words were used. Divorce, inheritance, leaving Islam, zina, abuse, self-harm and similar topics get general education, an explanation of why a scholar is needed, and a button to ask privately. The private form shows exactly what will be sent, includes the conversation only if a box is ticked, needs a second tick for consent, and promises no reply. The server emails it to `MAIL_TO` and keeps no copy.

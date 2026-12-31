@@ -5,14 +5,14 @@ Founded by Ali Mohamed.
 
 | Folder | What it holds |
 |---|---|
-| `src/` | Page templates and all written content (articles, duas, quiz, 30-day introduction) |
+| `src/` | Page templates and all written content. `src/ar/` holds the Arabic texts |
 | `data/` | Quran and hadith source files, unchanged, with their licences and checksums |
 | `assets/` | Styles, scripts, fonts, images and generated data |
 | `server/` | The API: A.D.S Guide, private questions, contact form, optional accounts |
 | `tests/` | Website, browser and accessibility checks. Server checks are in `server/test/` |
 | `docs/` | Reports and setup guides |
 
-The `.html` files in the main folder and in `surahs/` are **generated**. Edit `src/`, then build. Changes made directly to those files are lost at the next build.
+The `.html` files in the main folder, `ar/` and `surahs/` are **generated**. A page text that has no Arabic stops the build and is listed by name. Edit `src/`, then build. Changes made directly to those files are lost at the next build.
 
 ## Work on it
 
@@ -50,9 +50,11 @@ GitHub Pages serves the `main` branch, so merging to `main` publishes the websit
 
 ## Documents
 
+- [ROADMAP.md](docs/ROADMAP.md): what is ready, what is missing, and what comes next
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): how it is built, data, and the plan for phone apps
 - [REPORT.md](docs/REPORT.md): audit, what changed, new features, test results, known limits
 - [GUIDE.md](docs/GUIDE.md): how A.D.S Guide works and how references are checked
 - [SETUP.md](docs/SETUP.md): Gemini, email, server and accounts, step by step
 - [SOURCES.md](docs/SOURCES.md): Quran, hadith and other sources, with licences
 - [SECURITY.md](docs/SECURITY.md): security, privacy and the leaked key
-- [BUSINESS.md](docs/BUSINESS.md): running costs, income, apps and roadmap
+- [BUSINESS.md](docs/BUSINESS.md): running costs, memberships, payment providers and apps

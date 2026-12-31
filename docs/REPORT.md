@@ -1,4 +1,41 @@
-# Report: December 2026 rebuild
+# Report
+
+Part A is the second stage, finished on 31 December 2026 and not yet published. Part B is the rebuild that is live.
+
+# Part A: from website to daily companion
+
+| Phase | What was built | What remains |
+|---|---|---|
+| Accounts | Sign up by emailed code, optional password, reset, sign out everywhere, profile, privacy choices, download, deletion, sync between devices | Database, email and settings from you. Until then the page says accounts are not open |
+| Dashboard | Today's prayers, Quran plan, learning, goals, fasts, dates, a dua. Cards can be hidden and moved | |
+| Daily tools | Adjusting times to a mosque, reminders for prayer, Quran and adhkar as a calendar file, alerts while a page is open | Reliable alerts while closed need a phone app |
+| Quran | 604 pages, plan for 30, 60, 90 days or your own, recalculated after missed days, memorisation with revision dates, notes and private recording, whole Quran offline | Permission for the audio |
+| Ramadan | Suhur and iftar with the method named, countdown, private fasting record without judgement, 30 lessons, night prayer, voluntary fasts | Review by a scholar |
+| A.D.S Guide | Saved answers, search in the history, several conversations, usage and cost, pause button | Server and billing |
+| Learning | Short assessment, 20 Foundations lessons with questions, 30-Day Transformation with weekly reviews | Review by a teacher |
+| Arabic | 15 pages from right to left, city search in Arabic, a remembered choice | Lessons, articles and legal pages. A native proof-reader |
+| Distinctive features | Evidence Explorer (68 topics), New Muslim Journey (16 steps), Life Map | Family Deen and Circles are designed, not built |
+| Memberships | Rights are decided on the server. Nothing is sold | Payment provider and its tests |
+| Administration | Overview, members, roles, plans, content status, usage, cost, Guide settings, log | Instructors, payments and notifications, when they exist |
+
+## Test results (31 December 2026)
+
+| Checks | Result |
+|---|---|
+| Server: Guide, consent, accounts, roles, limits, privacy | 74 of 74 pass |
+| Website: links, sources, Quran text, Arabic pairs, titles, no secrets | 39 of 39 pass |
+| Features in a real browser | 60 of 60 pass |
+| 38 English page types, each at five combinations of size and theme, with accessibility checks | 38 of 38 pass |
+| 15 Arabic pages at four combinations, including a search for leftover English | 15 of 15 pass |
+| Known security problems in the software used (`npm audit`) | 0 |
+
+**Failed on the way, and corrected:** on narrow phones the logo ran into the search button. Six surah names in our list were misspelt in Arabic (for example سبإ for سبأ). The verse text itself was never affected. Items deleted on one device came back after syncing.
+
+**Not tested, because it is not possible from here:** the hosted database and real email, real phones, screen readers, and the recitation audio.
+
+**Costs:** nothing new until you start the server. See [BUSINESS.md](BUSINESS.md). What comes next is in [ROADMAP.md](ROADMAP.md).
+
+# Part B: December 2026 rebuild
 
 Comparison pictures: [desktop](images/before-after-desktop.jpg), [phone](images/before-after-mobile.jpg).
 
@@ -11,7 +48,7 @@ Comparison pictures: [desktop](images/before-after-desktop.jpg), [phone](images/
 | Problem | Result |
 |---|---|
 | Gemini key, sign-in secret and two user accounts were public on GitHub | Removed from the current files. The old key must be revoked if that is not done yet. See [SECURITY.md](SECURITY.md) |
-| The live website lets anyone download that user database | Stops when the new version is published |
+| The live website let anyone download that user database | Stopped. Checked on 31 December 2026 |
 | A.D.S Guide could not work: no server is running at its Render address, and the code used a retired Gemini model | Rebuilt. A server must be created |
 | The server published its own source files | Fixed |
 
@@ -62,7 +99,6 @@ Comparison pictures: [desktop](images/before-after-desktop.jpg), [phone](images/
 - **30-day introduction** for beginners, and fiqh basics that name the differences between the schools.
 - **Hijri calendar**, Ramadan page and fasting log.
 - **My journey:** prayers, fasts, reading and intentions, private to the device. No points, no streak pressure.
-- **Optional accounts** to sync progress, built and switched off.
 - **Installable** on phones from the browser.
 
 ## 4. Test results (30 December 2026)
@@ -96,7 +132,7 @@ Prayer times were compared with a published almanac and qibla directions with kn
 - The Guide proves that a source exists and is quoted exactly. It cannot prove that the AI understood it, or that it picked the best of the sources it was given. In the test answers it sometimes added a source that was only loosely related.
 - 908 of the 2,328 hadiths have no number, because none could be matched safely.
 - The Saheeh International file does not state its version. See [SOURCES.md](SOURCES.md).
-- The website itself is in English. Only the Guide, the Quran, the hadith and the duas include Arabic.
+- Lessons, articles, surah pages and legal pages are in English only.
 - Tafsir is linked, not included.
 - Hijri dates follow the Umm al-Qura calendar and can differ by a day from a local moon sighting.
 - Browser reminders at exact prayer times are not reliable, so the site offers a calendar file instead.
