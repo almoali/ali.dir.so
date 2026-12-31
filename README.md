@@ -43,7 +43,7 @@ npm test
 npm run test:browser
 ```
 
-The browser checks also need Playwright with Chromium: `npm install --no-save playwright && npx playwright install chromium`.
+The browser checks also need Playwright with Chromium: `npm install --no-save playwright && npx playwright install chromium`. With `webkit` instead, and `ENGINE=webkit npm run test:browser`, they run in the engine of Safari and the iPhone. GitHub runs them in both.
 
 ## Publish
 

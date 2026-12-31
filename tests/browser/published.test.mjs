@@ -19,7 +19,7 @@ test('a course with its lessons, an announcement, and a corrected article, in bo
   const a = await P.device('/ar/', { bypassCSP: true }); await a.waitForSelector('text=دورة جديدة'); await a.click('[data-content] .btn'); await a.waitForSelector('[data-parts] li'); assert.match(a.url(), /\/ar\/lessons/); await a.click('[data-parts] a'); await a.waitForSelector('.quran'); assert.ok(!/[A-Za-z]{4,}/.test((await a.innerText('article.prose')).replace(/quran\.com/, '')), await a.innerText('article.prose')); assert.deepEqual(await axe(a), []); assert.deepEqual([...p.errors, ...a.errors], []);
 });
 test('a lesson that was opened once can be read without the server', async () => {
-  const p = await P.device('/lessons?read=lesson:wudu-first'); await p.waitForSelector('.quran'); await p.route('**/api/**', (r) => r.abort()); await p.evaluate(() => localStorage.removeItem('ads.config')); await p.reload(); await p.waitForSelector('text=This is the copy kept on your device.'); assert.equal(await p.locator('.quran').count(), 1);
+  const p = await P.device('/lessons?read=lesson:wudu-first'); await p.waitForSelector('.quran'); await p.waitForTimeout(200); await p.route('**/api/**', (r) => r.abort()); await p.evaluate(() => localStorage.removeItem('ads.config')); await p.reload(); await p.waitForSelector('text=This is the copy kept on your device.'); assert.equal(await p.locator('.quran').count(), 1);
   await p.goto(`${P.url}/lessons?read=lesson:never-seen`); await p.waitForSelector('text=could not be loaded');
 });
 test('a notice for everyone, which can be closed', async () => {

@@ -36,8 +36,8 @@ test('passages are added, practised and scheduled', async () => {
   const h = (await saved(p)).hifz.items[0]; assert.equal(h.due, '2027-02-05'); assert.equal(h.note, 'Slowly'); assert.equal(h.log.length, 2); assert.deepEqual(p.errors, []); await p.context().close();
 });
 test('the whole Quran can be kept and read without a connection', async () => {
-  const p = await open(b, s.url, { path: '/mushaf', serviceWorkers: 'allow', block: false }); await p.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; }); await p.locator('.fold summary').click(); await p.click('[data-m-save]'); await p.waitForFunction(() => /You can now read/.test(document.querySelector('[data-m-msg]').textContent), null, { timeout: 25000 });
-  await p.reload(); await p.waitForTimeout(400); await p.context().setOffline(true); await p.goto(`${s.url}/mushaf?p=455`); await p.waitForFunction(() => /Sad/.test(document.querySelector('[data-m-surah]').textContent)); await p.context().close();
+  const w = await site(); const p = await open(b, w.url, { path: '/mushaf', serviceWorkers: 'allow', block: false }); await p.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; }); await p.locator('.fold summary').click(); await p.click('[data-m-save]'); await p.waitForFunction(() => /You can now read/.test(document.querySelector('[data-m-msg]').textContent), null, { timeout: 25000 });
+  await p.reload(); await p.waitForTimeout(400); await w.close(); await p.goto(`${w.url}/mushaf?p=455`); await p.waitForFunction(() => /Sad/.test(document.querySelector('[data-m-surah]').textContent)); await p.context().close();
 });
 test('a long surah opens quickly and still jumps to the right verse', async () => {
   const p = await open(b, s.url, { path: '/surahs/2#v255' }); await p.waitForTimeout(500); const top = await p.evaluate(() => document.getElementById('v255').getBoundingClientRect().top); assert.ok(top > 60 && top < 400, `verse 255 is ${Math.round(top)}px from the top`);

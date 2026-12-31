@@ -2,6 +2,7 @@ package so.dir.ali.app;
 
 import android.content.res.AssetManager;
 import android.net.Uri;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -15,10 +16,17 @@ final class Pages extends BridgeWebViewClient {
 
     private final AssetManager files;
     private final String host;
+    private final Ended ended;
 
-    Pages(Bridge bridge, AssetManager files) {
+    /** Told when the process that draws the pages has ended. Answers whether the app goes on. */
+    interface Ended {
+        boolean at(String page, boolean crashed);
+    }
+
+    Pages(Bridge bridge, AssetManager files, Ended ended) {
         super(bridge);
         this.files = files;
+        this.ended = ended;
         this.host = bridge.getHost();
     }
 
@@ -28,6 +36,12 @@ final class Pages extends BridgeWebViewClient {
         if (!host.equals(asked.getHost()) || !"GET".equalsIgnoreCase(request.getMethod())) return super.shouldInterceptRequest(view, request);
         String file = PagePath.of(asked.getPath(), this::exists);
         return super.shouldInterceptRequest(view, file.equals(asked.getPath()) ? request : new Renamed(request, asked.buildUpon().path(file).build()));
+    }
+
+    @Override
+    public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+        super.onRenderProcessGone(view, detail);
+        return ended.at(view.getUrl(), detail.didCrash());
     }
 
     private boolean exists(String page) {

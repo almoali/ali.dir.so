@@ -22,6 +22,8 @@ You need Node.js 24, and Android Studio or, on a Mac, Xcode 26.
 npm install && npm run build && npm --prefix app install && npm --prefix app run sync
 ```
 
+The pages are copied by `pack.mjs`. Only the start of their scripts is changed (`page.mjs`): the app first reads the key of the session from the phone, then starts the scripts of the page (`assets/js/app-start.js`).
+
 Then open `app/android` in Android Studio, or `app/ios/App/App.xcodeproj` in Xcode, and press Run.
 
 Every change on a work branch is also built and tested by GitHub (`.github/workflows/apps.yml`). The run keeps `ads-islam.apk` for 14 days. It can be installed on an Android phone to try the app. It is signed with a test key, so it cannot go to Google Play.
@@ -31,7 +33,8 @@ Every change on a work branch is also built and tested by GitHub (`.github/workf
 | What | Where |
 |---|---|
 | Which alerts are set, for places, seasons, limits and choices | `tests/site/alerts.test.mjs` |
-| The pages with a stand-in for the phone | `tests/browser/app.test.mjs` |
+| The pages with a stand-in for the phone, in the engines of Chrome and of Safari | `tests/browser/app.test.mjs` |
+| No shared script waits at its top level, which stops pages in Safari and on the iPhone | `tests/site/scripts.test.mjs` |
 | The addresses of pages on Android | `PagePathTest.java` |
 | **The real app on an Android emulator**, with the real server | `app/test/android.mjs` |
 | **The real app in an iPhone simulator**, with the real server | `app/test/ios.mjs` |

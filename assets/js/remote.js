@@ -5,7 +5,7 @@ import { lang, locale, t, to } from './i18n.js';
 import { session } from './sync.js';
 import { app } from './native.js';
 
-const KEY = 'ads.config'; const FRESH = 60_000; const REST = 20 * 60_000; const BOX = 'lessons-1';
+const KEY = 'ads.config'; const FRESH = 60_000; const REST = 20 * 60_000;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } }; const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storage blocked */ } };
 let asked = null;
 /** The current settings, asked for at most once a minute, and rarely while there is no server. */
@@ -21,10 +21,14 @@ export function isOn(key) {
 /** For a page or a part of it that belongs to one feature. */
 export async function gate(key, el) { const show = () => { const on = isOn(key); el.hidden = !on; const off = $(`[data-off="${key}"]`); if (off) off.hidden = on; return on; }; show(); await config(); return show(); }
 
+// Texts that were read once stay on the device, in the browser's own database. The store for web addresses (Cache) does not work in the
+// iPhone app, whose pages have no web address.
+let shelf = null;
+const kept = (mode, f) => (shelf ??= new Promise((ok, no) => { const r = indexedDB.open('ads-texts', 1); r.onupgradeneeded = () => r.result.createObjectStore('texts'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }))
+  .then((db) => new Promise((ok, no) => { const tx = db.transaction('texts', mode); const r = f(tx.objectStore('texts')); tx.oncomplete = () => ok(r.result); tx.onabort = () => no(tx.error); })).catch(() => undefined); // no room, or storage blocked
 /** From the server, or the last copy when it cannot be reached. */
 async function fetched(path) {
-  const box = 'caches' in globalThis ? await caches.open(BOX).catch(() => null) : null; const at = `/kept${path}`;
-  try { const r = await api(path, { timeout: 20_000 }); box?.put(at, new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } })).catch(() => { /* no room */ }); return r; } catch (e) { if (e.status === 404) { box?.delete(at); throw e; } const hit = await box?.match(at); if (hit) return { ...(await hit.json()), kept: true }; throw e; }
+  try { const r = await api(path, { timeout: 20_000 }); kept('readwrite', (s) => s.put(r, path)); return r; } catch (e) { if (e.status === 404) { kept('readwrite', (s) => s.delete(path)); throw e; } const copy = await kept('readonly', (s) => s.get(path)); if (copy) return { ...copy, kept: true }; throw e; }
 }
 const TITLE = { quran: t('About the Quran'), ramadan: t('For this Ramadan'), path: t('New lessons') };
 let list = null;

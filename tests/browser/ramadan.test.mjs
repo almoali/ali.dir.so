@@ -19,7 +19,7 @@ test('before Ramadan it counts down and needs no location', async () => {
 test('during Ramadan it shows suhur, iftar, the method and the lesson of the day', async () => {
   const p = await at('2027-02-14T15:10:00Z', '/ramadan', LONDON); assert.equal(await text(p, '[data-rn-title]'), 'Day 7'); assert.equal(await text(p, '[data-suhur]'), '05:40'); assert.equal(await text(p, '[data-iftar]'), '17:16'); assert.equal(await text(p, '[data-ram-count]'), '2 h 6 min until iftar'); assert.match(await text(p, '[data-ram-place]'), /London.*Moonsighting Committee/);
   assert.equal(await p.locator('#lesson-7 details').getAttribute('open'), ''); await p.click('#lesson-7 [data-read-lesson]'); assert.equal((await saved(p)).lessons['7'], '2027-02-14');
-  await p.click('[data-ram-table-fold] summary'); await p.waitForTimeout(200); assert.equal(await p.locator('[data-ram-table] tbody tr').count(), 29); assert.match(await text(p, '[data-ram-table] .is-today'), /Sun 14 Feb.*05:40.*17:16/s);
+  await p.click('[data-ram-table-fold] summary'); await p.waitForTimeout(200); assert.equal(await p.locator('[data-ram-table] tbody tr').count(), 29); assert.match(await text(p, '[data-ram-table] .is-today'), /Sun,? 14 Feb.*05:40.*17:16/s);
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-ram-ics]')]); const f = readFileSync(await d.path(), 'utf8'); assert.equal((f.match(/BEGIN:VEVENT/g) ?? []).length, 58); assert.match(f, /TRIGGER:-PT10M/); assert.deepEqual(p.errors, []);
 });
 test('after sunset it points to the next fast', async () => { const p = await at('2027-02-14T18:30:00Z', '/ramadan', LONDON); assert.match(await text(p, '[data-ram-count]'), /next fast begins at Fajr, 05:38/); });

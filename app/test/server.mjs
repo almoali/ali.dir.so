@@ -4,7 +4,7 @@ import http from 'node:http';
 import { world } from '../../server/test/world.mjs';
 
 export async function backend(port = 8787) {
-  const w = await world(); const inner = new URL(w.server.url); const jobs = []; const waiting = []; const answers = new Map(); let n = 0; let seen = 0;
+  const w = await world(); const inner = new URL(w.server.url); const jobs = []; const waiting = []; const answers = new Map(); let n = 0; let seen = 0; let cut = false;
   const cors = (req) => ({ 'access-control-allow-origin': req.headers.origin ?? '*', 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' });
   const give = () => { while (jobs.length && waiting.length) { const res = waiting.shift(); if (!res.writableEnded && !res.destroyed) res.end(JSON.stringify(jobs.shift())); } };
   const front = http.createServer((req, res) => {
@@ -13,10 +13,13 @@ export async function backend(port = 8787) {
       if (req.url === '/_t/next') { waiting.push(res); setTimeout(() => { if (!res.writableEnded) res.end('null'); }, 8000); give(); return; }
       let s = ''; req.on('data', (c) => { s += c; }); req.on('end', () => { const a = JSON.parse(s); answers.get(a.id)?.(a); answers.delete(a.id); res.end('{}'); }); return;
     }
+    if (cut) { req.socket.destroy(); return; }
     const to = http.request({ host: inner.hostname, port: inner.port, path: req.url, method: req.method, headers: req.headers }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); }); to.on('error', () => res.destroy()); res.on('close', () => to.destroy()); req.pipe(to);
   });
   await new Promise((ok) => { front.listen(port, '127.0.0.1', ok); });
   return { ...w, lastSeen: () => seen,
+    /** Without the server: every request of the app fails, as without a connection. Only the line for the test stays. */
+    cut(on) { cut = on; },
     /** Asks the page that is open in the iPhone app for one step. */
     ask(name, args = [], ms = 70_000) { const id = ++n; return new Promise((ok, no) => { const t = setTimeout(() => { answers.delete(id); no(new Error(`${name}: no answer from the app`)); }, ms); answers.set(id, (a) => { clearTimeout(t); if (a.error) no(new Error(`${name}: ${a.error}`)); else ok(a.value); }); jobs.push({ id, name, args }); give(); }); },
     async end() { front.closeAllConnections(); front.close(); await w.stop(); } };
