@@ -16,15 +16,19 @@ const chips = (name, list, type = 'radio') => list.map(([v, l, on]) => `<label c
 const isPrivate = (text) => `<p class="tool-private">${icon('lock')}<span>${text}</span></p>`;
 
 // ── All tools on one page
+/** A small set of the tools for the home page. */
+const HOME_TOOLS = ['/between-prayers', '/tasbih', '/names', '/similar-verses', '/listen', '/evening'];
 const TOOLS = [
   ['Around the prayer', [['/prayer', 'mosque', 'Prayer times and qibla', 'What is left of this prayer’s time, and when the next one begins'], ['/tasbih', 'refresh', 'Tasbih', 'A counter, and the adhkar after prayer'], ['/focus', 'bell', 'Focus for prayer', 'Put the screen away for a few minutes', 'focus'], ['/missed-prayers', 'calendar', 'Missed prayers', 'A calm plan to make them up', 'missed_prayers']]],
   ['With the Quran', [['/listen', 'play', 'Listen', 'Recitation for the road, with large buttons', 'listen'], ['/similar-verses', 'copy', 'Similar verses', 'Five questions for those who memorise', 'similar_verses'], ['/plan', 'target', 'My Quran plan', 'Finish in 30, 60, 90 days or your own time'], ['/memorise', 'book', 'Memorisation', 'What you know, and when to revise it']]],
   ['A quiet moment', [['/between-prayers', 'heart', 'Between prayers', 'Four short cards, then it is finished', 'between_prayers'], ['/evening', 'moon', 'Evening check', 'Three questions before sleep', 'evening_check'], ['/names', 'star', 'The 99 Names', 'With meanings and the verses they are in'], ['/duas', 'hand', 'Duas and adhkar', 'With Arabic, meaning and source']]],
 ];
+const toolList = (list) => `<ul class="tool-list">${list.map(([u, i, t, d, key]) => `<li${key ? ` data-feature="${key}"` : ''}><a class="tool-card" href="${u}">${icon(i)}<span><strong>${t}</strong><span>${d}</span></span></a></li>`).join('')}</ul>`;
+export const homeTools = () => { const all = TOOLS.flatMap(([, list]) => list); return toolList(HOME_TOOLS.map((u) => all.find(([x]) => x === u))); };
 export function dailyPage() {
   return { path: '/daily', title: 'Daily tools', description: 'Small tools for the day: prayer times, tasbih, the 99 Names, similar verses, listening, focus for prayer and an evening check.',
     body: `${pageHead({ title: 'Daily tools', lead: 'Small things for the time between two prayers. They work without an account, and nobody is compared with anybody.' })}
-<div class="wrap">${TOOLS.map(([h, list]) => `<section><h2 class="section-title">${h}</h2><ul class="tool-list">${list.map(([u, i, t, d, key]) => `<li${key ? ` data-feature="${key}"` : ''}><a class="tool-card" href="${u}">${icon(i)}<span><strong>${t}</strong><span>${d}</span></span></a></li>`).join('')}</ul></section>`).join('')}</div>` };
+<div class="wrap">${TOOLS.map(([h, list]) => `<section><h2 class="section-title">${h}</h2>${toolList(list)}</section>`).join('')}</div>` };
 }
 
 // ── Tasbih

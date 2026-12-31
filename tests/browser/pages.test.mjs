@@ -24,3 +24,21 @@ for (const path of paths) {
     }));
   });
 }
+
+test('the top bar: every menu opens inside the screen, and the Guide or the sign-in is always offered', async () => {
+  await Promise.all(['/', '/ar/', '/prayer'].map(async (path) => {
+    const page = await open(b, s.url, { path });
+    for (const width of [1920, 1440, 1366, 1290, 1280, 1100, 1024]) {
+      await page.setViewportSize({ width, height: 800 }); const buttons = page.locator('header .nav .nav-group > button'); const n = await buttons.count(); assert.ok(n >= 3);
+      for (let i = 0; i < n; i++) { await buttons.nth(i).click(); const [left, right] = await page.evaluate(() => { const r = document.querySelector('header .nav-panel:not([hidden])').getBoundingClientRect(); return [r.left, innerWidth - r.right]; }); assert.ok(left >= 0 && right >= 0, `${path} at ${width}: menu ${i} has ${left} and ${right} left`); await buttons.nth(i).click(); }
+      assert.ok(await page.locator('header :is(.guide-link, .sign-link):visible').count() > 0, `${path} at ${width}: a button in the top bar`);
+    }
+    assert.deepEqual(page.errors, []); await page.context().close();
+  }));
+});
+test('the home page shows the daily tools, on its first screen too', async () => {
+  for (const path of ['/', '/ar/']) for (const phone of [true, false]) {
+    const page = await open(b, s.url, { path, phone }); const top = await page.locator('.hero-new a').boundingBox(); assert.ok(top.y + top.height < page.viewportSize().height, `${path}: seen without scrolling`);
+    assert.equal(await page.locator('.home-tools .tool-card:visible').count(), 6); for (const a of await page.locator('.home-tools a, .hero-new a').all()) assert.ok((await page.request.get(new URL(await a.getAttribute('href'), s.url).href)).ok()); assert.deepEqual(page.errors, []); await page.context().close();
+  }
+});

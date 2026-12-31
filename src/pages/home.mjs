@@ -5,6 +5,7 @@ import { quiz } from '../content/quiz.mjs';
 import { duas } from '../content/duas.mjs';
 import { SITE } from '../layout.mjs';
 import { slot } from './content.mjs';
+import { homeTools } from './tools.mjs';
 
 const nf = (n) => n.toLocaleString('en-GB');
 
@@ -27,6 +28,7 @@ export function home() {
   <svg class="hero-lattice" viewBox="-750 -450 1500 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1">${unfolding()}</g></svg>
   <div class="wrap hero-grid">
     <div class="hero-copy">
+      <p class="hero-new"><a href="/daily"><b>New</b><span>Daily tools between prayers</span>${icon('right')}</a></p>
       <h1>Seek Knowledge, <span>Find Peace.</span></h1>
       <p class="lead">Learn Islam from the Quran and graded hadith, at your own pace. Read, practise, and ask questions that are answered with sources you can check yourself.</p>
       <form class="ask" action="/search" role="search" data-ask>
@@ -56,6 +58,13 @@ export function home() {
 </section>
 
 <div class="wrap">${slot('announcement home')}</div>
+
+<section class="section wrap home-tools" aria-labelledby="ht-h">
+  <h2 class="section-title" id="ht-h">Daily tools</h2>
+  <p class="section-lead">Small things for the time between two prayers. They work without an account, and nobody is compared with anybody.</p>
+  ${homeTools()}
+  <p class="btn-row"><a class="btn btn-quiet" href="/daily">All daily tools</a></p>
+</section>
 
 <section class="section wrap">
   <h2 class="section-title">Where would you like to begin?</h2>

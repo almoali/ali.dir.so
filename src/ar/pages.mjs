@@ -1046,6 +1046,8 @@ For the road, with large buttons || للطريق، بأزرار كبيرة
 Similar verses || الآيات المتشابهة
 Five questions a day for those who memorise || خمسة أسئلة في اليوم لمن يحفظون
 Daily tools || أدوات اليوم
+Daily tools between prayers || أدوات اليوم لما بين الصلوات
+All daily tools || كل أدوات اليوم
 Tasbih, focus, evening check and more || التسبيح والتركيز ووقفة المساء وغيرها
 The 99 Names || الأسماء الحسنى
 With meanings and the verses they are in || مع المعاني والآيات التي وردت فيها
