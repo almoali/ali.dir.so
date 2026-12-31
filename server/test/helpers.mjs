@@ -14,9 +14,9 @@ export function fakeGemini(p, a) {
 export const guideWith = (p, a) => { const gemini = fakeGemini(p, a); return { gemini, guide: createGuide({ gemini, library }) }; };
 const open = new Set();
 export const closeAll = () => Promise.all([...open].map((c) => c()));
-export async function start({ env = {}, guide = createGuide({ gemini: null, library }), mailer = null, accounts = null, usage = null, payments = null, extra = {}, log } = {}) {
+export async function start({ env = {}, guide = createGuide({ gemini: null, library }), mailer = null, accounts = null, usage = null, payments = null, extra = {}, log, port = 0 } = {}) {
   const app = await createApp({ config: { ...readConfig(env), ...extra }, guide, mailer, accounts, usage, payments, log });
-  const server = await new Promise((ok) => { const s = app.listen(0, '127.0.0.1', () => ok(s)); });
+  const server = await new Promise((ok) => { const s = app.listen(port, '127.0.0.1', () => ok(s)); });
   const url = `http://127.0.0.1:${server.address().port}`;
   const call = async (method, path, body, headers = {}) => { const r = await fetch(url + path, { method, redirect: 'manual', headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }); const text = await r.text(); let json = null; try { json = JSON.parse(text); } catch { /* not JSON */ } return { status: r.status, headers: r.headers, text, json }; };
   const form = (path, params, headers) => call('POST', path, params.toString(), { ...headers, 'content-type': 'application/x-www-form-urlencoded' });

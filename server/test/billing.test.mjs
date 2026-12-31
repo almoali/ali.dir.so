@@ -2,30 +2,20 @@
 // its messages the documented way. This tests our side; it is not a test against Polar's own sandbox.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHmac, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { closeAll } from './helpers.mjs';
+import { POLAR_SECRET, polarService } from './standins.mjs';
 import { SITE, world } from './world.mjs';
 import { createPolar } from '../src/billing/polar.js';
 
-const DAY = 864e5; const SECRET = 'polar_whs_test_secret'; const polar = { subs: new Map(), orders: new Map(), asked: [], down: false };
-const products = { prod_plus_month: { name: 'Plus', is_archived: false, recurring_interval: 'month', recurring_interval_count: 1, prices: [{ amount_type: 'fixed', price_amount: 499, price_currency: 'gbp', tax_behavior: 'inclusive' }] }, prod_family_month: { name: 'Family', is_archived: false, recurring_interval: 'month', recurring_interval_count: 1, prices: [{ amount_type: 'fixed', price_amount: 999, price_currency: 'gbp', tax_behavior: 'inclusive' }] }, prod_taxed: { name: 'Taxed', is_archived: false, recurring_interval: 'month', recurring_interval_count: 1, prices: [{ amount_type: 'fixed', price_amount: 499, price_currency: 'gbp', tax_behavior: 'exclusive' }] } };
-let w; let live; const iso = (ms) => new Date(ms).toISOString();
-const fetcher = async (href, { method, headers, body }) => {
-  const url = new URL(href); const b = body ? JSON.parse(body) : null; polar.asked.push({ method, path: url.pathname, b, headers }); if (polar.down) return new Response('{}', { status: 500 }); const json = (o, status = 200) => new Response(JSON.stringify(o), { status }); const [, , kind, id] = url.pathname.split('/'); const all = (m) => [...m.values()].filter((x) => x.customer.external_id === url.searchParams.get('external_customer_id'));
-  if (kind === 'checkouts') return json({ url: `https://sandbox.polar.sh/checkout/${b.products[0]}` }); if (kind === 'customer-sessions') return json({ customer_portal_url: 'https://sandbox.polar.sh/portal' }); if (kind === 'products') return products[id] ? json(products[id]) : json({}, 404);
-  if (kind === 'orders') return id ? url.pathname.endsWith('/receipt') ? json({ url: 'https://files.example.com/receipt.pdf' }) : json(polar.orders.get(id)) : json({ items: all(polar.orders) });
-  if (!id) return json({ items: all(polar.subs) }); const s = polar.subs.get(id); if (!s) return json({}, 404);
-  if (method === 'PATCH') { s.modified_at = iso(w.time.now); if (b.revoke) Object.assign(s, { status: 'canceled', ended_at: iso(w.time.now) }); if (b.cancel_at_period_end !== undefined) s.cancel_at_period_end = b.cancel_at_period_end; if (b.product_id) { if (b.proration_behavior === 'next_period') s.pending_update = { product_id: b.product_id }; else s.product_id = b.product_id; } } return json(s);
-};
+let w; let live; const DAY = 864e5; const iso = (ms) => new Date(ms).toISOString(); const { polar, products, fetcher, subscribe, order, message } = polarService(() => w.time.now); const SECRET = POLAR_SECRET;
 before(async () => {
   w = await world({ payments: (now) => createPolar({ token: 't', webhookSecret: SECRET, sandbox: false }, { fetcher, now }), env: { PAYMENTS_OPEN: 'yes' } }); live = await w.enter('chief@example.com');
   for (const [plan, amount] of [['plus', 499], ['family', 999]]) { const r = await live.call('PUT', '/api/admin/billing/price', { plan, period: 'month', amount, product: `prod_${plan}_month`, active: true }); assert.equal(r.status, 200, r.text); }
 });
 after(async () => { await closeAll(); await w.db.close(); });
 
-function subscribe(user, plan = 'plus', o = {}) { const id = `sub_${randomUUID()}`; const s = { id, created_at: iso(w.time.now), modified_at: iso(w.time.now), status: 'active', product_id: `prod_${plan}_month`, current_period_end: iso(w.time.now + 30 * DAY), cancel_at_period_end: false, past_due_at: null, customer: { external_id: user }, ...o }; polar.subs.set(id, s); return s; }
-function order(s, o = {}) { const id = `ord_${randomUUID()}`; const v = { id, created_at: iso(w.time.now), modified_at: iso(w.time.now), status: 'paid', paid: true, total_amount: 499, tax_amount: 83, refunded_amount: 0, refunded_tax_amount: 0, currency: 'gbp', billing_reason: 'subscription_create', subscription_id: s.id, customer: s.customer, ...o }; polar.orders.set(id, v); return v; }
-async function hook(type, data, { id = randomUUID(), secret = SECRET, at = w.time.now, tamper = false } = {}) { const body = JSON.stringify({ type, data }); const time = String(Math.floor(at / 1000)); const sig = createHmac('sha256', Buffer.from(secret)).update(`${id}.${time}.${body}`).digest('base64'); return w.call('POST', '/api/webhooks/payments', tamper ? body.replace('active', 'trialing') : body, { 'webhook-id': id, 'webhook-timestamp': time, 'webhook-signature': `v1,wrong v1,${sig}` }); }
+const hook = (type, data, o) => w.call('POST', '/api/webhooks/payments', ...message(type, data, o));
 const plan = async (who) => (await who.call('GET', '/api/account')).json.plan;
 
 test('the plans page reads prices and real benefits from the server', async () => {

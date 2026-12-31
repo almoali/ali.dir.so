@@ -50,7 +50,7 @@ function auth(mode) {
     <p>You never need an account to pray, read or learn here. It is free, and your progress is never shown to anyone else.</p></aside>
 </div>`;
 }
-export const signInPage = () => ({ path: '/sign-in', title: 'Sign in', noindex: true, description: 'Sign in to your A.D.S Islam account.', body: auth('in'), scripts: ['sign-in'], plainFooter: true, bodyClass: 'auth-page' });
+export const signInPage = () => ({ path: '/sign-in', title: 'Sign in', noindex: true, description: 'Sign in to your A.D.S Islam account and carry on where you left off, on any device.', body: auth('in'), scripts: ['sign-in'], plainFooter: true, bodyClass: 'auth-page' });
 export const registerPage = () => ({ path: '/register', title: 'Create your account', description: 'Create a free A.D.S Islam account to keep your Quran reading, plans, bookmarks and notes on every device.', body: auth('new'), scripts: ['sign-in'], plainFooter: true, bodyClass: 'auth-page' });
 
 const NAV = [['profile', 'Profile', 'user'], ['security', 'Sign-in and security', 'lock'], ['prefs', 'Preferences', 'settings'], ['plan', 'Membership', 'star'], ['data', 'Your data', 'shield'], ['help', 'Help', 'hand']];

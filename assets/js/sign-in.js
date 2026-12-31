@@ -15,7 +15,7 @@ const go = () => location.assign((() => { try { const n = sessionStorage.getItem
 /** The last step of every way in. A new member first chooses where Guide conversations are kept. */
 async function inside(token, created, opts) {
   let me; try { me = await enter(token, opts); } catch (e) { if (e.code !== 'other') throw e; how = { token, created }; say(); show('other'); return; }
-  if (!created && me.lang !== lang && ['en', 'ar'].includes(me.lang)) store.set('lang', me.lang);
+  if (!created && !store.get('lang') && ['en', 'ar'].includes(me.lang)) store.set('lang', me.lang); // a language chosen on this device counts more, and member.js tells the account
   if (!saving()) { const n = await localChats(); $('[data-welcome-h]').textContent = created ? me.name ? t('Welcome, {name}', { name: me.name }) : t('Welcome') : t('Welcome back'); $('[data-bring-row]').hidden = !n; $('[data-bring-n]').textContent = n ? t('Also move the {n} on this device to my account', { n: count(n, 'conversation') }) : ''; say(); show('welcome'); return; }
   say(t('You are signed in.')); go();
 }

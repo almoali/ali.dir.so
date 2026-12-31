@@ -12,11 +12,11 @@ const live = () => mine?.subscription && mine.subscription.accessUntil && new Da
 const day = (v) => new Date(v).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 function button(plan, price) {
-  const s = live(); const has = mine?.access.plan ?? null;
+  const s = live(); const seat = mine?.access.via === 'family'; const has = seat ? 'family' : mine?.access.plan ?? null;
   if (plan === 'free') return !session() ? `<a class="btn btn-quiet btn-wide" href="${to('/register')}">${esc(t('Create a free account'))}</a>` : has === 'free' ? `<p class="plan-here">${icon('check')}${esc(t('Your plan'))}</p>` : '';
   if (s && s.plan === plan && s.period === every) return `<p class="plan-here">${icon('check')}${esc(t('Your plan'))}</p>`;
   if (has === plan && !s) return `<p class="plan-here">${icon('check')}${esc(t('Your plan'))}</p>`;
-  if (!price?.ready || !(offer.open || s)) return '';
+  if (seat || !price?.ready || !(offer.open || s)) return '';
   if (s) return s.endsAtRenewal ? `<a class="btn btn-quiet btn-wide" href="${to('/account')}#plan">${esc(t('Manage my plan'))}</a>` : `<button type="button" class="btn btn-quiet btn-wide" data-change="${plan}">${esc(t('Change to this plan'))}</button>`;
   return session() ? `<button type="button" class="btn btn-primary btn-wide" data-buy="${plan}">${esc(t('Choose {plan}', { plan: PLAN[plan] }))}</button>` : `<a class="btn btn-primary btn-wide" href="${to('/register')}?next=/plans">${esc(t('Create an account to begin'))}</a>`;
 }

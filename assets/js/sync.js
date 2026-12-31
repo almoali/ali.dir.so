@@ -15,8 +15,8 @@ async function run() {
     try {
       const { data, rev } = await api('/account/progress', { token: s.token });
       if (rev !== s.rev) store.merge(data); // Only when another device wrote. Otherwise things deleted here would come back.
-      const stamp = store.stamp();
-      if (rev !== s.rev || stamp !== s.stamp) { const r = await api('/account/progress', { method: 'PUT', token: s.token, body: { data: store.syncable(), base: rev } }); keep({ ...s, rev: r.rev, stamp, at: Date.now() }); } else keep({ ...s, at: Date.now() });
+      const stamp = store.stamp(); const note = (o) => { if (session()?.token === s.token) keep({ ...session(), ...o }); }; // not after signing out in between
+      if (rev !== s.rev || stamp !== s.stamp) { const r = await api('/account/progress', { method: 'PUT', token: s.token, body: { data: store.syncable(), base: rev } }); note({ rev: r.rev, stamp, at: Date.now() }); } else note({ at: Date.now() });
       return true;
     } catch (e) {
       if (e.code === 'changed' && turn < 3) continue; // another device saved in between: read again

@@ -15,7 +15,7 @@ const done = async (page) => { assert.deepEqual(page.errors, []); await page.con
 test('menu, theme and search work on a phone', async () => {
   const page = await open(b, s.url, { phone: true });
   await page.getByRole('button', { name: /menu/i }).click(); await page.locator('.menu a[href="/fiqh"]').click(); await page.waitForURL('**/fiqh');
-  await page.click('header [data-theme-toggle]'); assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark'); await page.reload(); assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  await page.getByRole('button', { name: /menu/i }).click(); await page.click('.menu [data-theme-toggle]'); assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark'); await page.reload(); assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
   await page.goto(`${s.url}/`); await page.fill('.hero input[type="search"]', 'ayat 2:255'); await page.press('.hero input[type="search"]', 'Enter'); await page.waitForURL('**/search?q=*'); await done(page);
 });
 test('desktop menus open by click and close with Escape', async () => { const page = await open(b, s.url); const btn = page.locator('header').getByRole('button', { name: 'Learn' }); await btn.click(); assert.equal(await btn.getAttribute('aria-expanded'), 'true'); await page.keyboard.press('Escape'); assert.equal(await btn.getAttribute('aria-expanded'), 'false'); await btn.click(); await page.locator('header a[href="/seerah"]').first().click(); await page.waitForURL('**/seerah'); await done(page); });

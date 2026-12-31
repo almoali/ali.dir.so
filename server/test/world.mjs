@@ -12,10 +12,10 @@ async function database() {
   const { default: pg } = await import('pg'); const url = new URL(process.env.TEST_DATABASE_URL); const name = `test_${randomUUID().replaceAll('-', '')}`; const first = new pg.Client({ connectionString: url.href }); await first.connect(); await first.query(`CREATE DATABASE ${name}`);
   url.pathname = `/${name}`; const pool = new pg.Pool({ connectionString: url.href, max: 5 }); return { query: (...a) => pool.query(...a), connect: () => pool.connect(), async close() { await pool.end(); await first.query(`DROP DATABASE ${name}`); await first.end(); } };
 }
-export async function world({ env = {}, guide, payments, extra } = {}) {
+export async function world({ env = {}, guide, payments, extra, port } = {}) {
   const db = await database(); const sent = []; const mailer = { sent, async send(m) { if (mailer.broken) throw new Error('mail is down'); sent.push(m); return true; } }; const time = { now: Date.now() }; const now = () => time.now;
   const accounts = await createAccounts({ db, mailer, secret: 's'.repeat(40), admins: ['chief@example.com'], contact: 'help@example.com', now }); const usage = await createUsage({ db, now });
-  const server = await start({ accounts, mailer, usage, guide, payments: typeof payments === 'function' ? payments(now) : payments, env: { RENDER: '1', ...env }, extra });
+  const server = await start({ accounts, mailer, usage, guide, payments: typeof payments === 'function' ? payments(now) : payments, env: { RENDER: '1', ...env }, extra, port });
   let from = 0; const call = (m, p, b, h) => server.call(m, p, b, { 'cf-connecting-ip': `10.2.${from >> 8}.${from++ & 255}`, ...h }); // every call from another address
   const code = (to) => /(\d{6})/.exec(sent.filter((m) => !to || m.to === to).at(-1).text)[1];
   const sign = (token) => ({ ...SITE, authorization: `Bearer ${token}` });

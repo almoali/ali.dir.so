@@ -68,6 +68,6 @@ export const localChats = async () => (await import('./guide-store.js')).localCh
 export const saving = () => store.get('private', {}).guide;
 export const setSaving = (guide) => store.set('private', { keys: [], ...store.get('private', {}), guide, at: Date.now() });
 
-export const money = (amount, currency = 'gbp') => (amount / 100).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { style: 'currency', currency: currency.toUpperCase() });
+export const money = (amount, currency = 'gbp') => (amount / 100).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { style: 'currency', currency: currency.toUpperCase(), ...(lang === 'ar' ? { currencyDisplay: 'name' } : {}) }); // in Arabic the name, because “£” could be read as Egyptian pounds
 export const PLAN = { free: t('Free'), plus: 'A.D.S Plus', family: 'A.D.S Family' };
 export const initial = (s) => esc([...(s.name || s.email || '?').trim()][0]?.toUpperCase() ?? '?');

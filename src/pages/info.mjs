@@ -107,7 +107,7 @@ export function privacyPage() {
 }
 
 export function termsPage() {
-  return { path: '/terms', title: 'Terms of Service', description: 'The terms for using A.D.S Islam and A.D.S Guide.',
+  return { path: '/terms', title: 'Terms of Service', description: 'The terms for using A.D.S Islam, A.D.S Guide, an account and a paid plan.',
     body: `${pageHead({ title: 'Terms of Service', lead: `In force from ${EFFECTIVE}.` })}${prose(`
 <h2>Using the website</h2><p>A.D.S Islam is an educational website. Its content is free. By using it you agree to these terms. If you do not agree, please do not use it.</p>
 <h2>Education, not rulings</h2><p>Nothing on this website is a fatwa, or legal, medical or financial advice. Articles explain general guidance and may contain mistakes. For a decision that affects your life, your family or your worship, speak to a qualified scholar or professional who knows your situation.</p>

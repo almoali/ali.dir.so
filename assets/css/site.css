@@ -1340,6 +1340,7 @@ html[data-signed] .when-out, html:not([data-signed]) .when-in { display: none !i
 .pay-table thead th { border: 0; color: var(--muted); font-size: .9rem; }
 .pay-table small { display: block; color: var(--muted); }
 
+.table-scroll { position: relative; } /* so that hidden words for screen readers scroll with the table */
 .period { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 99px; padding: 4px; margin-bottom: 1.4rem; }
 .period[hidden] { display: none; }
 .period button { min-height: 44px; padding: 0 1.4rem; border-radius: 99px; }
@@ -1351,6 +1352,7 @@ html[data-signed] .when-out, html:not([data-signed]) .when-in { display: none !i
 .plan-for { color: var(--muted); margin-top: .3rem; min-height: 3.2em; }
 .plan-price { margin: 1.1rem 0 1.2rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); color: var(--muted); }
 .plan-price b { font: 700 2.3rem/1 var(--display); color: var(--head); font-variant-numeric: lining-nums; }
+:root[lang='ar'] .plan-price b { font: 700 1.5rem/1.5 var(--body); }
 .plan-card .plain-list { flex: 1; }
 .plan-card .plain-list .icon { color: var(--leaf); }
 .plan-card > .btn, .plan-here { margin-top: 1.5rem; }
@@ -1444,15 +1446,18 @@ html[data-signed] .when-out, html:not([data-signed]) .when-in { display: none !i
   .set-nav ul { display: flex; gap: .4rem; }
   .set-nav a { white-space: nowrap; border: 1px solid var(--line); }
 }
+@media (max-width: 740px) { .start-link { display: none; } }
 @media (max-width: 640px) {
-  .start-link { display: none; }
   .sign-link { width: 44px; padding: 0; justify-content: center; }
   .sign-link .icon { display: block; width: 1.35rem; height: 1.35rem; opacity: 1; }
   .sign-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bar [data-theme-toggle] { display: none; }
   .mine .nav-panel { position: fixed; top: 74px; inset-inline: .7rem; width: auto; }
+  .cmp { min-width: 0; font-size: .92rem; }
+  .cmp :is(td, th) { padding: .7rem .35rem; }
   .lib-item { flex-direction: column; gap: .2rem; }
   .lib-tools { margin-inline-start: -.7rem; }
   .lib-ar { font-size: 1.35rem; }
 }
+@media (max-width: 359px) { .bar-actions > [href$='/search'] { display: none; } } /* it is in the menu */
 @media print { .save-btn, .set-nav { display: none; } }

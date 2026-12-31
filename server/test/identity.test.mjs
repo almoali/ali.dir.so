@@ -3,40 +3,28 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { createServer } from 'node:http';
-import { SignJWT, decodeJwt, exportJWK, exportPKCS8, generateKeyPair, jwtVerify } from 'jose';
+import { decodeJwt, jwtVerify } from 'jose';
 import { closeAll } from './helpers.mjs';
+import { openid } from './standins.mjs';
 import { SITE, world } from './world.mjs';
 import { letter } from '../src/emails.js';
 import { createSeal } from '../src/seal.js';
 import { deviceName } from '../src/accounts.js';
 
-let w; let idp; let issuer; let apple;
-const codes = new Map(); const provider = {}; // what the stand-in provider should say about the person
+let w; let idp; let issuer; let apple; let provider; // what the stand-in provider should say about the person
 const sha = (v) => createHash('sha256').update(v).digest('base64url');
 before(async () => {
-  const signing = await generateKeyPair('RS256', { extractable: true }); const other = await generateKeyPair('RS256', { extractable: true }); const jwk = { ...(await exportJWK(signing.publicKey)), kid: 'k1', alg: 'RS256', use: 'sig' };
-  idp = createServer(async (req, res) => {
-    const url = new URL(req.url, issuer); const json = (o, status = 200) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
-    if (url.pathname === '/.well-known/openid-configuration') return json({ issuer, authorization_endpoint: `${issuer}/authorize`, token_endpoint: `${issuer}/token`, jwks_uri: `${issuer}/jwks`, response_types_supported: ['code'], id_token_signing_alg_values_supported: ['RS256'], subject_types_supported: ['public'], token_endpoint_auth_methods_supported: ['client_secret_post'] });
-    if (url.pathname === '/jwks') return json({ keys: [jwk] });
-    let text = ''; for await (const part of req) text += part; const form = new URLSearchParams(text); const asked = codes.get(form.get('code')); codes.delete(form.get('code')); provider.form = form;
-    if (!asked) return json({ error: 'invalid_grant' }, 400); if (asked.challenge && sha(form.get('code_verifier') ?? '') !== asked.challenge) return json({ error: 'invalid_grant' }, 400);
-    const token = await new SignJWT({ nonce: provider.nonce ?? asked.nonce, email: provider.email, email_verified: provider.verified ?? true, ...(provider.name ? { name: provider.name } : {}), ...(provider.hd ? { hd: provider.hd } : {}) }).setProtectedHeader({ alg: 'RS256', kid: 'k1' }).setIssuer(issuer).setAudience(asked.client).setSubject(provider.sub).setIssuedAt().setExpirationTime('5m').sign(provider.forged ? other.privateKey : signing.privateKey);
-    return json({ access_token: 'x', token_type: 'Bearer', expires_in: 300, id_token: token });
-  });
-  await new Promise((ok) => { idp.listen(0, '127.0.0.1', ok); }); issuer = `http://127.0.0.1:${idp.address().port}`;
-  apple = await generateKeyPair('ES256', { extractable: true });
-  w = await world({ env: { PUBLIC_URL: 'https://api.example.com' }, extra: { insecureProvider: true, google: { clientId: 'google-client', clientSecret: 'google-secret', issuer }, apple: { clientId: 'so.dir.ali', teamId: 'TEAM', keyId: 'KEY', privateKey: await exportPKCS8(apple.privateKey), issuer } } });
+  idp = await openid(); ({ issuer, apple, provider } = idp);
+  w = await world({ env: { PUBLIC_URL: 'https://api.example.com' }, extra: idp.extra });
 });
-after(async () => { await closeAll(); await w.db.close(); idp.closeAllConnections(); idp.close(); });
+after(async () => { await closeAll(); await w.db.close(); idp.stop(); });
 
 const secret = () => { const verifier = randomBytes(32).toString('base64url'); return { verifier, challenge: sha(verifier) }; };
 /** The person's trip to the provider and back, as a browser would make it. Returns what follows # on the website. */
 async function trip(p, person, { mine = secret(), startAt, lang = 'en', change = (v) => v, extra = {} } = {}) {
   Object.assign(provider, { verified: undefined, forged: false, nonce: undefined, name: undefined, hd: undefined, sub: randomUUID(), ...person });
   const to = startAt ?? (await w.call('GET', `/api/auth/${p}/start?challenge=${mine.challenge}&site=https://ali.dir.so&lang=${lang}`)).headers.get('location'); const url = new URL(to); assert.equal(url.origin, issuer);
-  const code = randomUUID(); codes.set(code, { nonce: url.searchParams.get('nonce'), client: url.searchParams.get('client_id'), challenge: url.searchParams.get('code_challenge') });
+  const code = idp.issue(url.searchParams);
   const answer = change(new URLSearchParams({ code, state: url.searchParams.get('state'), ...extra })); const back = p === 'google' ? await w.call('GET', `/api/auth/google/callback?${answer}`) : await w.server.form('/api/auth/apple/callback', answer, { origin: 'https://appleid.apple.com' });
   assert.equal(back.status, 303, back.text); const at = new URL(back.headers.get('location')); return { at, url, mine, hash: Object.fromEntries(new URLSearchParams(at.hash.slice(1))) };
 }

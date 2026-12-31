@@ -7,7 +7,7 @@ import { AR, arUrl } from '../../src/ar/list.mjs';
 const CAIRO = { place: { name: 'القاهرة', cc: 'EG', lat: 30.05, lng: 31.25, tz: 'Africa/Cairo', method: 'Egyptian', madhab: 'shafi' } };
 const FULL = { ...CAIRO, lang: 'ar', plan: { start: '2026-12-01', end: '2027-02-01', from: 1, to: 604, done: 40, days: [0, 1, 2, 3, 4, 5, 6], log: {}, updated: 1 }, mushaf: { page: 41 }, bookmarks: ['2:255'], fasts: { '2026-12-28': 1, '2026-12-24': { s: 'missed', up: true } }, change: { start: '2026-12-20', goals: [{ id: 'prayer' }, { id: 'quran' }], done: { '2026-12-28': ['prayer'] }, review: {} }, intentions: [{ id: 'a', text: 'قراءة صفحة', done: {} }], hifz: { items: [{ id: 'h', s: 112, a: 1, b: 4, due: '2026-12-01', step: 1, log: [['2026-11-30', 'new']] }], target: 3 } };
 // Names and addresses that stay in Latin letters.
-const LATIN = /A\.D\.S( Islam| ISLAM)?|ISLAM|Founded by Ali Mohamed|English|\bEN\b|admin@ali\.dir\.so|name@example\.com|GeoNames|CC BY [\d.]+|Adhan|QuranEnc\.com|quran\.com|Sunnah\.com|HadeethEnc\.com|Gemini|Google|JavaScript|ISNA|Moonsighting Committee|\b[AP]M\b/g;
+const LATIN = /A\.D\.S( Islam| ISLAM| Plus| Family)?|Apple|Polar|Resend|Web3Forms|GitHub|Render|GeoNames|cdn\.islamic\.network|\(ali\.dir\.so\)|\(hash\)|\bIP\b|\bAPI\b|ISLAM|Founded by Ali Mohamed|English|\bEN\b|admin@ali\.dir\.so|name@example\.com|GeoNames|CC BY [\d.]+|Adhan|QuranEnc\.com|quran\.com|Sunnah\.com|HadeethEnc\.com|Gemini|Google|JavaScript|ISNA|Moonsighting Committee|\b[AP]M\b/g;
 const only = process.env.ONLY?.split(',');
 let s; let b;
 before(async () => { [s, b] = await Promise.all([site(), chromium.launch()]); });
@@ -43,7 +43,7 @@ test('switching the language keeps the page, is remembered, and can be undone', 
   await page.goto(`${s.url}/`); await page.waitForTimeout(200); assert.equal(new URL(page.url()).pathname, '/'); assert.deepEqual(page.errors, []); await page.context().close();
 });
 test('the language can also be chosen in the settings', async () => {
-  const page = await open(b, s.url, { path: '/account', store: {} }); await page.check('[data-st-lang] [value="ar"]', { force: true }); await page.waitForURL('**/ar/account'); assert.ok(await page.isChecked('[data-st-lang] [value="ar"]')); await page.context().close();
+  const page = await open(b, s.url, { path: '/account', store: {} }); await page.check('[data-st-lang] [value="ar"]', { force: true }); await page.waitForURL('**/ar/account#prefs'); assert.ok(await page.isChecked('[data-st-lang] [value="ar"]')); await page.context().close();
 });
 test('a city is found by its Arabic name, and shown in Arabic', async () => {
   const page = await open(b, s.url, { path: '/ar/prayer', store: { lang: 'ar' } });

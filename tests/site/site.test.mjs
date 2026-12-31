@@ -57,7 +57,7 @@ test('outside links go only to known places, over https, in a checkable form', (
 test('each page has its own title and description, a canonical address and one heading', () => {
   const titles = new Set(); const descs = new Set();
   for (const [f, h] of real) { const t = /<title>([^<]+)</.exec(h)?.[1]; const d = /name="description" content="([^"]+)"/.exec(h)?.[1]; assert.ok(t && t.length <= 75, `${f}: title ${t?.length}`); assert.ok(d && d.length >= 40 && d.length <= 175, `${f}: description ${d?.length}`); assert.ok(!titles.has(t), `${f}: title repeated`); titles.add(t); assert.ok(!descs.has(d), `${f}: description repeated`); descs.add(d); assert.equal((h.match(/<h1[\s>]/g) ?? []).length, 1, f); assert.match(h, f.startsWith('ar/') ? /<html lang="ar" dir="rtl"/ : /<html lang="en"/, f); if (!h.includes('content="noindex')) assert.ok(h.includes(`<link rel="canonical" href="https://ali.dir.so${urlOf(f)}"`), f); }
-  const map = read('sitemap.xml'); for (const [f] of real) if (!['404.html', 'search.html', 'journey.html', 'life-map.html', 'account.html', 'admin.html'].includes(f.replace(/^ar\//, ''))) assert.ok(map.includes(`<loc>https://ali.dir.so${urlOf(f)}</loc>`), f);
+  const map = read('sitemap.xml'); for (const [f] of real) if (!['404.html', 'search.html', 'journey.html', 'life-map.html', 'account.html', 'admin.html', 'library.html', 'sign-in.html'].includes(f.replace(/^ar\//, ''))) assert.ok(map.includes(`<loc>https://ali.dir.so${urlOf(f)}</loc>`), f);
 });
 test('each Arabic page and its English page point to each other, and scripture is the same on both', () => {
   assert.deepEqual([...pages.keys()].filter((f) => f.startsWith('ar/')).map(urlOf).sort(), AR.map(arUrl).sort());

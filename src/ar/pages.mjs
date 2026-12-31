@@ -822,7 +822,7 @@ We answer by email. Please leave out passwords and card numbers. || نجيب ب�
 This cannot be undone. You may want to download a copy first. || لا يمكن التراجع عن ذلك. قد ترغب في تنزيل نسخة أولًا.
 To confirm, type your email address || للتأكيد، اكتب بريدك الإلكتروني
 Keep my account || أبقِ حسابي
-Sign in to your A.D.S Islam account. || سجّل الدخول إلى حسابك في A.D.S Islam.
+Sign in to your A.D.S Islam account and carry on where you left off, on any device. || سجّل الدخول إلى حسابك في A.D.S Islam وتابع من حيث توقفت، على أي جهاز.
 Signing in needs JavaScript. || يحتاج تسجيل الدخول إلى JavaScript.
 One moment… || لحظة واحدة…
 Continue with Google || المتابعة باستخدام Google
@@ -981,7 +981,7 @@ Children || الأطفال
 The library can be read by anyone and needs no personal information. A.D.S Guide and accounts are for people aged 18 or over. || يمكن لأي شخص قراءة المكتبة دون معلومات شخصية. أما مرشد A.D.S والحسابات فلمن بلغ ١٨ سنة أو أكثر.
 Changes || التغييرات
 If we change how information is handled, we will update this page and its date before the change takes effect. || إذا غيّرنا طريقة تعاملنا مع المعلومات، حدّثنا هذه الصفحة وتاريخها قبل سريان التغيير.
-The terms for using A.D.S Islam and A.D.S Guide. || شروط استخدام A.D.S Islam ومرشد A.D.S.
+The terms for using A.D.S Islam, A.D.S Guide, an account and a paid plan. || شروط استخدام A.D.S Islam ومرشد A.D.S والحساب والباقة المدفوعة.
 In force from 31 December 2026. || سارية من ٣١ ديسمبر ٢٠٢٦.
 Using the website || استخدام الموقع
 A.D.S Islam is an educational website. Its content is free. By using it you agree to these terms. If you do not agree, please do not use it. || A.D.S Islam موقع تعليمي محتواه مجاني. باستخدامه فأنت توافق على هذه الشروط. فإن لم توافق فنرجو ألا تستخدمه.
