@@ -31,6 +31,13 @@ const app = {
 const alarms = () => { const s = sh('dumpsys alarm'); return new Set([...s.matchAll(/(?:RTC_WAKEUP|RTC) #\d+: Alarm\{(\w+) type \d+ origWhen (\d+)[^}]*so\.dir\.ali\.app\}/g)].map((m) => `${m[2]}`)); };
 const shown = () => { const s = sh('dumpsys notification --noredact'); return [...s.matchAll(/NotificationRecord\([^\n]*pkg=so\.dir\.ali\.app[\s\S]*?(?=NotificationRecord\(|mArchive|$)/g)].map((m) => ({ title: /android\.title=(?:String|SpannableString) \(([^\n]*)\)/.exec(m[0])?.[1] ?? '', channel: /channel=(\S+)/.exec(m[0])?.[1] ?? '' })); };
 const linkBack = async (ms) => { sh(`am start -W -a android.intent.action.VIEW -d 'so.dir.ali.app://open/sign-in#auth=cancelled' ${ID}`); await app.ready('/sign-in', ms); };
+/** Whether the screen of the phone, not the page's own idea of it, shows something dark just above the dark card of the prayer page. */
+const screen = () => { const b = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 64e6 }); const wide = b.readUInt32LE(0); const high = b.readUInt32LE(4); const from = b.length - wide * high * 4; return { wide, high, light: (x, y) => { const i = from + (Math.round(y) * wide + Math.round(x)) * 4; return (b[i] + b[i + 1] + b[i + 2]) / 3; } }; };
+async function misdrawn() {
+  await app.run('scrollTo({ top: 0 }); 1'); await nap(900); const c = await app.run(`(() => { const r = document.querySelector('.day-card').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, d: devicePixelRatio }; })()`); const s = screen();
+  const dark = (y) => { let n = 0; for (let i = 1; i < 40; i++) n += s.light((c.x + (c.w * i) / 40) * c.d, y * c.d) < 90; return n / 39; }; if (dark(c.y + 24) < 0.6) throw new Error(`the card is not where it should be: ${JSON.stringify(c)}`);
+  return Math.max(dark(c.y - 4), dark(c.y - 9), dark(c.y - 14)) > 0.4;
+}
 /** How often the process that draws the pages ended, and what the phone wrote around that. */
 const ended = () => (soft(() => sh('logcat -d -s ADS:W')).match(/The process that draws the pages ended/g) ?? []).length;
 const around = () => { const l = soft(() => sh('logcat -d -b main,system,crash,events')).split('\n').filter((x) => !/MINIDUMP|crashpad: \S{60}|#(0[6-9]|[1-9]\d) pc/.test(x)); const at = l.findIndex((x) => /Fatal signal|FATAL|The process that draws|crash_dump|wasn't handled/.test(x)); return l.slice(Math.max(0, at - 45), at + 25).map((x) => x.slice(0, 260)).join('\n'); };
@@ -52,6 +59,14 @@ await check('nothing is set before the person asks for it', async () => { assert
 sh(`pm grant ${ID} android.permission.POST_NOTIFICATIONS`); soft(() => sh(`appops set ${ID} SCHEDULE_EXACT_ALARM allow`));
 await shared({ app, w, check, system: 'android' }); picture('02-alerts'); await nap(1500); picture('02-alerts-later'); await app.run('scrollTo({ top: 500 }); 1'); await nap(1200); await app.run('scrollTo({ top: 0 }); 1'); await nap(1500); picture('02-alerts-scrolled');
 
+if (process.env.PROBE) {
+  const CAIRO = { name: 'Cairo', cc: 'EG', lat: 30.044, lng: 31.236, tz: 'Africa/Cairo', method: 'Egyptian', madhab: 'shafi' }; let shot = 0;
+  /** Keeps a style sheet in every page that opens while f runs. */
+  const styled = async (css, f) => { const ws = new WebSocket((await app.page()).webSocketDebuggerUrl); await new Promise((ok) => { ws.onopen = ok; }); const source = `{ const s = new CSSStyleSheet(); s.replaceSync(${JSON.stringify(css)}); document.adoptedStyleSheets = [s]; }`; ws.send(JSON.stringify({ id: 7, method: 'Page.enable' })); ws.send(JSON.stringify({ id: 8, method: 'Page.addScriptToEvaluateOnNewDocument', params: { source } })); await nap(300); try { return await f(); } finally { ws.close(); } };
+  const scene = async (to) => { const r = []; const look = async () => { const m = await misdrawn(); r.push(m ? 1 : 0); if (m && shot < 3) picture(`probe-${shot++}`); }; await app.go('/duas'); await app.go(to); await look(); await app.go(to); await look(); await app.do('place', CAIRO); await look(); await app.do('place', LONDON); await look(); return r.join(''); };
+  const all = { asItIs: '', noMask: '.page-head::after { -webkit-mask: none !important; mask: none !important; }', noPattern: '.page-head::after { display: none !important; }', noGroup: '.page-head { isolation: auto !important; overflow: visible !important; }', noBlur: '.site-header { backdrop-filter: none !important; }', noRound: '.day-card { border-radius: 0 !important; }' };
+  const out = {}; for (let n = 0; n < 3; n++) for (const [k, css] of Object.entries(all)) (out[k] ??= []).push(await styled(css, () => scene('/prayer#reminders')).catch((e) => e.message)); out.withoutTheAnchor = [await scene('/prayer').catch((e) => e.message), await scene('/prayer').catch((e) => e.message)]; console.log(`PROBE ${JSON.stringify(out)}`); await app.go('/prayer#reminders');
+}
 await check('Android holds exactly these alarms', async () => { const p = await app.do('pending'); const a = alarms(); assert.ok(Math.abs(a.size - p.n) <= 1, `${a.size} alarms for ${p.n} alerts`); return `${a.size} alarms`; });
 await check('each prayer has its own channel, and the sound chosen for it', async () => { await app.do('set', 'sound-asr', 'vibrate'); await app.do('set', 'sound-isha', 'silent'); const c = Object.fromEntries((await app.do('channels')).map((x) => [x.id, x])); assert.match(c['fajr-tone'].sound, /soft_tone/); assert.match(c['asr-vibrate'].sound, /silence/); assert.equal(c['asr-vibrate'].vibration, true); assert.equal(c['isha-silent'].importance, 2); assert.ok(!c['asr-tone'], 'the old channel is gone'); });
 await check('an alert really appears, with the app in the background, and a tap opens its page', async () => {

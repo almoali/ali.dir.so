@@ -10,7 +10,7 @@ export PATH="$sdk/platform-tools:$PATH"; pid=
 trap '[ -z "$pid" ] || kill "$pid" 2> /dev/null || true' EXIT
 # Without a graphics card the emulator draws by software, and on some machines one way of doing that crashes the emulator
 # itself. Only then is the next way tried. A test that fails is never repeated.
-for draw in "lavapipe" "swiftshader_indirect -feature -Vulkan" "guest"; do
+for draw in ${DRAW:+"$DRAW"} "lavapipe" "swiftshader_indirect -feature -Vulkan" "guest"; do
   echo no | "$tools/avdmanager" create avd --force --name ads --package "$image" --device pixel_6 > /dev/null
   sed -i -E '/^(hw.lcd.width|hw.lcd.height|hw.lcd.density|skin.name|skin.path|showDeviceFrame)/d' "$ANDROID_AVD_HOME/ads.avd/config.ini"
   printf 'hw.lcd.width=720\nhw.lcd.height=1560\nhw.lcd.density=280\n' >> "$ANDROID_AVD_HOME/ads.avd/config.ini"
