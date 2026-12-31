@@ -10,6 +10,7 @@ import com.capacitorjs.plugins.localnotifications.LocalNotificationSchedule;
 import com.capacitorjs.plugins.localnotifications.NotificationStorage;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Set;
 
 /**
  * Sets the alerts again after a restart, an update, another time zone, a changed clock or a changed permission. Android
@@ -18,8 +19,18 @@ import java.util.Date;
  */
 public class AlertsAgain extends BroadcastReceiver {
 
+    private static final Set<String> AFTER = Set.of(
+        Intent.ACTION_BOOT_COMPLETED,
+        "android.intent.action.QUICKBOOT_POWERON",
+        Intent.ACTION_MY_PACKAGE_REPLACED,
+        Intent.ACTION_TIMEZONE_CHANGED,
+        Intent.ACTION_TIME_CHANGED,
+        "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+    );
+
     @Override
     public void onReceive(Context context, Intent intent) {
+        if (intent.getAction() == null || !AFTER.contains(intent.getAction())) return;
         UserManager user = context.getSystemService(UserManager.class);
         if (user == null || !user.isUserUnlocked()) return;
         NotificationStorage kept = new NotificationStorage(context);
