@@ -1,6 +1,136 @@
 # Report
 
-Part C is the newest: accounts and memberships, finished on 31 December 2026, on the work branch and not yet published. Parts A and B are live.
+Part D is the newest: one ecosystem for website, Android and iPhone. Parts D and C are on the work branch and not yet published. Parts A and B are live. Where an older part says something is missing, Part D counts.
+
+# Part D: one ecosystem for website, Android and iPhone
+
+This answers the master specification, version 2. It is on the work branch and **not published**. Nothing in it has run with real members, real payments or in a store.
+
+What was there before, and the plan: [ECOSYSTEM.md](ECOSYSTEM.md). What works on which platform: [FEATURES.md](FEATURES.md).
+
+## State of each part
+
+The five words are those of the specification. "Tested" means automatic tests of the real code. Stand-ins are named.
+
+| Part | State | What is missing |
+|---|---|---|
+| **Architecture** | | |
+| One server, one account and one database for all three | Implemented and tested | The server is not hosted. Needs your Render account |
+| Description of every address: [API.md](API.md) | Implemented | |
+| Syncing on its own between open devices, and after time offline | Implemented and tested | |
+| **Memberships** | | |
+| Free, Plus and Family, decided only by the server | Implemented and tested | |
+| Free week of Plus, once per person, without a card | Implemented and tested | Real email |
+| Monthly and annual payment, renewals, refunds, failed cards | Implemented but not fully tested | Tested against a stand-in for Polar. Needs your Polar account, then the checklist in [ACCOUNTS.md](ACCOUNTS.md). Annual prices are for you to decide |
+| Buying in the apps through Apple and Google | Not implemented | Store accounts first |
+| **Administration** | | |
+| Lessons, articles, questions, announcements in English and Arabic, with drafts, dates, versions and review marks | Implemented and tested | |
+| Features per plan, switches, gradual release, notices, app versions | Implemented and tested | |
+| Five roles, activity log, no access to private conversations | Implemented and tested | |
+| **Apps** | | |
+| Android app | Implemented and tested on an emulator | Real phones, signing key, Google Play Console |
+| iPhone app | Implemented and tested in a simulator | Real iPhones, Apple Developer account |
+| Release in the stores | Blocked by an external dependency | Your store accounts |
+| **Daily worship** | | |
+| Prayer times with 12 methods, two Asr rules and adjustments in minutes | Implemented and tested | |
+| Alerts for each prayer with their own sound and early reminder | Implemented and tested on an emulator and a simulator | Real phones |
+| Full adhan | Blocked by an external dependency | A licensed recording |
+| Qibla | Implemented and tested | The turning compass on a real phone |
+| Quran: reader, search, recitation, bookmarks, notes, plans, memorisation | Implemented and tested | Written permission for the recitation before money is earned |
+| Duas, adhkar, tasbih, the 99 Names | Implemented and tested | Review by a qualified person |
+| Prayer record, fasting, Hijri calendar, Ramadan | Implemented and tested | Review by a qualified person |
+| Mosques | Partially implemented | A button opens the map. There is no verified list of mosques |
+| Mode during menstruation | Not implemented | A review of the rulings and of privacy first, as the specification asks |
+| Widgets, watch, CarPlay, Android Auto | Not implemented | After the first release |
+| **Friction-free worship** | | |
+| Time left to pray | Implemented and tested | |
+| Focus session with an optional question afterwards | Implemented and tested | No oath, no recording, nothing is locked. Other apps are not blocked |
+| Between Prayers | Implemented and tested | 159 cards, each with its source. Review by a qualified person |
+| Missed prayers planner | Implemented and tested | Review by a qualified person. It counts what a person enters and rules on nothing |
+| Similar verses | Implemented and tested | 154 pairs found by comparing the exact text. Review by a Quran teacher |
+| Listening mode | Implemented and tested | Adhkar and Seerah recordings need licences |
+| Evening check | Implemented and tested | |
+| Safe browser with blurring | Not implemented | The specification places it in a later release |
+| **Running it** | | |
+| Tests on every change, and both apps built each time | Implemented and tested | |
+| Test server | Implemented but not fully tested | Written down in `render.staging.yaml`, never started. Needs your Render account |
+| Backups | Implemented but not fully tested | Rehearsed by hand. Automatic ones come with a paid database |
+| Alarm when the server stops | Not implemented | A free watcher on `/api/health`, see [ENVIRONMENTS.md](ENVIRONMENTS.md) |
+
+## Boundaries, as asked for
+
+- **When a prayer ends.** Fajr at sunrise, Dhuhr at Asr, Asr at Maghrib, Maghrib at Isha. Isha is shown until the middle of the night, then as late until Fajr. This follows Sahih Muslim 612. The page says that scholars differ and that it is a help, not a ruling.
+- **Evening answers** stay on the device unless the person chooses to sync them. There is no reminder unless it is switched on, no score and no streak to lose.
+- **Quran text** is Tanzil Uthmani 1.1, unchanged, with checksums. Every reference is checked at each build. See [SOURCES.md](SOURCES.md).
+
+## Test results (31 December 2026, on GitHub's machines)
+
+| Checks | Result |
+|---|---|
+| Server, on PostgreSQL 17 | 123 of 123 pass |
+| Website: links, sources, Arabic pairs, calculations, alerts, scripts | 71 of 71 pass |
+| Every page and feature in Chrome's engine, with accessibility checks | 197 of 197 pass |
+| The same in Safari's engine | 197 of 197 pass |
+| The real Android app on emulators with Android 16 and Android 15 | 35 of 35 pass on each |
+| The real iPhone app in a simulator with iOS 26.4 | 24 of 24 pass |
+| Known security problems in the software used | 0 |
+| Search for keys and passwords in the files and in everything this branch adds | none found |
+
+Testing the real apps found faults that tests in Chrome could not show. All of them are corrected here:
+
+- **Pages stopped halfway in Safari and on iPhones.** 27 of the 42 Arabic pages were affected, and signing in inside the iPhone app. **The published website has this fault today** on 14 of its 16 Arabic pages, in every browser on an iPhone and in Safari on a Mac. English pages are not affected.
+- **The iPhone gave every prayer alert at once** instead of at its time.
+- If Android closed the app while alerts were being set, some stayed after they were switched off.
+- The notice about a new version could disappear by itself.
+- A lesson that was read once could not be read again without a connection on an iPhone.
+- After signing out, the header could still look signed in if the phone closed the app at that moment.
+- Android can end the process that draws the pages, for example when memory is short. The app then closed. Now it opens the same page again.
+- On Android the soft fade between pages could end that process when the app came back from the browser. The app has no fade there now.
+- The Arabic start page opened "page not found" on the iPhone.
+- A change made on another device while a page was closed could stay unseen for up to ten minutes. Now it arrives about a second after opening.
+- The location package asked Android for a permission that the app does not use. It is taken out.
+- "Vibrate only", chosen on an Android phone, looked possible on an iPhone. It is shown as silent there.
+- On Android a strip of the prayer card lay over the heading of the prayer page in a third to two thirds of the views. The page was right, only the phone's picture of it was wrong. It is corrected, and the test now looks at the phone's screen itself.
+- On an Android phone without a working web view, for example while Google Play updates it, the app closed at once. Now it says what to do, in English or Arabic.
+- Arabic pages showed some sources partly in English, such as "Agreed upon" and ten collectors' names. All of them have Arabic names now, and a test looks at every source.
+
+**Not tested, because it is not possible from here:** real phones, Android 17, screen readers on phones, the hosted server, real email, Google, Apple and Polar themselves, and many people at once.
+
+**Failed tests:** none. **Known defects:** none that are still open.
+
+## Security findings
+
+- The server stores no password, key or sign-in token in readable form. None of the project's own keys is in the pages or the apps.
+- The server alone decides who may use what. Changed requests, forged payment messages and administrators who try to raise their own rights are refused, with tests for each.
+- **Open:** delete the old Gemini key at Google, see [SECURITY.md](SECURITY.md). Only you can do that.
+- **Open:** nobody outside this project has tested the security yet. Do that before taking money.
+
+## What needs you
+
+| What | Why | Without it |
+|---|---|---|
+| Render account: server and a paid PostgreSQL | Everything with an account, the Guide, content | These parts stay hidden |
+| `ACCOUNT_SECRET`, `DATA_KEY`, `ADMIN_EMAILS` | Signing in, encryption, `/admin` | No accounts. Keep a copy of `DATA_KEY` |
+| Resend key and a verified domain | Emails with codes | No accounts, no contact form through the server |
+| New Gemini key with billing. Delete the old one | The Guide | The Guide stays off |
+| Google client id and secret | Sign in with Google | The button stays hidden |
+| Apple Developer Program | Sign in with Apple, iPhone app | Neither |
+| Google Play Console | Android app | The app can only be installed by hand |
+| Polar: approval, keys, products, refund rule, annual prices | Selling | Nothing is sold |
+| A qualified reviewer, a Quran teacher, an Arabic proof-reader | Religious texts, similar verses, interface | Every page keeps saying that it has not been reviewed |
+| Licences for the adhan, adhkar and recitation | Sound | Soft tone; streaming only |
+| Legal check of Privacy and Terms | Members and payments | A risk to you |
+
+Not needed: keys for push messages. The phones give the alerts themselves.
+
+## Steps to finish, in order
+
+1. **Publish** this branch to the website, once you approve. Everything that needs the server stays hidden.
+2. **Test server:** open Render, create `render.staging.yaml` as a Blueprint, enter the keys, go through [ENVIRONMENTS.md](ENVIRONMENTS.md).
+3. **Real server:** the same with a paid database, then the keys for email, Google, Apple and Gemini.
+4. **Reviews:** religious texts, similar verses, Arabic, Privacy and Terms. Reviewed texts are marked at `/admin`, with name and date.
+5. **Payments:** Polar's test mode with the checklist in [ACCOUNTS.md](ACCOUNTS.md), then real ones.
+6. **Apps:** the checklist for real phones in [app/README.md](../app/README.md), then the store accounts, signing and the first upload.
 
 # Part C: accounts, saved conversations and memberships
 

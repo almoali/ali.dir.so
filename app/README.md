@@ -36,7 +36,7 @@ Every change on a work branch is also built and tested by GitHub (`.github/workf
 | The pages with a stand-in for the phone, in the engines of Chrome and of Safari | `tests/browser/app.test.mjs` |
 | No shared script waits at its top level, which stops pages in Safari and on the iPhone | `tests/site/scripts.test.mjs` |
 | The addresses of pages on Android | `PagePathTest.java` |
-| **The real app on an Android emulator**, with the real server | `app/test/android.mjs` |
+| **The real app on emulators with Android 16 and 15**, with the real server | `app/test/android.mjs` |
 | **The real app in an iPhone simulator**, with the real server | `app/test/ios.mjs` |
 
 An emulator is not a phone. Before the first release, go through this on at least one real Android phone and one real iPhone:
