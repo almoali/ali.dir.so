@@ -22,7 +22,7 @@ const ids = new Map([...pages].map(([f, h]) => [urlOf(f), new Set([...h.matchAll
 const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
 test('all expected pages exist, including every address the old site had', () => {
-  for (const p of ['index', 'aboutislam', 'thepillars', 'aboutquran', 'theka3ba', 'seerah', 'fiqh', 'quiz', 'contact', 'guide', 'surah', '404', 'hadith', 'duas', 'prayer', 'calendar', 'learn', 'journey', 'search', 'about', 'privacy', 'terms']) assert.ok(pages.has(`${p}.html`), p);
+  for (const p of ['index', 'aboutislam', 'thepillars', 'aboutquran', 'theka3ba', 'seerah', 'fiqh', 'quiz', 'contact', 'guide', 'surah', '404', 'hadith', 'duas', 'prayer', 'calendar', 'learn', 'journey', 'search', 'about', 'privacy', 'terms', 'evidence', 'new-muslim', 'life-map']) assert.ok(pages.has(`${p}.html`), p);
   for (let n = 1; n <= 114; n++) assert.ok(pages.has(`surahs/${n}.html`), n); assert.equal(read('CNAME').trim(), 'ali.dir.so');
 });
 test('the texts keep the credits their owners require, and the footer has none', () => {
@@ -57,7 +57,7 @@ test('outside links go only to known places, over https, in a checkable form', (
 test('each page has its own title and description, a canonical address and one heading', () => {
   const titles = new Set(); const descs = new Set();
   for (const [f, h] of real) { const t = /<title>([^<]+)</.exec(h)?.[1]; const d = /name="description" content="([^"]+)"/.exec(h)?.[1]; assert.ok(t && t.length <= 75, `${f}: title ${t?.length}`); assert.ok(d && d.length >= 40 && d.length <= 175, `${f}: description ${d?.length}`); assert.ok(!titles.has(t), `${f}: title repeated`); titles.add(t); assert.ok(!descs.has(d), `${f}: description repeated`); descs.add(d); assert.equal((h.match(/<h1[\s>]/g) ?? []).length, 1, f); assert.match(h, f.startsWith('ar/') ? /<html lang="ar" dir="rtl"/ : /<html lang="en"/, f); if (!h.includes('content="noindex')) assert.ok(h.includes(`<link rel="canonical" href="https://ali.dir.so${urlOf(f)}"`), f); }
-  const map = read('sitemap.xml'); for (const [f] of real) if (!['404.html', 'search.html', 'journey.html', 'account.html', 'admin.html'].includes(f.replace(/^ar\//, ''))) assert.ok(map.includes(`<loc>https://ali.dir.so${urlOf(f)}</loc>`), f);
+  const map = read('sitemap.xml'); for (const [f] of real) if (!['404.html', 'search.html', 'journey.html', 'life-map.html', 'account.html', 'admin.html'].includes(f.replace(/^ar\//, ''))) assert.ok(map.includes(`<loc>https://ali.dir.so${urlOf(f)}</loc>`), f);
 });
 test('each Arabic page and its English page point to each other, and scripture is the same on both', () => {
   assert.deepEqual([...pages.keys()].filter((f) => f.startsWith('ar/')).map(urlOf).sort(), AR.map(arUrl).sort());
@@ -69,6 +69,11 @@ test('each Arabic page and its English page point to each other, and scripture i
     for (const [, x] of ar.replace(/<header[\s\S]*?<\/header>|<dialog class="menu"[\s\S]*?<\/dialog>/g, '').matchAll(/<(?:p|span|div)[^>]*class="[^"]*\b(?:quran|arabic|dua-ar|s-ar)\b[^"]*"[^>]*>([^<]+)</g)) { n++; assert.ok(en.includes(x), `${p}: ${x.slice(0, 60)}`); }
   }
   assert.ok(n > 40, `${n} texts compared`);
+});
+test('the Evidence Explorer shows every source exactly as the library has it', () => {
+  const d = JSON.parse(read('assets/data/evidence.json')); const h = pages.get('evidence.html'); assert.ok(d.topics.length > 60);
+  for (const [id, , , , refs] of d.topics) { assert.ok(h.includes(`id="${id}" data-ev="${refs.join(' ')}"`), id); for (const r of refs) { assert.ok(d.cards[r], r); if (r[0] === 'q') for (const v of R.versesIn(r.slice(2))) assert.ok(d.cards[r].includes(v.ar), r); else { const x = R.hadith(r.slice(2)); assert.ok(d.cards[r].includes(x.gradeLabel), r); assert.ok(unesc(d.cards[r]).includes(x.ar), r); } } }
+  for (const [n, r] of Object.entries(d.numbers)) assert.ok(R.hadith(r.slice(2)).refs.some((x) => `${x.collection}:${x.number}` === n), n);
 });
 test('the founder line is on every page and the About page, word for word', () => { for (const [f, h] of real) assert.ok(/<footer[\s\S]*Founded by Ali Mohamed[\s\S]*<\/footer>/.test(h), f); assert.ok((pages.get('about.html').match(/Founded by Ali Mohamed/g) ?? []).length >= 2); });
 test('pages carry a strict policy, no inline script or style, and nothing from other hosts', () => { for (const [f, h] of pages) { assert.match(h, /Content-Security-Policy" content="[^"]*script-src 'self'/, f); assert.doesNotMatch(h, /<script(?![^>]*(?:src=|type="application\/(?:ld\+)?json"))/, f); assert.doesNotMatch(h, /\s(?:style|onclick|onload|onerror)="/, f); assert.doesNotMatch(h, /<(?:script|img|link rel="(?:stylesheet|preload|icon)")[^>]*(?:src|href)="https?:/, f); } });

@@ -1,6 +1,19 @@
 // Arabic for what the scripts say. The build joins this with pages.mjs, keeps what the scripts use,
 // and writes assets/js/ar.js. {n:g} asks for the form after a preposition: يومان becomes يومين.
 const TEXT = String.raw`
+My Life Map || خريطة حياتي
+Prayers logged in the last 30 days: {n} || الصلوات المسجّلة في آخر ٣٠ يومًا: {n}
+Fasts logged this Hijri year: {n} || أيام الصيام المسجّلة هذه السنة الهجرية: {n}
+Times I finished the Quran here: {n} || عدد ختماتي هنا: {n}
+Passages I am memorising: {n} || المقاطع التي أحفظها: {n}
+Introduction: {a} of {b} days || المدخل: {a} من {b} يومًا
+Foundations: {a} of {b} lessons || الأساسيات: {a} من {b} درسًا
+My 30 days are in progress || الثلاثون يومًا جارية
+Finished: {x} || تم: {x}
+Finished reading the Quran || ختمتُ القرآن
+Finished the 30-day introduction || أتممتُ مدخل الثلاثين يومًا
+Finished the Foundations lessons || أتممتُ دروس الأساسيات
+Kept in your record. What is next? || حُفظت في سجلك. ما الخطوة التالية؟
 Copied || تم النسخ
 Your browser did not allow copying || لم يسمح متصفحك بالنسخ
 The server could not complete that. || لم يتمكن الخادم من إتمام ذلك.

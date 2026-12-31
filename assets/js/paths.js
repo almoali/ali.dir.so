@@ -6,6 +6,7 @@ import { num, t, to } from './i18n.js';
 export function suggest({ level, subjects = [], minutes }) {
   const extra = []; const has = (s) => subjects.includes(s);
   const path = level === 'new' ? 'learn' : level === 'return' ? 'change' : level === 'more' || has('rulings') || has('history') || has('belief') ? 'foundations' : 'learn';
+  if (level === 'new') extra.push('nm');
   if (has('quran')) extra.push(minutes >= 20 ? 'plan' : 'mushaf');
   if (has('prayer')) extra.push('fiqh');
   if (has('prophet')) extra.push('seerah');
@@ -14,7 +15,7 @@ export function suggest({ level, subjects = [], minutes }) {
   return { path, subject, extra: extra.slice(0, 3) };
 }
 const PATHS = { learn: ['/learn', '30-day introduction', 'One short reading and one small step each day. Nothing resets if you miss a day.'], foundations: ['/foundations', 'Foundations', 'Twenty lessons on belief, rulings, hadith, tafsir and history, with a question after each.'], change: ['/thirty-days', '30-Day Muslim Transformation', 'Choose a few goals and take small daily steps, with a review each week.'] };
-const EXTRA = { plan: ['/plan', 'Make a plan to finish the Quran'], mushaf: ['/mushaf', 'Read a page of the Quran a day'], fiqh: ['/fiqh', 'Wudu and prayer, step by step'], seerah: ['/seerah', 'The life of the Prophet ﷺ'], change: ['/thirty-days', 'Build habits over thirty days'] };
+const EXTRA = { nm: ['/new-muslim', 'New Muslim Journey: what to do first'], plan: ['/plan', 'Make a plan to finish the Quran'], mushaf: ['/mushaf', 'Read a page of the Quran a day'], fiqh: ['/fiqh', 'Wudu and prayer, step by step'], seerah: ['/seerah', 'The life of the Prophet ﷺ'], change: ['/thirty-days', 'Build habits over thirty days'] };
 
 function show(p) {
   const s = suggest(p); const [href, title, text] = PATHS[s.path];

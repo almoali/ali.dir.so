@@ -18,7 +18,7 @@ export const update = (key, fallback, fn) => set(key, fn(structuredClone(data[ke
 export const onChange = (f) => listeners.add(f);
 export const dump = () => structuredClone(data);
 
-const SYNCED = ['reading', 'bookmarks', 'reader', 'prayers', 'fasts', 'intentions', 'learn', 'quiz', 'plan', 'khatm', 'hifz', 'mushaf', 'lessons', 'found', 'change', 'profile', 'dash', 'hijriShift', 'private'];
+const SYNCED = ['reading', 'bookmarks', 'reader', 'prayers', 'fasts', 'intentions', 'learn', 'quiz', 'plan', 'khatm', 'hifz', 'mushaf', 'lessons', 'found', 'newm', 'map', 'change', 'profile', 'dash', 'hijriShift', 'private'];
 const pick = (keys) => Object.fromEntries(keys.filter((k) => data[k] !== undefined).map((k) => [k, data[k]]));
 /** Everything that belongs in a copy the person keeps. */
 export const copyable = () => pick(SYNCED);
@@ -42,11 +42,13 @@ export function merge(remote) {
   if (!isObj(remote)) return;
   read();
   if (isObj(remote.private) && (remote.private.at ?? 0) > (data.private?.at ?? 0)) data.private = remote.private; // the newest choice counts on every device
-  for (const k of ['prayers', 'fasts', 'learn', 'lessons', 'found']) if (isObj(remote[k])) { data[k] ??= {}; for (const [d, v] of Object.entries(remote[k])) data[k][d] = isObj(v) && isObj(data[k][d]) ? { ...v, ...data[k][d] } : data[k][d] ?? v; }
+  for (const k of ['prayers', 'fasts', 'learn', 'lessons', 'found', 'newm']) if (isObj(remote[k])) { data[k] ??= {}; for (const [d, v] of Object.entries(remote[k])) data[k][d] = isObj(v) && isObj(data[k][d]) ? { ...v, ...data[k][d] } : data[k][d] ?? v; }
   for (const k of ['bookmarks']) if (Array.isArray(remote[k])) data[k] = [...new Set([...(data[k] ?? []), ...remote[k]])];
   if (Array.isArray(remote.intentions)) { const mine = data.intentions ?? []; data.intentions = [...mine, ...remote.intentions.filter((r) => !mine.some((m) => m.id === r.id))]; }
   if (isObj(remote.plan) && (remote.plan.updated ?? 0) > (data.plan?.updated ?? 0)) data.plan = remote.plan;
   if (Array.isArray(remote.khatm)) { const seen = new Set((data.khatm ?? []).map((x) => x.end)); data.khatm = [...(data.khatm ?? []), ...remote.khatm.filter((x) => !seen.has(x.end))]; }
+  // Each part of the Life Map keeps the newest wording. Finished steps are joined, except those removed on either device.
+  if (isObj(remote.map)) { const m = data.map ?? {}; const areas = { ...m.areas }; for (const [k, v] of Object.entries(remote.map.areas ?? {})) if (isObj(v) && (v.t ?? 0) > (areas[k]?.t ?? 0)) areas[k] = v; const gone = [...new Set([...(m.gone ?? []), ...(remote.map.gone ?? [])])]; const done = [...(m.done ?? []), ...(remote.map.done ?? []).filter((r) => !(m.done ?? []).some((x) => x.id === r.id))].filter((x) => !gone.includes(x.id)); data.map = { ...m, areas, done, gone }; }
   // The same passage revised on two devices keeps the record with more history.
   if (Array.isArray(remote.hifz?.items)) { const m = new Map((data.hifz?.items ?? []).map((i) => [i.id, i])); for (const r of remote.hifz.items) if (!m.has(r.id) || r.log.length > m.get(r.id).log.length) m.set(r.id, r); data.hifz = { ...remote.hifz, ...data.hifz, items: [...m.values()] }; }
   for (const k of ['reading', 'quiz', 'reader', 'mushaf', 'change', 'profile', 'dash', 'hijriShift']) data[k] ??= remote[k];

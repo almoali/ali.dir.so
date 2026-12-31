@@ -9,7 +9,7 @@ const nf = (n) => n.toLocaleString('en-GB');
 
 export function home() {
   const paths = [
-    { icon: 'arch', title: 'I’m new to Islam', text: 'Begin with what Muslims believe and why, in plain language.', main: ['/learn', 'Start the 30-day introduction'], links: [['/aboutislam', 'What is Islam?'], ['/thepillars', 'The five pillars'], ['/quiz', 'Try a short quiz']] },
+    { icon: 'arch', title: 'I’m new to Islam', text: 'Begin with what Muslims believe and why, in plain language.', main: ['/learn', 'Start the 30-day introduction'], links: [['/new-muslim', 'I have just become Muslim'], ['/aboutislam', 'What is Islam?'], ['/thepillars', 'The five pillars']] },
     { icon: 'mosque', title: 'I want to learn to pray', text: 'Wudu, the prayer itself, and when each one begins where you live.', main: ['/fiqh#salah', 'Learn the prayer step by step'], links: [['/fiqh#wudu', 'How to make wudu'], ['/prayer', 'Prayer times and qibla'], ['/duas', 'Duas after prayer']] },
     { icon: 'book', title: 'I want to go deeper', text: 'Read the Quran and graded hadith, and follow the life of the Prophet ﷺ.', main: ['/aboutquran', 'Open the Quran'], links: [['/hadith', 'Hadith library'], ['/seerah', 'The Seerah'], ['/fiqh#rulings', 'Fard, sunnah and rulings']] },
   ];

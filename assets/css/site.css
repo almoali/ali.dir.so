@@ -84,6 +84,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .nav-panel { position: absolute; top: calc(100% + 10px); inset-inline-start: -1rem; width: 330px; padding: .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
 .nav-panel a { display: block; padding: .6rem .8rem; border-radius: 9px; text-decoration: none; color: var(--ink); }
 .nav-panel a:hover, .nav-panel a[aria-current] { background: var(--mint); }
+.nav-panel:not([hidden]):has(a:nth-child(9)) { display: grid; grid-template-columns: 1fr 1fr; width: 640px; }
 .nav-panel strong { display: block; font-weight: 600; font-size: .98rem; }
 .nav-panel span { font-size: .87rem; color: var(--muted); }
 .bar-actions { display: flex; align-items: center; gap: .25rem; }
@@ -1198,3 +1199,46 @@ pre { white-space: pre-wrap; font: inherit; font-size: .93rem; background: var(-
 @media (max-width: 480px) { .bar-actions { gap: 0; } .bar .brand { font-size: 1.25rem; gap: .45rem; } .bar-actions .lang-link { min-width: 44px; justify-content: center; } .bar-actions .lang-link .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .bar-actions .lang-link .short { display: inline; } }
 @media (max-width: 380px) { .bar { gap: .2rem; } .bar .brand { font-size: 1.12rem; gap: .35rem; } .bar [data-theme-toggle] { display: none; } }
 .mv.is-here { background: var(--mint-2); border-radius: 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* 21. Evidence Explorer, New Muslim Journey, Life Map */
+.ev-title { display: grid; }
+.ev-title strong { font: 700 1.12rem/1.35 var(--display); color: var(--head); }
+.ev-title small { font-size: .9rem; font-weight: 400; color: var(--muted); }
+.fold.ev summary { padding-block: .7rem; }
+.ev-part { margin-top: 1.3rem; }
+.ev-part h3 { font: 600 1rem/1.4 var(--body); letter-spacing: 0; margin-bottom: .5rem; }
+.ev-refs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ev-refs[hidden] { display: none; }
+.ev .source { margin: .8rem 0; }
+.ev-msg { margin-top: 1rem; }
+.ev-msg:empty { margin: 0; }
+.link-btn { color: var(--link); text-decoration: underline; min-height: 30px; }
+.ev-how { margin-top: .6rem; }
+[data-evidence] > section { margin-top: 2.6rem; }
+.nm-now { margin-bottom: 1.4rem; padding: 1rem 1.3rem; border-radius: var(--r); background: var(--mint); border: 1px solid var(--mint-2); }
+.nm-stage { position: relative; margin-top: 3rem; }
+.nm-n { font: 700 1rem/1 var(--display); display: inline-grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--emerald); color: #fff; margin-bottom: .7rem; }
+[data-theme='dark'] .nm-n { background: var(--mint-2); }
+.nm-steps { margin-top: 1rem; }
+.nm-steps li { display: grid; grid-template-columns: 1fr auto; gap: .6rem 1.4rem; align-items: start; padding: 1.3rem 0; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.nm-steps h3 { font-size: 1.2rem; margin-bottom: .3rem; }
+.nm-links { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; margin-top: .5rem; }
+.nm-steps .btn .icon { opacity: .35; }
+.nm-steps .is-done .btn { background: var(--mint); border-color: var(--leaf); }
+.nm-steps .is-done .btn .icon { opacity: 1; }
+.nm-q { margin: 3.4rem 0 2rem; }
+.lm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.lm-area h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.25rem; margin-bottom: .8rem; }
+.lm-area h2 .icon { color: var(--gold-text); flex: none; }
+.lm-facts { color: var(--muted); font-size: .95rem; margin-bottom: 1rem; }
+.lm-facts[hidden], .lm-step[hidden] { display: none; }
+.lm-aim { font: 700 1.2rem/1.45 var(--display); color: var(--head); margin-bottom: .9rem; overflow-wrap: anywhere; }
+:root[lang='ar'] .lm-aim { font-weight: 400; font-size: 1.35rem; }
+.lm-step { display: flex; align-items: center; gap: .8rem; margin-bottom: .9rem; overflow-wrap: anywhere; }
+.lm-area .field { margin-bottom: .9rem; }
+.lm-done { margin-top: 3rem; }
+.lm-line { border-inline-start: 2px solid var(--metal); margin: 1rem 0 1.5rem .3rem; }
+.lm-line li { display: grid; grid-template-columns: 11rem 1fr auto; gap: .2rem 1.2rem; align-items: center; min-height: 48px; padding-inline-start: 1.3rem; }
+.lm-line time { color: var(--muted); font-size: .95rem; }
+@media (max-width: 1000px) { .lm-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .lm-grid, .nm-steps li { grid-template-columns: 1fr; } .nm-steps .btn-small { justify-self: start; } .lm-line li { grid-template-columns: 1fr auto; } .lm-line time { grid-column: 1 / -1; margin-bottom: -.4rem; padding-top: .5rem; } }

@@ -1,6 +1,28 @@
 // Arabic for the text of the pages: English || Arabic, one pair a line. The English side must match
 // the page exactly; the build names every text that has no pair here. Not yet proofread by an editor.
 const TEXT = String.raw`
+Add an aim || أضف هدفًا
+New Muslim Journey || رحلة المسلم الجديد
+What to do first, and what can wait || بمَ تبدأ، وما الذي يمكن تأجيله
+Evidence Explorer || مستكشف الأدلة
+The verses and hadiths behind each topic || الآيات والأحاديث وراء كل موضوع
+My Life Map || خريطة حياتي
+Your aims for the years ahead || أهدافك للسنوات القادمة
+I have just become Muslim || أسلمتُ حديثًا
+A private view of where you hope to be in the years ahead: one aim and one small step for each part of life. || صفحة خاصة لما ترجو بلوغه في السنوات القادمة: هدف واحد وخطوة صغيرة لكل جانب من حياتك.
+Where you hope to be in the years ahead, and one small step towards it. Private, without scores. Fill in one part or all six. || ما ترجو بلوغه في السنوات القادمة، وخطوة صغيرة نحوه. خاصة بك وبلا درجات. املأ جانبًا واحدًا أو الستة كلها.
+Your map is kept in your browser, so this page needs JavaScript. || خريطتك محفوظة في متصفحك، ولذلك تحتاج هذه الصفحة إلى JavaScript.
+Prayer and fasting || الصلاة والصيام
+You wrote this a while ago. Is it still what you want? || كتبت هذا منذ مدة. أما زال هو ما تريده؟
+What I hope for || ما أرجوه
+My next small step || خطوتي الصغيرة القادمة
+Knowledge || العلم
+Character || الأخلاق
+Giving and community || العطاء والمجتمع
+What I have finished || ما أتممته
+Steps you finish will be kept here. || ستُحفظ هنا الخطوات التي تتمها.
+Your map is kept on this device, and in your account if you have one. You can keep it out of your account in || تُحفظ خريطتك على هذا الجهاز، وفي حسابك إن كان لك حساب. ويمكنك استثناؤها من حسابك في
+. It is never shown to anyone else. || . ولا تُعرض على أحد غيرك.
 A.D.S || A.D.S
 ISLAM || ISLAM
 A.D.S Islam || A.D.S Islam
@@ -14,7 +36,7 @@ Learn || تعلّم
 Learning paths || مسارات التعلّم
 Find where to begin || اعرف من أين تبدأ
 30-day introduction || مدخل إلى الإسلام في ٣٠ يومًا
-A short reading and one small step each day || قراءة قصيرة وخطوة صغيرة كل يوم
+A short reading and a small step a day || قراءة قصيرة وخطوة صغيرة كل يوم
 Foundations || الأساسيات
 Belief, rulings, hadith, tafsir and history || العقيدة والفقه والحديث والتفسير والتاريخ
 About Islam || عن الإسلام

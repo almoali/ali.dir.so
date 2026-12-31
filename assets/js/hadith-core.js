@@ -19,11 +19,13 @@ export function hadiths() {
   return ready;
 }
 const COLL = [['bukhari', /bukh?ari/], ['muslim', /muslim/], ['abudawud', /ab[iu]? ?da(w|oo|wo|wu)?d/], ['tirmidhi', /tirmi(dh|z|d)i/], ['nasai', /nasai/], ['ibnmajah', /maja/], ['malik', /malik|muwatta/]];
+/** "Bukhari 8" as "bukhari:8", in any common spelling. */
+export function hadithNumber(q) { const f = foldLatin(q); const num = /(\d+[a-z]?)\s*$/.exec(f); const c = num && COLL.find(([, re]) => re.test(f)); return c ? `${c[0]}:${num[1]}` : null; }
 export async function find(q, limit = 30) {
   const db = await hadiths();
   const f = foldLatin(q);
-  const num = /(\d+[a-z]?)\s*$/.exec(f);
-  if (num) { const c = COLL.find(([, re]) => re.test(f)); if (c) { const h = db.byRef.get(`${c[0]}:${num[1]}`); return { exact: true, collection: c[0], number: num[1], hits: h ? [h] : [] }; } }
+  const n = hadithNumber(q);
+  if (n) { const [collection, number] = n.split(':'); const h = db.byRef.get(n); return { exact: true, collection, number, hits: h ? [h] : [] }; }
   const nw = /nawawi\D*(\d+)/.exec(f);
   if (nw) { const h = [...db.byId.values()].find((x) => x.forty === Number(nw[1])); if (h) return { exact: true, hits: [h] }; }
   return { hits: db.index.search(q, { limit }).filter((x) => x.coverage > 0.3).map((x) => db.byId.get(x.id)) };

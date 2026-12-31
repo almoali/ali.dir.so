@@ -9,13 +9,15 @@ export const CONTACT_EMAIL = 'admin@ali.dir.so';
 const NAV = [
   { label: 'Learn', items: [
     ['/paths', 'Learning paths', 'Find where to begin'],
-    ['/learn', '30-day introduction', 'A short reading and one small step each day'],
+    ['/new-muslim', 'New Muslim Journey', 'What to do first, and what can wait'],
+    ['/learn', '30-day introduction', 'A short reading and a small step a day'],
     ['/foundations', 'Foundations', 'Belief, rulings, hadith, tafsir and history'],
     ['/aboutislam', 'About Islam', 'Belief, the prophets, life after death'],
     ['/thepillars', 'The Pillars', 'Five pillars and six articles of faith'],
     ['/fiqh', 'Fiqh basics', 'Wudu, prayer, fasting, step by step'],
     ['/seerah', 'The Seerah', 'The life of Prophet Muhammad ﷺ'],
     ['/theka3ba', 'The Ka’aba', 'Explore a model of the Sacred House'],
+    ['/evidence', 'Evidence Explorer', 'The verses and hadiths behind each topic'],
     ['/quiz', 'Quiz', 'Check what you know, with explanations'],
   ] },
   { label: 'Quran', match: '/surahs', items: [
@@ -32,6 +34,7 @@ const NAV = [
     ['/ramadan', 'Ramadan companion', 'Suhur, iftar, fasts and daily lessons'],
     ['/thirty-days', '30-Day Transformation', 'Small habits, chosen by you'],
     ['/journey', 'My journey', 'Your day, progress and intentions'],
+    ['/life-map', 'My Life Map', 'Your aims for the years ahead'],
   ] },
 ];
 
@@ -84,7 +87,7 @@ function footer() {
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">${brand()}<p>Learn Islam from the Quran and graded hadith, with every source one tap away.</p></div>
-      ${col('Learn', [['/paths', 'Learning paths'], ['/learn', '30-day introduction'], ['/foundations', 'Foundations'], ['/aboutislam', 'About Islam'], ['/thepillars', 'The Pillars'], ['/fiqh', 'Fiqh basics'], ['/seerah', 'The Seerah'], ['/theka3ba', 'The Ka’aba'], ['/quiz', 'Quiz']])}
+      ${col('Learn', [['/paths', 'Learning paths'], ['/new-muslim', 'New Muslim Journey'], ['/learn', '30-day introduction'], ['/foundations', 'Foundations'], ['/aboutislam', 'About Islam'], ['/thepillars', 'The Pillars'], ['/fiqh', 'Fiqh basics'], ['/seerah', 'The Seerah'], ['/theka3ba', 'The Ka’aba'], ['/evidence', 'Evidence Explorer'], ['/quiz', 'Quiz']])}
       ${col('Read and practise', [['/aboutquran', 'Quran'], ['/hadith', 'Hadith'], ['/duas', 'Duas and adhkar'], ['/prayer', 'Prayer times and qibla'], ['/calendar', 'Islamic calendar'], ['/ramadan', 'Ramadan companion'], ['/thirty-days', '30-Day Transformation'], ['/journey', 'My journey']])}
       ${col('A.D.S Islam', [['/about', 'About us'], ['/guide', 'A.D.S Guide'], ['/account', 'Account and settings'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']])}
     </div>

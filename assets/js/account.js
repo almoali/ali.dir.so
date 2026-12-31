@@ -59,7 +59,7 @@ async function code(email, why, password) {
   $('[data-back]', box).addEventListener('click', () => { say(''); if (session()) member(); else signIn(email); });
 }
 
-const PRIVATE = [['fasts', ['fasts'], t('My fasting record')], ['prayers', ['prayers'], t('My prayer record')], ['goals', ['intentions', 'change'], t('My intentions and 30-day goals')]];
+const PRIVATE = [['fasts', ['fasts'], t('My fasting record')], ['prayers', ['prayers'], t('My prayer record')], ['goals', ['intentions', 'change'], t('My intentions and 30-day goals')], ['map', ['map'], t('My Life Map')]];
 const paintSync = () => { const s = session(); const el = $('[data-synced]', box); if (el && s) el.textContent = s.at ? t('Last synced {time}.', { time: new Date(s.at).toLocaleString(locale, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) }) : t('Not synced yet.'); };
 async function member() {
   const s = session(); let me;

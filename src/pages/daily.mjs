@@ -81,7 +81,7 @@ export function journeyPage() {
   <noscript><p class="empty">Your journey is stored in your browser and needs JavaScript.</p></noscript>
   <section class="j-today" aria-labelledby="jt-h"><div><p data-jt-hello>Today</p><h2 id="jt-h" data-jt-date></h2><p data-jt-hijri></p></div><div class="jt-next"><p data-jt-label>Next prayer</p><strong data-jt-next></strong><span data-jt-in></span></div>
     <div class="jt-prayers" role="group" aria-label="Today’s prayers" data-jt-prayers></div></section>
-  <p class="j-bar"><button type="button" class="btn btn-quiet" data-custom>${icon('settings')}Customise</button></p>
+  <p class="j-bar"><button type="button" class="btn btn-quiet" data-custom>${icon('settings')}Customise</button><a class="btn btn-quiet" href="/life-map">${icon('compass')}My Life Map</a></p>
   <div class="j-grid" data-j-cards>
     ${card('quran', '<div data-j-quran></div>')}
     ${card('learn', '<div data-j-learn></div>')}

@@ -20,9 +20,11 @@ import { goals } from '../src/content/change.mjs';
 import { events } from '../src/content/calendar.mjs';
 import { pathsPage, foundationsPage, changePage } from '../src/pages/learning.mjs';
 import { prayerPage, calendarPage, learnPage, journeyPage } from '../src/pages/daily.mjs';
+import { evidencePage, evidenceData, newMuslimPage, lifeMapPage, topics } from '../src/pages/explore.mjs';
 import * as I from '../src/pages/info.mjs';
 import { accountPage, adminPage } from '../src/pages/account.mjs';
 import { lessonCount } from '../src/content/foundations.mjs';
+import { stepCount } from '../src/content/new-muslim.mjs';
 import { tile } from '../src/pattern.mjs';
 import * as R from '../src/content/resolve.mjs';
 import { articles, seerah } from '../src/content/articles.mjs';
@@ -38,7 +40,7 @@ const emit = (path, content) => files.set(path, content);
 const json = (path, value) => emit(path, `${JSON.stringify(value)}\n`);
 
 // ── Pages
-const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(), ramadanPage(), pathsPage(), foundationsPage(), changePage(), planPage(), mushafPage(), memorisePage(),
+const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(), ramadanPage(), pathsPage(), foundationsPage(), changePage(), evidencePage(), newMuslimPage(), lifeMapPage(), planPage(), mushafPage(), memorisePage(),
   accountPage(), adminPage(), I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
 const lost = new Map();
 for (const p of pages) {
@@ -46,7 +48,7 @@ for (const p of pages) {
   if (AR.includes(p.path)) { const a = localize(html, p.path); emit(p.path === '/' ? 'ar/index.html' : `ar${p.path}.html`, a.html); for (const m of a.missing) lost.set(m, p.path); }
 }
 // What the scripts say in Arabic. The scripts named here belong to pages that are only in English so far.
-const ENGLISH_ONLY = ['ar', 'admin', 'foundations', 'hadith', 'kaaba', 'learn', 'paths', 'quiz', 'reader', 'search', 'surah-redirect'];
+const ENGLISH_ONLY = ['ar', 'admin', 'evidence', 'foundations', 'hadith', 'kaaba', 'learn', 'new-muslim', 'paths', 'quiz', 'reader', 'search', 'surah-redirect'];
 {
   const text = readdirSync(join(ROOT, 'assets/js')).filter((f) => f.endsWith('.js') && !ENGLISH_ONLY.includes(f.slice(0, -3))).sort().map((f) => readFileSync(join(ROOT, 'assets/js', f), 'utf8')).join('\n');
   const d = appDictionary(text, [...goals.flatMap((g) => [g.title, ...g.steps, ...(g.link ? [g.link[1]] : [])]), ...events.map((e) => e.title)]);
@@ -91,6 +93,7 @@ json('assets/data/pages.json', [
 ]);
 const quizRef = (r) => ({ label: r[0] === 'q' ? R.quranLabel(r.slice(2)) : R.hadithLabel(r.slice(2)), url: r[0] === 'q' ? R.quranUrl(r.slice(2)) : `/hadith?id=${R.hadith(r.slice(2)).id}` });
 json('assets/data/quiz.json', quiz.map((q, i) => ({ id: i, level: q.level, topic: q.topic, q: q.q, options: q.options, why: q.why, refs: q.refs.map(quizRef) })));
+json('assets/data/evidence.json', evidenceData());
 json('assets/data/learn.json', days.map((d) => d.title));
 json('assets/data/change.json', goals.map(({ id, title, steps, link }) => ({ id, title, steps, link })));
 json('assets/data/events.json', events.map(({ m, d, title }) => ({ m, d, title })));
@@ -108,7 +111,7 @@ json('server/data/content.json', {
   kinds: [
     { name: 'Articles', total: articles.length, reviewed: articles.filter((a) => a.reviewedBy?.name && a.reviewedBy?.date).length, file: 'src/content/articles.mjs' },
     { name: 'Seerah events', total: seerah.length, reviewed: 0, file: 'src/content/articles.mjs' }, { name: 'Foundations lessons', total: lessonCount, reviewed: 0, file: 'src/content/foundations.mjs' },
-    { name: 'Introduction days', total: days.length, reviewed: 0, file: 'src/content/learn.mjs' }, { name: 'Ramadan lessons', total: lessons.length, reviewed: 0, file: 'src/content/ramadan.mjs' }, { name: 'Quiz questions', total: quiz.length, reviewed: 0, file: 'src/content/quiz.mjs' }, { name: '30-day goals', total: goals.length, reviewed: 0, file: 'src/content/change.mjs' },
+    { name: 'Evidence Explorer topics', total: topics.length, reviewed: 0, note: 'Built from the texts above', file: 'src/pages/explore.mjs' }, { name: 'New Muslim Journey steps', total: stepCount, reviewed: 0, file: 'src/content/new-muslim.mjs' }, { name: 'Introduction days', total: days.length, reviewed: 0, file: 'src/content/learn.mjs' }, { name: 'Ramadan lessons', total: lessons.length, reviewed: 0, file: 'src/content/ramadan.mjs' }, { name: 'Quiz questions', total: quiz.length, reviewed: 0, file: 'src/content/quiz.mjs' }, { name: '30-day goals', total: goals.length, reviewed: 0, file: 'src/content/change.mjs' },
     { name: 'Duas', total: duas.length, reviewed: null, note: 'Wording from cited hadiths', file: 'src/content/duas.mjs' }, { name: 'Hadiths', total: all.length, reviewed: null, note: 'Graded by HadeethEnc', file: 'data/' }, { name: 'Quran verses', total: 6236, reviewed: null, note: 'Checked against the published text', file: 'data/' },
   ], waiting: articles.filter((a) => !a.reviewedBy?.name).map((a) => ({ title: strip(inline(a.title)), url: `/${a.page}#${A.anchorOf(a)}` })),
 });
@@ -122,7 +125,7 @@ json('manifest.webmanifest', {
   shortcuts: [{ name: 'Prayer times', url: '/prayer' }, { name: 'Quran', url: '/aboutquran' }, { name: 'A.D.S Guide', url: '/guide' }],
 });
 emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => !p.noindex).flatMap((p) => [p.path, ...(AR.includes(p.path) ? [arUrl(p.path)] : [])]).map((u) => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-emit('robots.txt', `User-agent: *\nAllow: /\nDisallow: /journey\nDisallow: /search\n\nSitemap: ${SITE}/sitemap.xml\n`);
+emit('robots.txt', `User-agent: *\nAllow: /\nDisallow: /journey\nDisallow: /life-map\nDisallow: /search\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // ── Service worker: its version changes whenever a cached asset changes
 const shell = ['/', '/ar/', ...['/aboutquran', '/prayer', '/duas', '/journey', '/mushaf', '/plan', '/ramadan'].map(arUrl), '/assets/js/ar.js', '/assets/fonts/plex-arabic-400.woff2', '/assets/fonts/plex-arabic-600.woff2', '/assets/fonts/amiri-arabic.woff2', '/aboutquran', '/prayer', '/duas', '/journey', '/learn', '/mushaf', '/plan', '/ramadan', '/404.html', '/assets/css/site.css', '/assets/js/theme.js', '/assets/js/site.js', '/assets/js/store.js', ...['ui', 'i18n', 'hijri', 'ics', 'mushaf', 'mushaf-data', 'plan', 'plan-core'].map((f) => `/assets/js/${f}.js`), '/assets/img/icons.svg', '/assets/img/emblem-96.webp', '/assets/fonts/inter-latin.woff2', '/assets/fonts/playfair-latin.woff2', '/assets/fonts/amiri-quran.woff2'];
