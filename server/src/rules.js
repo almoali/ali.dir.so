@@ -62,7 +62,7 @@ export function createRules({ saved = {}, limits, save = async () => {} }) {
         next.trial = t;
       }
       if (b.switches !== undefined) for (const [key, v] of Object.entries(b.switches ?? {})) {
-        if (!SWITCHES[key]) throw invalid('That feature does not exist.'); const s = { ...next.switches?.[key] };
+        if (!SWITCHES[key]) throw invalid('That feature does not exist.'); if (typeof v !== 'object' || v === null) throw invalid('That setting could not be read.'); const s = { ...next.switches?.[key] };
         if (v?.on !== undefined) { if (typeof v.on !== 'boolean') throw invalid('That setting could not be read.'); s.on = v.on; } if (v?.percent !== undefined) s.percent = whole(v.percent, 0, 100, 'Share of people');
         (next.switches ??= {})[key] = s; said.push(`${key}: ${s.on === false ? 'off' : `on for ${s.percent ?? 100}%`}`);
       }

@@ -37,6 +37,23 @@ export function next(place, now = new Date()) {
   const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 12);
   return { key: 'fajr', at: timesFor(place, tomorrow).fajr, today: t, tomorrow: true };
 }
+const day = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+/** The prayer whose time it is now, and how long it lasts, by the hadith in Sahih Muslim 612: Fajr until sunrise, Dhuhr
+ *  until Asr, Asr until sunset, Maghrib until the twilight has gone, Isha until the middle of the night. Many scholars
+ *  let Isha run on until Fajr for someone with a reason, so after the middle of the night it is still there, as `late`.
+ *  Returns null between sunrise and Dhuhr, and where the times cannot be worked out. */
+export function current(place, now = new Date()) {
+  const today = placeDate(place, now); const x = timesFor(place, today); if (Object.values(x).some((d) => Number.isNaN(+d))) return null;
+  const night = (from, isha, fajr) => { const middle = new Date((+from + +fajr) / 2); const split = middle > isha; return split && now >= middle ? { key: 'isha', from: middle, to: fajr, late: true } : { key: 'isha', from: isha, to: split ? middle : fajr, last: split ? fajr : null }; };
+  if (now < x.fajr) { const y = timesFor(place, day(today, -1)); return now < y.isha ? { key: 'maghrib', from: y.maghrib, to: y.isha } : night(y.maghrib, y.isha, x.fajr); }
+  if (now < x.sunrise) return { key: 'fajr', from: x.fajr, to: x.sunrise }; if (now < x.dhuhr) return null;
+  for (const [k, end] of [['dhuhr', 'asr'], ['asr', 'maghrib'], ['maghrib', 'isha']]) if (now < x[end]) return { key: k, from: x[k], to: x[end] };
+  return night(x.maghrib, x.isha, timesFor(place, day(today, 1)).fajr);
+}
+/** Minutes between the clock of a time zone and world time. */
+export function offset(tz, now = new Date()) { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(now).map((x) => [x.type, Number(x.value)])); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(now / 6e4) * 6e4) / 6e4); }
+/** Whether this device keeps another time than the chosen place, as it does after a journey. */
+export function travelled(place, now = new Date(), here = Intl.DateTimeFormat().resolvedOptions().timeZone) { try { return offset(place.tz, now) !== offset(here, now); } catch { return false; } }
 export const clock = (date, place) => (Number.isNaN(+date) ? '–' : date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', timeZone: place.tz }));
 export const qibla = (place) => Qibla(new Coordinates(place.lat, place.lng));
 export function remaining(ms) { const m = Math.max(0, Math.ceil(ms / 60000)); return m >= 60 ? t('{h} h {m} min', { h: num(Math.floor(m / 60)), m: num(m % 60) }) : t('{m} min', { m: num(m) }); }

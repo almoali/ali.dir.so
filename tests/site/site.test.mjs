@@ -50,14 +50,14 @@ test('links inside scripts and data also resolve', () => {
   assert.deepEqual(bad, []);
 });
 test('outside links go only to known places, over https, in a checkable form', () => {
-  const hosts = new Map(); for (const h of pages.values()) for (const [, u] of h.matchAll(/href="(https?:[^"]+)"/g)) { const x = new URL(unesc(u)); assert.equal(x.protocol, 'https:', u); hosts.set(x.host, (hosts.get(x.host) ?? 0) + 1); if (x.host === 'sunnah.com') assert.match(x.pathname, /^\/(?:(?:bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah|malik):[\w:]+)?$/, u); if (x.host === 'quran.com' && x.pathname.length > 1) assert.match(x.pathname, /^\/\d+(?:\/\d+(?:-\d+)?)?$/, u); }
+  const hosts = new Map(); for (const h of pages.values()) for (const [, u] of h.matchAll(/href="(https?:[^"]+)"/g)) { const x = new URL(unesc(u)); assert.equal(x.protocol, 'https:', u); hosts.set(x.host, (hosts.get(x.host) ?? 0) + 1); if (x.host === 'sunnah.com') assert.match(x.pathname, /^\/(?:(?:bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah|malik|bulugh):[\w:]+)?$/, u); if (x.host === 'quran.com' && x.pathname.length > 1) assert.match(x.pathname, /^\/\d+(?:\/\d+(?:-\d+)?)?$/, u); }
   const ok = /(^|\.)(ali\.dir\.so|quran\.com|sunnah\.com|hadeethenc\.com|quranenc\.com|tanzil\.net|geonames\.org|islamic\.network|alquran\.cloud|google\.com|google\.dev|resend\.com|web3forms\.com|render\.com|github\.com|github\.io|creativecommons\.org|lucide\.dev|openfontlicense\.org|gutenberg\.org|ico\.org\.uk|findahelpline\.com|wikimedia\.org|cloudflare\.com|pewresearch\.org)$/;
   assert.deepEqual([...hosts.keys()].filter((h) => !ok.test(h)), []);
 });
 test('each page has its own title and description, a canonical address and one heading', () => {
   const titles = new Set(); const descs = new Set();
   for (const [f, h] of real) { const t = /<title>([^<]+)</.exec(h)?.[1]; const d = /name="description" content="([^"]+)"/.exec(h)?.[1]; assert.ok(t && t.length <= 75, `${f}: title ${t?.length}`); assert.ok(d && d.length >= 40 && d.length <= 175, `${f}: description ${d?.length}`); assert.ok(!titles.has(t), `${f}: title repeated`); titles.add(t); assert.ok(!descs.has(d), `${f}: description repeated`); descs.add(d); assert.equal((h.match(/<h1[\s>]/g) ?? []).length, 1, f); assert.match(h, f.startsWith('ar/') ? /<html lang="ar" dir="rtl"/ : /<html lang="en"/, f); if (!h.includes('content="noindex')) assert.ok(h.includes(`<link rel="canonical" href="https://ali.dir.so${urlOf(f)}"`), f); }
-  const map = read('sitemap.xml'); for (const [f] of real) if (!['404.html', 'search.html', 'journey.html', 'life-map.html', 'account.html', 'admin.html', 'library.html', 'sign-in.html'].includes(f.replace(/^ar\//, ''))) assert.ok(map.includes(`<loc>https://ali.dir.so${urlOf(f)}</loc>`), f);
+  const map = read('sitemap.xml'); for (const [f] of real) if (!['404.html', 'search.html', 'journey.html', 'life-map.html', 'account.html', 'admin.html', 'library.html', 'sign-in.html', 'evening.html', 'missed-prayers.html', 'focus.html', 'progress.html'].includes(f.replace(/^ar\//, ''))) assert.ok(map.includes(`<loc>https://ali.dir.so${urlOf(f)}</loc>`), f);
 });
 test('each Arabic page and its English page point to each other, and scripture is the same on both', () => {
   assert.deepEqual([...pages.keys()].filter((f) => f.startsWith('ar/')).map(urlOf).sort(), AR.map(arUrl).sort());

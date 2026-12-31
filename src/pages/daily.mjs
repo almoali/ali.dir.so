@@ -17,11 +17,15 @@ export function prayerPage() {
   <div data-times hidden>
     <section class="day-card" aria-labelledby="day-h">
       <div class="day-top"><div><p class="day-place"><button type="button" data-change-loc>${icon('pin')}<span data-place></span></button></p><h2 id="day-h" data-day-title>Today</h2><p data-day-hijri></p></div><div class="countdown"><p data-next-label>Next</p><strong data-next-name></strong><span data-count role="timer" aria-live="off"></span></div></div>
+      <div class="time-left" data-left hidden><p><strong data-left-text></strong></p><div class="left-bar" data-left-bar aria-hidden="true"><i></i></div><p class="left-note" data-left-note></p></div>
+      <p class="away-note" data-away hidden>${icon('alert')}<span></span> <button type="button" class="text-link" data-away-change>Change my place</button></p>
       <svg class="sun-arc" viewBox="0 0 640 210" role="img" aria-label="The sun's path today with the prayer times marked" data-arc></svg>
       <ol class="times-list" data-times-list></ol>
       <p class="day-foot" data-tracked role="status"></p>
       <p class="day-method"><span data-day-method></span> <button type="button" class="text-link" data-open-settings>Change</button></p>
     </section>
+    <p class="btn-row prayer-links"><a class="btn btn-quiet" href="/tasbih">${icon('refresh')}After the prayer</a><a class="btn btn-quiet" href="/focus" data-feature="focus">${icon('bell')}Focus for prayer</a><a class="btn btn-quiet" data-mosques href="https://www.google.com/maps/search/mosque" target="_blank" rel="noopener noreferrer external">${icon('mosque')}Mosques near me<span class="sr"> (opens Google Maps)</span></a></p>
+    <details class="fold"><summary>${icon('clock')}When each prayer ends</summary><div><p>The time left follows one hadith: Dhuhr lasts until Asr begins, Asr until the sun turns yellow, Maghrib until the twilight has gone, Isha until the middle of the night, and Fajr until sunrise. ${cite('h:10596')} Whoever catches one rak’ah of Asr before sunset has caught it, so for Asr we count to sunset. ${cite('h:10602')}</p><p>Scholars differ on some of these limits, for example on how long Maghrib and Isha last. The middle of the night is halfway between sunset and Fajr. Your method and your changes in the settings below move these limits too.</p><p>“Mosques near me” opens Google Maps around the place you chose, to about a kilometre. We do not keep a list of mosques, and we have not checked the ones you will see there.</p></div></details>
     <details class="fold" data-settings-fold><summary>${icon('settings')}Calculation settings</summary><div><div class="settings-grid">
       <div class="field"><label for="method">Method</label><select id="method" data-method></select><p class="help">Choose the one your local mosque uses. Fajr and Isha can differ by many minutes.</p></div>
       <div class="field"><label for="madhab">Asr</label><select id="madhab" data-madhab><option value="shafi">Shadow equals length (Shafi’i, Maliki, Hanbali)</option><option value="hanafi">Shadow is twice the length (Hanafi)</option></select></div>
@@ -82,7 +86,7 @@ export function journeyPage() {
   <section class="j-today" aria-labelledby="jt-h"><div><p data-jt-hello>Today</p><h2 id="jt-h" data-jt-date></h2><p data-jt-hijri></p></div><div class="jt-next"><p data-jt-label>Next prayer</p><strong data-jt-next></strong><span data-jt-in></span></div>
     <div class="jt-prayers" role="group" aria-label="Today’s prayers" data-jt-prayers></div></section>
   <section class="j-go" aria-labelledby="jg-h" data-j-go hidden><h2 id="jg-h">Continue where you left off</h2><ul data-j-go-list></ul></section>
-  <p class="j-bar"><a class="btn btn-quiet" href="/library">${icon('bookmark')}My library</a><a class="btn btn-quiet" href="/guide?history">${icon('chat')}Guide conversations</a><a class="btn btn-quiet" href="/life-map">${icon('compass')}My Life Map</a><button type="button" class="btn btn-quiet" data-custom>${icon('settings')}Customise</button></p>
+  <p class="j-bar"><a class="btn btn-quiet" href="/library">${icon('bookmark')}My library</a><a class="btn btn-quiet" href="/guide?history">${icon('chat')}Guide conversations</a><a class="btn btn-quiet" href="/life-map">${icon('compass')}My Life Map</a><a class="btn btn-quiet" href="/daily">${icon('sun')}Daily tools</a><a class="btn btn-quiet" href="/progress" data-feature="insights">${icon('target')}Progress report</a><button type="button" class="btn btn-quiet" data-custom>${icon('settings')}Customise</button></p>
   <div class="j-grid" data-j-cards>
     ${card('quran', '<div data-j-quran></div>')}
     ${card('learn', '<div data-j-learn></div>')}

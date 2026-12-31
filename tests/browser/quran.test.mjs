@@ -46,5 +46,5 @@ test('a long surah opens quickly and still jumps to the right verse', async () =
 test('progress made on two devices is joined', async () => {
   const p = await open(b, s.url, { path: '/journey', store: { plan: { done: 10, updated: 1 }, hifz: { target: 2, items: [{ id: 'a', s: 1, log: [1] }] } } });
   const d = await p.evaluate(async () => { const st = await import('/assets/js/store.js'); st.merge({ plan: { done: 30, updated: 5 }, hifz: { target: 9, items: [{ id: 'a', s: 1, log: [1, 2] }, { id: 'b', s: 2, log: [1] }] }, khatm: [{ end: 'x' }] }); return st.dump(); });
-  assert.equal(d.plan.done, 30); assert.equal(d.hifz.target, 2); assert.deepEqual(d.hifz.items.map((i) => i.log.length), [2, 1]); assert.equal(d.khatm.length, 1); await p.context().close();
+  assert.equal(d.plan.done, 30); assert.equal(d.hifz.target, 9, 'two goals without a time: the same one is taken on every device, whichever it is'); assert.deepEqual(d.hifz.items.map((i) => i.log.length), [2, 1]); assert.equal(d.khatm.length, 1); await p.context().close();
 });

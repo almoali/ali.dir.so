@@ -50,7 +50,7 @@ export function home() {
 <section class="today" aria-label="Today" data-today>
   <div class="wrap today-grid">
     <a class="today-cell" href="/calendar"><span class="today-label">Today</span><strong data-hijri>Islamic date</strong><span data-gregorian>Open the calendar</span></a>
-    <a class="today-cell" href="/prayer"><span class="today-label">Next prayer</span><strong data-next-prayer>Prayer times</strong><span data-next-prayer-sub>Set your city once to see it here</span></a>
+    <a class="today-cell" href="/prayer"><span class="today-label">Next prayer</span><strong data-next-prayer>Prayer times</strong><span data-next-prayer-sub>Set your city once to see it here</span><span data-time-left hidden></span></a>
     <a class="today-cell" href="/aboutquran" data-continue><span class="today-label" data-continue-label>Quran</span><strong data-continue-title>Begin reading</strong><span data-continue-sub>Your place is remembered</span></a>
   </div>
 </section>

@@ -3,7 +3,7 @@ import { $, $$, esc, icon, load, toast } from './ui.js';
 import { comma, digits, lang, num, t as say_, to } from './i18n.js';
 import { saveCalendar } from './ics.js';
 import { hijriText, long, short, addDays } from './hijri.js';
-import { NAMES, PRAYERS, METHODS, clampMinutes, methodFor, settings, placeDate, timesFor, next, clock, qibla, remaining } from './prayer-core.js';
+import { NAMES, PRAYERS, METHODS, clampMinutes, methodFor, settings, placeDate, timesFor, next, current, travelled, clock, qibla, remaining } from './prayer-core.js';
 import { foldLatin } from './lib/text.js';
 
 const card = $('[data-loc-card]'); const times = $('[data-times]'); const msg = $('[data-loc-msg]');
@@ -82,6 +82,16 @@ function arc(place, t, now) {
   const cur = Math.min(end, Math.max(start, +now));
   $('[data-arc]').innerHTML = `<path class="horizon" d="M0 150H640"/><path class="arc" d="${line(start, end)}"/><path class="arc-done" d="${line(start, cur)}"/>${Object.keys(NAMES).map((k) => `<circle class="dot" cx="${px(+t[k])}" cy="${py(+t[k])}" r="4.500"/><text x="${px(+t[k]) + ({ sunrise: -12, maghrib: 12 }[k] ?? 0) * (lang === 'ar' ? -1 : 1)}" y="${py(+t[k]) + ({ fajr: 22, isha: 22 }[k] ?? -14)}" class="is-${k}">${NAMES[k]}</text>`).join('')}<circle class="halo" cx="${px(cur)}" cy="${py(cur)}" r="17"/><circle class="sun" cx="${px(cur)}" cy="${py(cur)}" r="8.500"/>`;
 }
+/** How much is left of the time of the prayer it is now. The colour warns gently near the end, unless that is switched off. */
+function window_(place) {
+  const c = current(place); const box = $('[data-left]'); box.hidden = !c; if (!c) return; const now = Date.now(); const left = c.to - now; const part = Math.min(1, Math.max(0, (now - c.from) / (c.to - c.from)));
+  $('[data-left-text]').textContent = c.late ? say_('{time} until Fajr', { time: remaining(left) }) : say_('{time} left for {prayer}', { time: remaining(left), prayer: NAMES[c.key] }); $('[data-left-bar]').style.setProperty('--part', part.toFixed(4)); box.classList.toggle('is-soon', !c.late && left < 20 * 6e4 && !store.get('focus', {}).plain);
+  $('[data-left-note]').textContent = c.late ? say_('The middle of the night has passed. Many scholars still allow Isha until Fajr for someone who had a reason to wait.') : c.key === 'isha' && c.last ? say_('Counted to the middle of the night, at {time}. Many scholars allow until Fajr when there is a reason.', { time: clock(c.to, place) }) : c.key === 'asr' ? say_('Better before the sun turns yellow, which is some time before sunset.') : '';
+}
+/** After a journey the device keeps another time than the chosen place. Then the times shown are for somewhere else. */
+function away(place) { const p = $('[data-away]'); p.hidden = !travelled(place); if (!p.hidden) $('span', p).textContent = say_('Your device is on another time than {place}. If you have travelled, choose where you are now.', { place: place.name }); }
+$('[data-away-change]').addEventListener('click', () => { card.hidden = false; card.scrollIntoView({ block: 'center' }); $('#city').focus({ preventScroll: true }); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); }); // a phone that was asleep, or carried to another time zone
 let tick;
 function paint() {
   const place = settings();
@@ -95,8 +105,8 @@ function paint() {
   $('[data-times-list]').innerHTML = Object.keys(NAMES).map((k) => `<li class="${n.key === k && !n.tomorrow ? 'is-next' : ''}"><span class="t-name">${NAMES[k]}</span><time>${clock(t[k], place)}</time>${k === 'sunrise' ? '' : `<button type="button" data-p="${k}" aria-pressed="${!!done[k]}" aria-label="${say_(done[k] ? 'Prayed' : 'Log')} ${NAMES[k]}"${t[k] > now ? ' disabled hidden' : ''}>${icon('check')}<span>${say_(done[k] ? 'Prayed' : 'Log')}</span></button>`}</li>`).join('');
   const c = Object.values(done).filter(Boolean).length;
   $('[data-tracked]').textContent = c ? say_('{n} of 5 logged today. Kept on this device, and in your account if you have one.', { n: num(c) }) : '';
-  arc(place, t, now); explain(place);
-  const count = () => { const left = n.at - new Date(); if (left <= 0) { paint(); return; } $('[data-next-label]').textContent = n.tomorrow ? say_('Next, tomorrow') : say_('Next prayer'); $('[data-next-name]').textContent = `${NAMES[n.key]} ${clock(n.at, place)}`; $('[data-count]').textContent = say_('in {time}', { time: remaining(left) }); };
+  arc(place, t, now); explain(place); away(place); $('[data-mosques]').href = `https://www.google.com/maps/search/mosque/@${place.lat.toFixed(2)},${place.lng.toFixed(2)},14z`;
+  const count = () => { const left = n.at - new Date(); if (left <= 0) { paint(); return; } $('[data-next-label]').textContent = n.tomorrow ? say_('Next, tomorrow') : say_('Next prayer'); $('[data-next-name]').textContent = `${NAMES[n.key]} ${clock(n.at, place)}`; $('[data-count]').textContent = say_('in {time}', { time: remaining(left) }); window_(place); };
   count(); tick = setInterval(count, 15000);
   if ($('[data-month-fold]').open) month(place, day);
   direction(place);

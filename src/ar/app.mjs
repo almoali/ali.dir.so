@@ -744,6 +744,148 @@ Remind me by email before it ends || ذكّروني بالبريد قبل انت
 End the trial now || إنهاء التجربة الآن
 End the trial now? It cannot be started again. Nothing you saved is deleted. || هل تريد إنهاء التجربة الآن؟ لا يمكن بدؤها مرة أخرى. ولن يُحذف شيء مما حفظته.
 Your trial has ended. You have the free plan. || انتهت تجربتك. لديك الآن الباقة المجانية.
+A verse || آية
+Read the tafsir of Ibn Kathir on Quran.com || اقرأ تفسير ابن كثير على Quran.com
+Open the counter || افتح العدّاد
+The short meaning is ours and has not been reviewed by a scholar yet. || المعنى المختصر من إعدادنا، ولم يراجعه عالم بعد.
+New cards come at {prayer}. || تأتي بطاقات جديدة عند صلاة {prayer}.
+New cards come later today. || تأتي بطاقات جديدة لاحقًا اليوم.
+Card {a} of {b} || البطاقة {a} من {b}
+Show me less of this || أقلّ من هذا النوع
+That is all for now || هذا كل شيء الآن
+You turned every kind of card off || أوقفت كل أنواع البطاقات
+You can turn them on again below. || يمكنك تشغيلها من جديد أدناه.
+You will see these less often. || سترى هذا النوع أقل من قبل.
+You will not see these any more. || لن ترى هذا النوع بعد الآن.
+The cards could not be loaded. Check your connection. || تعذر تحميل البطاقات. تحقق من اتصالك.
+Our suggestion: ten times. The hadith gives no number. || اقتراحنا: عشر مرات. لم يحدد الحديث عددًا.
+One hundred times in a day, as the hadith says. || مئة مرة في اليوم كما في الحديث.
+A dua to say once, slowly. || دعاء تقوله مرة واحدة بتمهّل.
+Prayed some of them || صلّيت بعض الصلوات
+Not sure about the prayers || لست متأكدًا من الصلوات
+Read Quran || قرأت القرآن
+No Quran that day || لم أقرأ القرآن ذلك اليوم
+Your Quran plan has {pages} for this day. || في خطتك للقرآن {pages} لهذا اليوم.
+Change: {what} || تعديل: {what}
+Delete: {what} || حذف: {what}
+Fajr is at {time}. || الفجر عند {time}.
+Kept on this device. || حُفظ على هذا الجهاز.
+Nothing to keep. That is fine. || لا شيء لحفظه، ولا بأس بذلك.
+That is fine. Sleep well. || لا بأس. نومًا هانئًا.
+Delete all your evening answers? This cannot be undone. || هل تريد حذف كل إجاباتك المسائية؟ لا يمكن التراجع عن ذلك.
+Deleted. || حُذف.
+Focus for {prayer} || التفرغ لصلاة {prayer}
+{time} left of its time. || بقي من وقتها {time}.
+Time for {prayer} || حان وقت {prayer}
+Kept. || حُفظ.
+Add one to my missed prayers || إضافة صلاة إلى صلواتي الفائتة
+Kept, for you only. You can change it below. || حُفظ لك وحدك. يمكنك تعديله أدناه.
+Thank you. Nothing was kept, because no place is set. || شكرًا لك. لم يُحفظ شيء لأنك لم تحدد مكانك.
+That was not clear to this page. Please choose one of the four buttons. || لم تفهم الصفحة ذلك. من فضلك اختر أحد الأزرار الأربعة.
+Added. You find it under Missed prayers. || أُضيفت. تجدها في صفحة الصلوات الفائتة.
+{time} left for {prayer} || بقي {time} على خروج وقت {prayer}
+Surah {name} || سورة {name}
+Add a surah to your list first. || أضف سورة إلى قائمتك أولًا.
+Pause || إيقاف مؤقت
+There is no connection. Your place is kept. || لا يوجد اتصال. موضعك محفوظ.
+The recitation could not be loaded. Your place is kept, so you can try again. || تعذر تحميل التلاوة. موضعك محفوظ، ويمكنك المحاولة مرة أخرى.
+The list is finished. || انتهت القائمة.
+Stopped at the time you chose. Your place is kept. || توقفت في الوقت الذي اخترته. موضعك محفوظ.
+Move up: {what} || نقل لأعلى: {what}
+Take out: {what} || إخراج: {what}
+Added || أُضيفت
+The list of surahs could not be loaded. Check your connection. || تعذر تحميل قائمة السور. تحقق من اتصالك.
+{a} to {b} || من {a} إلى {b}
+{n} left || بقي {n}
+Take one back: {prayer} || إنقاص واحدة: {prayer}
+I made up one: {prayer} || قضيت واحدة: {prayer}
+By your own estimate, nothing is left. May Allah accept it. || بحسب تقديرك لم يبقَ شيء. تقبّل الله منك.
+Go on with the plan || متابعة الخطة
+Pause the plan || إيقاف الخطة مؤقتًا
+The plan is paused. Nothing is lost, and you can go on whenever you like. || الخطة متوقفة مؤقتًا. لم يضع شيء، ويمكنك المتابعة متى شئت.
+At this pace it would take longer than can be worked out. A shorter estimate or a quicker pace may help. || بهذا القدر ستطول المدة أكثر مما يمكن حسابه. قد يفيد تقدير أقل أو قدر أكبر.
+At this pace, and by your own estimate, you would finish on {date}. || بهذا القدر وبحسب تقديرك تنتهي في {date}.
+At this pace, and by your own estimate, you would finish between {a} and {b}. || بهذا القدر وبحسب تقديرك تنتهي بين {a} و{b}.
+Altogether || المجموع
+Nothing yet. || لا شيء بعد.
+How many a day || كم صلاة في اليوم
+For {prayer}, the lowest number is higher than the highest. || في صلاة {prayer}، العدد الأقل أكبر من العدد الأكثر.
+Write a number for at least one prayer. || اكتب عددًا لصلاة واحدة على الأقل.
+Choose at least one day of the week. || اختر يومًا واحدًا على الأقل من الأسبوع.
+Saved. You can change it at any time. || حُفظت. يمكنك تعديلها متى شئت.
+Enter a length of time first. || أدخل المدة أولًا.
+Filled in. Change any number you like, then save. || تمت التعبئة. عدّل أي عدد تشاء ثم احفظ.
+{prayer}: {n} today || {prayer}: {n} اليوم
+Start counting again from your estimate? The days below are deleted. || هل تريد بدء العدّ من جديد من تقديرك؟ ستُحذف الأيام أدناه.
+Delete your estimate, plan and everything you counted here? This cannot be undone. || هل تريد حذف تقديرك وخطتك وكل ما عددته هنا؟ لا يمكن التراجع عن ذلك.
+You know {n} of 99 || تعرف {n} من ٩٩
+The middle of the night has passed. Many scholars still allow Isha until Fajr for someone who had a reason to wait. || مضى نصف الليل. ويجيز كثير من العلماء أداء العشاء إلى الفجر لمن كان له عذر في التأخير.
+Counted to the middle of the night, at {time}. Many scholars allow until Fajr when there is a reason. || محسوب إلى نصف الليل، عند {time}. ويجيز كثير من العلماء إلى الفجر عند العذر.
+Better before the sun turns yellow, which is some time before sunset. || والأفضل قبل اصفرار الشمس، وهو قبل الغروب بوقت.
+Your device is on another time than {place}. If you have travelled, choose where you are now. || توقيت جهازك يختلف عن توقيت {place}. إن كنت قد سافرت فاختر مكانك الحالي.
+As a table || عرض كجدول
+Week of {date} || أسبوع {date}
+Reading || القراءة
+Pages read each week || الصفحات المقروءة كل أسبوع
+Week || الأسبوع
+Pages || الصفحات
+Pages you log in a Quran plan appear here. || تظهر هنا الصفحات التي تسجلها في خطة القرآن.
+Make a plan || أنشئ خطة
+Pages logged altogether || مجموع الصفحات المسجلة
+Times finished || عدد الختمات
+Your pace over the last four weeks || معدلك في الأسابيع الأربعة الأخيرة
+{n} pages a day || {n} صفحة في اليوم
+At that pace the plan ends || بهذا المعدل تنتهي الخطة في
+The day you read most || أكثر يوم تقرأ فيه
+Memorising || الحفظ
+Verses to revise in the next two weeks || آيات للمراجعة في الأسبوعين القادمين
+Verses || الآيات
+Passages you memorise appear here. || تظهر هنا المقاطع التي تحفظها.
+Add a passage || أضف مقطعًا
+Passages you know || المقاطع التي تحفظها
+Verses in them || عدد آياتها
+Revisions in the last four weeks || المراجعات في الأسابيع الأربعة الأخيرة
+Went well || كانت جيدة
+Worth another look || تستحق مراجعة أخرى
+repeated {n} || أُعيدت {n}
+Prayers you logged || الصلوات التي سجلتها
+Prayers logged each week || الصلوات المسجلة كل أسبوع
+Prayers || الصلوات
+This counts only what you marked. An empty week can simply mean that you did not use the tracker. || يُحسب هنا ما سجلته فقط. وقد يعني الأسبوع الفارغ أنك لم تستخدم السجل.
+Prayers you mark appear here, if you sync them. || تظهر هنا الصلوات التي تسجلها إن كانت مزامنتها مفعّلة.
+Learning || التعلم
+Ramadan lessons || دروس رمضان
+Lessons you finish appear here. || تظهر هنا الدروس التي تنهيها.
+Worked out from what you sync, when you opened this page. It is not kept, and nobody else can see it. If you stop A.D.S Plus, your records stay. || حُسب هذا مما تزامنه عند فتح الصفحة. لا يُحفظ، ولا يراه غيرك. وإذا أوقفت A.D.S Plus بقيت سجلاتك.
+Switched off at the moment || متوقف حاليًا
+The report is not available just now. Your records are not affected. || التقرير غير متاح الآن. ولم تتأثر سجلاتك.
+Part of A.D.S Plus || جزء من A.D.S Plus
+The report is made from the record in your account, so it needs one. Everything on your journey page stays free. || يُعدّ التقرير من السجل المحفوظ في حسابك، ولذلك يحتاج إلى حساب. ويبقى كل ما في صفحة رحلتي مجانيًا.
+Your own record, tracker and plans stay free, with or without it. || يبقى سجلك وخططك وتتبعك مجانيًا، سواء اشتركت أم لا.
+Please sign in again || سجّل الدخول من جديد
+This device was signed out. || تم تسجيل الخروج من هذا الجهاز.
+The report could not be made || تعذر إعداد التقرير
+Kept for later || محفوظة للمراجعة
+Keep this pair || احتفظ بهاتين الآيتين
+Question {a} of {b} || السؤال {a} من {b}
+How does {verse} go on? || كيف تكمل {verse}؟
+Choose the ending || اختر التتمة
+That is right || إجابة صحيحة
+That ending belongs to {verse} || هذه التتمة في {verse}
+The words that differ are marked. || الكلمات المختلفة مظللة.
+Next question || السؤال التالي
+Finish || إنهاء
+That is all for today || هذا كل شيء لليوم
+{a} of {b} the first time. What you missed comes back another day. || {a} من {b} من المرة الأولى. وما فاتك يعود في يوم آخر.
+Five more || خمسة أسئلة أخرى
+You have {n} of the {all} pairs we found. || لديك {n} من أصل {all} من المتشابهات التي وجدناها.
+Text: {source}. List number {v}. || النص: {source}. رقم القائمة {v}.
+A Quran teacher has not reviewed the list yet. || لم يراجع معلم قرآن هذه القائمة بعد.
+All {all} pairs are part of A.D.S Plus. || القائمة الكاملة ({all}) جزء من A.D.S Plus.
+of {n} || من {n}
+Delete the totals || حذف المجاميع
+Nothing counted yet. || لم يُعدّ شيء بعد.
+Finished: {n} || اكتمل العدد: {n}
 `;
 export const words = Object.fromEntries(TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || ')));
 

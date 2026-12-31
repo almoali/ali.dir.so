@@ -7,8 +7,8 @@ import { AR, arUrl } from '../../src/ar/list.mjs';
 const CAIRO = { place: { name: 'القاهرة', cc: 'EG', lat: 30.05, lng: 31.25, tz: 'Africa/Cairo', method: 'Egyptian', madhab: 'shafi' } };
 const FULL = { ...CAIRO, lang: 'ar', plan: { start: '2026-12-01', end: '2027-02-01', from: 1, to: 604, done: 40, days: [0, 1, 2, 3, 4, 5, 6], log: {}, updated: 1 }, mushaf: { page: 41 }, bookmarks: ['2:255'], fasts: { '2026-12-28': 1, '2026-12-24': { s: 'missed', up: true } }, change: { start: '2026-12-20', goals: [{ id: 'prayer' }, { id: 'quran' }], done: { '2026-12-28': ['prayer'] }, review: {} }, intentions: [{ id: 'a', text: 'قراءة صفحة', done: {} }], hifz: { items: [{ id: 'h', s: 112, a: 1, b: 4, due: '2026-12-01', step: 1, log: [['2026-11-30', 'new']] }], target: 3 } };
 // Names and addresses that stay in Latin letters.
-const LATIN = /A\.D\.S( Islam| ISLAM| Plus| Family)?|Apple|Polar|Resend|Web3Forms|GitHub|Render|GeoNames|cdn\.islamic\.network|\(ali\.dir\.so\)|\(hash\)|\bIP\b|\bAPI\b|ISLAM|Founded by Ali Mohamed|English|\bEN\b|admin@ali\.dir\.so|name@example\.com|GeoNames|CC BY [\d.]+|Adhan|QuranEnc\.com|quran\.com|Sunnah\.com|HadeethEnc\.com|Gemini|Google|JavaScript|ISNA|Moonsighting Committee|\b[AP]M\b/g;
-const only = process.env.ONLY?.split(',');
+const LATIN = /A\.D\.S( Islam| ISLAM| Plus| Family)?|Apple|Polar|Resend|Web3Forms|GitHub|Render|GeoNames|cdn\.islamic\.network|\(ali\.dir\.so\)|\(hash\)|\bIP\b|\bAPI\b|ISLAM|Founded by Ali Mohamed|English|\bEN\b|admin@ali\.dir\.so|name@example\.com|GeoNames|CC BY [\d.]+|Adhan|QuranEnc\.com|[Qq]uran\.com|Islamic Network|iPhone|iPad|Mac\b|Android|Windows|Sunnah\.com|HadeethEnc\.com|Gemini|Google|JavaScript|ISNA|Moonsighting Committee|\b[AP]M\b/g;
+const only = process.env.ONLY?.split(','); const [part, of] = (process.env.SHARD ?? '1/1').split('/').map(Number); // SHARD=1/3 looks at a third of the pages
 let s; let b;
 before(async () => { [s, b] = await Promise.all([site(), chromium.launch()]); });
 after(async () => { await b.close(); await s.close(); });
@@ -20,7 +20,7 @@ const texts = (page) => page.evaluate(() => {
   for (const el of document.body.querySelectorAll('*')) if (!skip(el)) for (const a of ['aria-label', 'placeholder', 'title', 'alt']) if (el.getAttribute(a)) out.add(el.getAttribute(a));
   out.add(document.title); return [...out];
 });
-for (const path of AR.filter((p) => !only || only.includes(p))) {
+for (const path of AR.filter((p, i) => (only ? only.includes(p) : i % of === part - 1))) {
   test(arUrl(path), async () => {
     const sizes = [['phone, nothing saved', { phone: true, store: { lang: 'ar' } }], ['small phone, dark', { viewport: { width: 320, height: 640 }, store: { ...FULL, theme: 'dark' } }], ['tablet', { viewport: { width: 768, height: 1024 }, store: FULL }], ['desktop', { store: FULL }]];
     await Promise.all(sizes.map(async ([name, o]) => {

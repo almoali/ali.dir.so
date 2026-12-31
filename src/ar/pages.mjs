@@ -1,5 +1,7 @@
 // Arabic for the text of the pages: English || Arabic, one pair a line. The English side must match
 // the page exactly; the build names every text that has no pair here. Not yet proofread by an editor.
+import { names } from '../content/names.mjs';
+
 const TEXT = String.raw`
 My tasbih, names, similar verses and focus sessions || التسبيح والأسماء الحسنى والمتشابهات وجلسات التركيز
 My evening notes || ملاحظاتي المسائية
@@ -1032,5 +1034,228 @@ Change my password || تغيير كلمة المرور
 Anything you untick stays on this device and is removed from your account. || ما تزيل علامته يبقى على هذا الجهاز ويُحذف من حسابك.
 Welcome || أهلًا بك
 HadeethEnc.com || HadeethEnc.com
+Listen || استماع
+For the road, with large buttons || للطريق، بأزرار كبيرة
+Similar verses || الآيات المتشابهة
+Five questions a day for those who memorise || خمسة أسئلة في اليوم لمن يحفظون
+Daily tools || أدوات اليوم
+Tasbih, focus, evening check and more || التسبيح والتركيز ووقفة المساء وغيرها
+The 99 Names || الأسماء الحسنى
+With meanings and the verses they are in || مع المعاني والآيات التي وردت فيها
+After every obligatory prayer || بعد كل صلاة مكتوبة
+Change my place || تغيير مكاني
+After the prayer || بعد الصلاة
+Focus for prayer || التفرغ للصلاة
+Mosques near me || مساجد قريبة مني
+(opens Google Maps) || (يفتح خرائط Google)
+When each prayer ends || متى ينتهي وقت كل صلاة
+The time left follows one hadith: Dhuhr lasts until Asr begins, Asr until the sun turns yellow, Maghrib until the twilight has gone, Isha until the middle of the night, and Fajr until sunrise. || الوقت المتبقي مبني على حديث واحد: يمتد الظهر إلى دخول العصر، والعصر إلى اصفرار الشمس، والمغرب إلى مغيب الشفق، والعشاء إلى نصف الليل، والفجر إلى طلوع الشمس.
+Whoever catches one rak’ah of Asr before sunset has caught it, so for Asr we count to sunset. || ومن أدرك ركعة من العصر قبل غروب الشمس فقد أدرك العصر، ولذلك نحسب وقت العصر إلى الغروب.
+Scholars differ on some of these limits, for example on how long Maghrib and Isha last. The middle of the night is halfway between sunset and Fajr. Your method and your changes in the settings below move these limits too. || يختلف العلماء في بعض هذه الحدود، كآخر وقت المغرب وآخر وقت العشاء. ونصف الليل هو منتصف ما بين الغروب والفجر. وتتغير هذه الحدود أيضًا بحسب طريقة الحساب وتعديلاتك في الإعدادات أدناه.
+“Mosques near me” opens Google Maps around the place you chose, to about a kilometre. We do not keep a list of mosques, and we have not checked the ones you will see there. || يفتح زر «مساجد قريبة مني» خرائط Google حول المكان الذي اخترته بدقة كيلومتر تقريبًا. ليست لدينا قائمة بالمساجد، ولم نتحقق مما ستراه هناك.
+Progress report || تقرير التقدم
+Small tools for the day: prayer times, tasbih, the 99 Names, similar verses, listening, focus for prayer and an evening check. || أدوات صغيرة لليوم: مواقيت الصلاة والتسبيح والأسماء الحسنى والآيات المتشابهة والاستماع والتفرغ للصلاة ووقفة المساء.
+Small things for the time between two prayers. They work without an account, and nobody is compared with anybody. || أشياء صغيرة لما بين الصلاتين. تعمل دون حساب، ولا يُقارن فيها أحد بأحد.
+Around the prayer || حول الصلاة
+What is left of this prayer’s time, and when the next one begins || ما بقي من وقت هذه الصلاة، ومتى تدخل التالية
+Tasbih || التسبيح
+A counter, and the adhkar after prayer || عدّاد، وأذكار ما بعد الصلاة
+Put the screen away for a few minutes || أبعد الشاشة بضع دقائق
+Missed prayers || الصلوات الفائتة
+A calm plan to make them up || خطة هادئة لقضائها
+With the Quran || مع القرآن
+Recitation for the road, with large buttons || تلاوة للطريق بأزرار كبيرة
+Five questions for those who memorise || خمسة أسئلة لمن يحفظون
+A quiet moment || لحظة هدوء
+Between prayers || بين الصلاتين
+Four short cards, then it is finished || أربع بطاقات قصيرة ثم تنتهي
+Evening check || وقفة المساء
+Three questions before sleep || ثلاثة أسئلة قبل النوم
+Tasbih and adhkar after prayer || التسبيح وأذكار ما بعد الصلاة
+A simple tasbih counter that works without an account or a connection, and the adhkar after prayer with their sources. || عدّاد تسبيح بسيط يعمل دون حساب ودون اتصال، وأذكار ما بعد الصلاة مع مصادرها.
+Tap anywhere on the large button to count. It works without an account and without a connection. || اضغط في أي موضع من الزر الكبير للعدّ. يعمل دون حساب ودون اتصال.
+Counter || العدّاد
+Words || الذكر
+La ilaha illa Allah || لا إله إلا الله
+Astaghfirullah || أستغفر الله
+Subhan Allahi wa bihamdih || سبحان الله وبحمده
+La hawla wa la quwwata illa billah || لا حول ولا قوة إلا بالله
+My own words || ذكر أكتبه بنفسي
+One back || إنقاص واحدة
+Start again || البدء من جديد
+Stop at || التوقف عند
+No number || بلا عدد
+My own number || عدد أختاره
+Vibrate at the end of a round, where the phone allows it || اهتزاز عند تمام العدد إن سمح الهاتف
+Keep my daily totals, for me only || حفظ مجموعي اليومي، لي وحدي
+Each with the hadith it comes from. The order here is ours; the hadiths do not set one. || كل ذكر مع الحديث الذي ورد فيه. الترتيب هنا من عندنا، ولم تحدده الأحاديث.
+There are other authentic wordings and numbers. Some hadiths have 34 for “Allahu akbar”. || وردت ألفاظ وأعداد صحيحة أخرى، وفي بعض الأحاديث التكبير أربع وثلاثون.
+All duas and adhkar || كل الأدعية والأذكار
+The 99 Names of Allah || أسماء الله الحسنى
+The beautiful names of Allah in Arabic with their meanings and the verses they are found in, and an honest note about the list. || أسماء الله الحسنى مع معانيها والآيات التي وردت فيها، وتوضيح بشأن هذه القائمة.
+“And to Allah belong the best names, so invoke Him by them.” || ﴿وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا﴾
+About this list || عن هذه القائمة
+said that Allah has ninety-nine names, and that whoever memorises them will enter Paradise. || أخبر أن لله تسعة وتسعين اسمًا، من حفظها دخل الجنة.
+Those two hadiths do not list the names. The list that most people know comes with a weaker narration in || ولم يُذكر في هذين الحديثين سرد الأسماء. أما القائمة المشهورة فقد جاءت مع رواية أضعف في
+, and hadith scholars have said that the list itself was || ، وقد ذكر علماء الحديث أن السرد نفسه
+added by a narrator || إدراج من بعض الرواة
+and is not the words of the Prophet || وليس من كلام النبي
+. Scholars have made other lists from the Quran and Sunnah. || . وقد جمع العلماء قوائم أخرى من القرآن والسنة.
+So each name here shows where its word is in the Quran. 88 of the 99 have a verse, and we say so when the verse uses a verb or another word instead of the name itself. || ولذلك نبيّن مع كل اسم موضع لفظه من القرآن. لثمانية وثمانين من الأسماء التسعة والتسعين آية، ونشير إلى ذلك حين يرد المعنى في الآية بفعل أو بلفظ آخر.
+The short meanings are ours. They have not been reviewed by a qualified scholar yet. || المعاني المختصرة من إعدادنا، ولم يراجعها عالم مؤهل بعد.
+Search the names || البحث في الأسماء
+Search a name or a meaning || ابحث عن اسم أو معنى
+Which names to show || الأسماء المعروضة
+All || الكل
+Still learning || ما زلت أتعلمها
+I know these || أعرفها
+Hide the meanings, to test myself || إخفاء المعاني لأختبر نفسي
+I know this one || أعرف هذا الاسم
+The verse says this in other words || ورد المعنى في الآية بلفظ آخر
+In the list only || ورد في القائمة فقط
+No name matches that. || لا يوجد اسم مطابق.
+A daily minute for those who memorise the Quran: five questions on verses that are easy to confuse, with both verses shown side by side. || دقيقة يومية لمن يحفظون القرآن: خمسة أسئلة عن آيات يسهل الخلط بينها، مع عرض الآيتين معًا.
+About a minute a day for those who memorise. Two verses begin alike. Which ending belongs to this surah? || نحو دقيقة في اليوم لمن يحفظون. آيتان تتشابه بدايتهما، فأي التتمتين لهذه السورة؟
+This is switched off at the moment. What you saved is still on your device. || هذا القسم متوقف حاليًا. ما حفظته ما زال على جهازك.
+Pairs to look at again || آيات للمراجعة
+Pairs you keep, and pairs you got wrong last time, wait here. || تجد هنا ما احتفظت به وما أخطأت فيه آخر مرة.
+About these pairs || عن هذه الآيات
+The pairs were found by a program that compares the exact text of the Quran, letter by letter. It shows where two verses part, and does not explain why. For that, ask your teacher or read a tafsir. || استُخرجت هذه المتشابهات ببرنامج يقارن نص القرآن حرفًا بحرف. وهو يبيّن موضع الاختلاف بين الآيتين ولا يشرح سببه. ولمعرفة السبب اسأل معلمك أو ارجع إلى كتب التفسير.
+This helps you to revise. It says nothing about your worth as a Muslim. || هذا عون على المراجعة، وليس مقياسًا لمنزلتك عند الله.
+Four short cards for a quiet moment: a hadith, a verse, words of remembrance and one of the names of Allah, each with its source. || أربع بطاقات قصيرة للحظة هدوء: حديث وآية وذكر واسم من أسماء الله، ومع كل منها مصدرها.
+Four short cards, about a minute each. Then it is finished until after the next prayer. || أربع بطاقات قصيرة، نحو دقيقة لكل واحدة، ثم تنتهي إلى ما بعد الصلاة التالية.
+Cards || البطاقات
+Previous card || البطاقة السابقة
+Next card || البطاقة التالية
+What to show || ما الذي يُعرض
+Every time || كل مرة
+Less often || أقل
+Never || أبدًا
+A verse, and where to read its tafsir || آية، وأين تقرأ تفسيرها
+Words of remembrance || ذكر
+One of the 99 Names || اسم من الأسماء الحسنى
+There are no streaks and no endless scrolling here. The next cards depend only on the date and the time of day, never on what you do. || لا توجد هنا سلاسل متتابعة ولا تمرير بلا نهاية. البطاقات التالية تتوقف على التاريخ ووقت اليوم فقط، لا على ما تفعله.
+Three private questions before sleep, in about half a minute. Skip any night, change or delete any answer. || ثلاثة أسئلة خاصة قبل النوم في نحو نصف دقيقة. تجاوز أي ليلة، وعدّل أي إجابة أو احذفها.
+Three questions, about half a minute. You can skip any of them, and any night. || ثلاثة أسئلة في نحو نصف دقيقة. يمكنك تجاوز أي سؤال وأي ليلة.
+Your answers stay on this device. They go to your account only if you choose that in your account settings. || تبقى إجاباتك على هذا الجهاز، ولا تُحفظ في حسابك إلا إذا اخترت ذلك في إعدادات الحساب.
+Tonight || الليلة
+Did I pray my prayers today? || هل صليت صلواتي اليوم؟
+Yes || نعم
+Some of them || بعضها
+I am not sure || لست متأكدًا
+Rather not say || أفضّل عدم الإجابة
+Did I read any Quran today? || هل قرأت شيئًا من القرآن اليوم؟
+Not today || ليس اليوم
+What is one thing I am grateful to Allah for today? || ما الشيء الذي أشكر الله عليه اليوم؟
+Keep || حفظ
+Not tonight || ليس الليلة
+Duas before sleep || أدعية النوم
+Reminder and a dimmer page || التذكير وتعتيم الصفحة
+A time that suits you || وقت يناسبك
+The reminder comes from your own calendar, so “do not disturb” on your phone applies to it. Delete it there when you no longer want it. No reminder can promise that you will wake for Fajr. || يأتي التذكير من التقويم على جهازك، فيسري عليه وضع «عدم الإزعاج». احذفه من هناك متى شئت. ولا يضمن أي تذكير استيقاظك لصلاة الفجر.
+Dim this page in the evening || تعتيم هذه الصفحة في المساء
+Earlier evenings || الليالي السابقة
+Nothing kept yet. || لم يُحفظ شيء بعد.
+Delete all of them || حذفها كلها
+A private, calm plan to make up missed prayers at your own pace, from your own estimate. || خطة خاصة وهادئة لقضاء الصلوات الفائتة بالقدر الذي تطيقه، وفق تقديرك أنت.
+Write down your own estimate, choose a pace you can keep, and take it a prayer at a time. || اكتب تقديرك، واختر قدرًا تستطيع المداومة عليه، ثم امضِ صلاة بعد صلاة.
+This stays on your device. It goes to your account only if you choose that in your account settings, and never to a family group. || يبقى هذا على جهازك، ولا يُحفظ في حسابك إلا إذا اخترت ذلك في إعدادات الحساب، ولا يراه أفراد المجموعة العائلية أبدًا.
+Made up today || ما قضيته اليوم
+My estimate || تقديري
+Nobody can work this out for you. If you are not sure, write the lowest and the highest number you think it could be. || لا يستطيع أحد أن يحسب هذا عنك. إن لم تكن متأكدًا فاكتب أقل عدد وأكثر عدد تظنه.
+At least || على الأقل
+At most || على الأكثر
+Fajr, at least || الفجر، على الأقل
+Fajr, at most || الفجر، على الأكثر
+Dhuhr, at least || الظهر، على الأقل
+Dhuhr, at most || الظهر، على الأكثر
+Asr, at least || العصر، على الأقل
+Asr, at most || العصر، على الأكثر
+Maghrib, at least || المغرب، على الأقل
+Maghrib, at most || المغرب، على الأكثر
+Isha, at least || العشاء، على الأقل
+Isha, at most || العشاء، على الأكثر
+Fill it in from a length of time || التعبئة من مدة زمنية
+If you missed all five for a time, enter the shortest and the longest it could have been. A year is counted as 354 days, as in the Hijri calendar, and a month as 30. || إن فاتتك الصلوات الخمس مدةً، فأدخل أقصر مدة وأطول مدة محتملة. تُحسب السنة ٣٥٤ يومًا كما في التقويم الهجري، والشهر ٣٠ يومًا.
+Years || سنوات
+Months || أشهر
+Days || أيام
+Fill in all five || تعبئة الصلوات الخمس
+My pace || القدر الذي أطيقه
+How I want to do it || كيف أريد القضاء
+With each prayer, more of the same prayer || مع كل صلاة، أقضي من جنسها
+A number a day, whichever I like || عدد في اليوم من أي صلاة أشاء
+How many with each prayer || كم صلاة مع كل فريضة
+On these days || في هذه الأيام
+Monday || الاثنين
+Tuesday || الثلاثاء
+Wednesday || الأربعاء
+Thursday || الخميس
+Friday || الجمعة
+Saturday || السبت
+Sunday || الأحد
+Save my plan || حفظ خطتي
+Before you begin || قبل أن تبدأ
+said that whoever forgets a prayer should pray it when they remember. || قال إن من نسي صلاة فليصلها إذا ذكرها.
+Most scholars say that prayers left out on purpose are made up too. Some say that they cannot be made up, and that such a person repents and prays many voluntary prayers instead. || ويرى أكثر العلماء أن الصلوات المتروكة عمدًا تُقضى كذلك. ويرى بعضهم أنها لا تُقضى، وأن على صاحبها التوبة والإكثار من النوافل.
+Scholars also differ on the order of made-up prayers and on how quickly they must be done. This page only helps you to count. It cannot know how many prayers you owe, and it does not say that a plan settles the duty. For your own case, ask a scholar you trust. || ويختلف العلماء أيضًا في ترتيب الفوائت وفي وجوب المبادرة بها. هذه الصفحة تعينك على العدّ فقط، ولا تعرف كم صلاة عليك، ولا تقول إن اتباع خطة تبرأ به الذمة. ولحالتك الخاصة اسأل عالمًا تثق به.
+Women do not make up the prayers of their menstruation, so leave those days out of your estimate. || لا تقضي المرأة صلوات أيام حيضها، فلا تُدخلي تلك الأيام في تقديرك.
+Not yet reviewed by a qualified scholar. || لم يراجعه عالم مؤهل بعد.
+What I have made up || ما قضيته
+Start the count again || بدء العدّ من جديد
+Delete everything here || حذف كل ما هنا
+Put the screen away for a few minutes around the prayer. You can stop at any moment, and nothing is locked. || أبعد الشاشة بضع دقائق حول الصلاة. يمكنك التوقف في أي لحظة، ولا يُقفل شيء.
+A quiet screen for the minutes around your prayer. You can stop it at any moment. || شاشة هادئة لدقائق صلاتك. يمكنك إيقافها في أي لحظة.
+Ready when you are || عندما تكون مستعدًا
+For how long || كم المدة
+5 minutes || ٥ دقائق
+10 minutes || ١٠ دقائق
+15 minutes || ١٥ دقيقة
+20 minutes || ٢٠ دقيقة
+Ask me afterwards, if I want to answer || اسألني بعدها، والإجابة باختياري
+No warning colours when a prayer time is ending || دون ألوان تنبيه عند قرب انتهاء وقت الصلاة
+Begin || ابدأ
+This page cannot close or block other apps, and it does not try to. Calls, alarms, maps and everything else keep working. || لا تستطيع هذه الصفحة إغلاق التطبيقات الأخرى أو منعها، ولا تحاول ذلك. وتبقى المكالمات والمنبهات والخرائط وغيرها تعمل.
+How did it go? || كيف كان الأمر؟
+Only if you want to answer. It is for you, and nobody checks it. || أجب إن شئت فقط. هذا لك وحدك، ولا يتحقق منه أحد.
+I have prayed || صلّيت
+I will pray shortly || سأصلي بعد قليل
+I need to make this up || أحتاج إلى قضائها
+Skip || تخطٍّ
+Or write it in your own words || أو اكتبها بكلماتك
+To speak instead, use the microphone on your keyboard. || إن أردت التحدث فاستخدم الميكروفون في لوحة المفاتيح.
+What I said lately || ما أجبت به مؤخرًا
+Pausing other apps on your own device || إيقاف التطبيقات الأخرى من جهازك
+Your phone or computer can do this for you, and there you decide which calls and apps still come through. || يستطيع هاتفك أو حاسوبك فعل ذلك، وهناك تحدد المكالمات والتطبيقات التي تصلك.
+iPhone, iPad and Mac || iPhone وiPad وMac
+: Settings, then Focus. Make one for prayer, choose who and what may reach you, and add a schedule. || : الإعدادات ثم التركيز. أنشئ وضعًا للصلاة، واختر من يصل إليك وما يصل، وأضف جدولًا زمنيًا.
+Android || Android
+: Settings, then Digital Wellbeing, then Focus mode. Choose the apps to pause. The names can differ between phones. || : الإعدادات ثم الرفاهية الرقمية ثم وضع التركيز. اختر التطبيقات التي توقفها. قد تختلف الأسماء بين الهواتف.
+Windows || Windows
+: Settings, then System, then Focus. || : الإعدادات ثم النظام ثم التركيز.
+Leave out what you may need in an emergency: calls, maps, medical apps and accessibility tools. || لا توقف ما قد تحتاج إليه في الطوارئ: المكالمات والخرائط والتطبيقات الطبية وأدوات تسهيل الاستخدام.
+You can turn your screen off or put the phone away. || يمكنك إطفاء الشاشة أو إبعاد الهاتف.
+Stop now || إيقاف الآن
+Quran recitation for a walk or a journey, with large buttons, a list you prepare first and a place that is remembered. || تلاوة القرآن للمشي أو السفر، بأزرار كبيرة وقائمة تجهزها مسبقًا وموضع يُحفظ لك.
+Choose what to hear, start it, and put the phone away. Your place is remembered to the verse. || اختر ما تسمعه، وشغّله، وأبعد الهاتف. يُحفظ موضعك إلى مستوى الآية.
+Driving? Start before you set off, and leave the phone alone on the road. The buttons in your car or on your headphones work where your phone supports them. || تقود السيارة؟ شغّل التلاوة قبل الانطلاق، ولا تلمس الهاتف في الطريق. تعمل أزرار السيارة أو السماعة حيث يدعمها هاتفك.
+Choose something to hear || اختر ما تسمعه
+Previous surah || السورة السابقة
+Play || تشغيل
+Next surah || السورة التالية
+Begin again at the end || البدء من جديد عند الانتهاء
+Stop by itself || التوقف تلقائيًا
+After 15 minutes || بعد ١٥ دقيقة
+After 30 minutes || بعد ٣٠ دقيقة
+After an hour || بعد ساعة
+What to hear || ما الذي تسمعه
+The short surahs || قصار السور
+My own list || قائمتي
+Put the surahs in the order you want to hear them. || رتّب السور كما تريد سماعها.
+Recitation by Mishary Rashid Alafasy, streamed from || تلاوة الشيخ مشاري راشد العفاسي، بثًا من
+Islamic Network || Islamic Network
+, the same as in the Quran reader. It needs a connection. We do not offer it as a download, because we have no permission to pass it on. Islamic Network sees your internet address when you play it. || ، وهي التلاوة نفسها في صفحة القراءة. تحتاج إلى اتصال بالإنترنت. ولا نتيحها للتنزيل لأنه ليس لدينا إذن بإعادة توزيعها. وتطّلع Islamic Network على عنوانك على الإنترنت عند التشغيل.
+Twelve weeks of your own reading, memorising and learning, for A.D.S Plus. Private, without scores. || اثنا عشر أسبوعًا من قراءتك وحفظك وتعلمك، لمشتركي A.D.S Plus. خاص ودون درجات.
+Your own record, seen over twelve weeks. It is private, it has no score, and it compares you with nobody. || سجلك الخاص خلال اثني عشر أسبوعًا. لا درجات فيه، ولا يقارنك بأحد.
 `;
-export const words = Object.fromEntries(TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || ')));
+export const words = Object.fromEntries([...names.map((n) => [n.en, n.meaning]), ...TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || '))]);

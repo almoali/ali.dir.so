@@ -33,6 +33,7 @@ const PATTERNS = [
   [/^Time for (.+)$/, (_, s) => words[s] && `وقت ${words[s]}`],
   [/^(\d+) minutes before$/, (_, n) => `قبله بـ${arNum(n)} ${n <= 10 ? 'دقائق' : 'دقيقة'}`],
   [/^(\d+) times$/, (_, n) => (n >= 3 && n <= 10 ? `${arNum(n)} مرات` : `${arNum(n)} مرة`)],
+  [/^I know this one: (\d+)$/, (_, n) => `أعرف هذا الاسم: ${arNum(n)}`],
   [/^of (\d+)$/, (_, n) => `من ${arNum(n)}`],
   [/^(\d+) verses$/, (_, n) => verses(Number(n))],
   [/^Juz (\d+)$/, (_, n) => `الجزء ${arNum(n)}`],

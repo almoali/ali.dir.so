@@ -25,14 +25,18 @@ const NAV = [
   ] },
   { label: 'Quran', match: '/surahs', items: [
     ['/aboutquran', 'Read the Quran', 'All 114 surahs with translation and audio'],
+    ['/listen', 'Listen', 'For the road, with large buttons'],
     ['/mushaf', 'Read by page', 'The 604 pages, also without a connection'],
     ['/plan', 'My Quran plan', 'Finish in 30, 60, 90 days or your own time'],
     ['/memorise', 'Memorisation', 'What you know, and when to revise it'],
+    ['/similar-verses', 'Similar verses', 'Five questions a day for those who memorise'],
   ] },
   { label: 'Hadith', href: '/hadith' },
   { label: 'Daily', items: [
     ['/prayer', 'Prayer times and qibla', 'Calculated on your device'],
+    ['/daily', 'Daily tools', 'Tasbih, focus, evening check and more'],
     ['/duas', 'Duas and adhkar', 'With Arabic, meaning and source'],
+    ['/names', 'The 99 Names', 'With meanings and the verses they are in'],
     ['/calendar', 'Islamic calendar', 'Hijri dates and the days that matter'],
     ['/ramadan', 'Ramadan companion', 'Suhur, iftar, fasts and daily lessons'],
     ['/thirty-days', '30-Day Transformation', 'Small habits, chosen by you'],

@@ -24,6 +24,9 @@ import { evidencePage, evidenceData, newMuslimPage, lifeMapPage, topics } from '
 import * as I from '../src/pages/info.mjs';
 import { accountPage, adminPage, libraryPage, plansPage, registerPage, signInPage } from '../src/pages/account.mjs';
 import { lessonsPage } from '../src/pages/content.mjs';
+import { betweenPage, dailyPage, eveningPage, focusPage, listenPage, missedPage, namesPage, progressPage, similarPage, tasbihPage } from '../src/pages/tools.mjs';
+import { checkNames, names } from '../src/content/names.mjs';
+import { dhikr, moments } from '../src/content/moments.mjs';
 import { lessonCount } from '../src/content/foundations.mjs';
 import { stepCount } from '../src/content/new-muslim.mjs';
 import { tile } from '../src/pattern.mjs';
@@ -43,7 +46,7 @@ const json = (path, value) => emit(path, `${JSON.stringify(value)}\n`);
 
 // ── Pages
 const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(), ramadanPage(), pathsPage(), foundationsPage(), changePage(), evidencePage(), newMuslimPage(), lifeMapPage(), planPage(), mushafPage(), memorisePage(),
-  accountPage(), signInPage(), registerPage(), plansPage(), libraryPage(), adminPage(), lessonsPage(), I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
+  accountPage(), signInPage(), registerPage(), plansPage(), libraryPage(), adminPage(), lessonsPage(), dailyPage(), tasbihPage(), namesPage(), similarPage(), betweenPage(), eveningPage(), missedPage(), focusPage(), listenPage(), progressPage(), I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
 const lost = new Map();
 for (const p of pages) {
   const html = page(p); emit(p.file ?? `${p.path.slice(1)}.html`, html.replace(/<!--\/?en-->/g, ''));
@@ -69,6 +72,18 @@ json('assets/data/surahs.json', R.quran.surahs.map((s) => [s.name, s.meaning, s.
 const bySurah = (k) => R.quran.surahs.map((s) => Array.from({ length: s.verses }, (_, i) => R.verse(`${s.n}:${i + 1}`)[k]));
 json('assets/data/verses-en.json', bySurah('en'));
 json('assets/data/verses-ar.json', bySurah('ar'));
+
+// The 99 Names: a word that is not in its verse stops the build.
+{ const plainText = new Map(readFileSync(join(ROOT, 'data/quran/quran-simple.txt'), 'utf8').split('\n').filter((l) => /^\d+\|/.test(l)).map((l) => { const [s, a, ...x] = l.split('|'); return [`${s}:${a}`, x.join('|')]; })); const wrong = checkNames((ref) => plainText.get(ref)); if (wrong.length) { console.error(`src/content/names.mjs:\n${wrong.join('\n')}`); process.exit(1); } }
+// The cards of "Between prayers", all from texts that are already checked elsewhere.
+{
+  const h = (id) => { const x = R.hadith(id); if (!['sahih', 'hasan'].includes(x.grade)) throw new Error(`Hadith ${id} is not graded sound`); return x; }; const whole = (s) => (s.split('(').length > s.split(')').length ? `${s})` : s);
+  json('assets/data/moments.json', {
+    hadith: moments.map((id) => { const x = h(id); return { id: x.id, title: x.title, titleAr: x.titleAr, ar: x.ar, en: x.en, grade: x.grade, label: R.hadithLabel(id) }; }), verse: dailyVerses.map(verseCard),
+    dhikr: [...dhikr.map((d) => ({ h: R.hadith(d.h).id, ar: R.excerptAr(h(d.h).ar, d.ar), en: whole(R.excerptEn(h(d.h).en, d.en)), set: d.set, grade: h(d.h).grade, label: R.hadithLabel(d.h) })), ...['firm-heart', 'guidance-piety', 'good-character', 'laziness-debt'].map((id) => duas.find((d) => d.id === id)).map((d) => ({ h: R.hadith(d.h).id, ar: R.excerptAr(h(d.h).ar, d.ar), en: whole(R.excerptEn(h(d.h).en, d.en)), set: 'A dua to say once, slowly.', grade: h(d.h).grade, label: R.hadithLabel(d.h) }))],
+    name: names.filter((n) => n.kind === 'name').map((n) => { const v = verseCard(n.ref); return { ar: n.ar, name: n.name, en: n.en, meaning: n.meaning, ref: n.ref, surah: v.name, verse: v.ar, verseEn: v.en, url: v.url }; }),
+  });
+}
 
 // The Quran by page, twenty pages to a file, so one page never needs the whole text.
 {
@@ -133,7 +148,7 @@ emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http
 emit('robots.txt', `User-agent: *\nAllow: /\nDisallow: /journey\nDisallow: /life-map\nDisallow: /search\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // ── Service worker: its version changes whenever a cached asset changes
-const shell = ['/', '/ar/', ...['/aboutquran', '/prayer', '/duas', '/journey', '/mushaf', '/plan', '/ramadan'].map(arUrl), '/assets/js/ar.js', '/assets/fonts/plex-arabic-400.woff2', '/assets/fonts/plex-arabic-600.woff2', '/assets/fonts/amiri-arabic.woff2', '/aboutquran', '/prayer', '/duas', '/journey', '/learn', '/mushaf', '/plan', '/ramadan', '/404.html', '/assets/css/site.css', '/assets/js/theme.js', '/assets/js/site.js', '/assets/js/store.js', ...['ui', 'i18n', 'hijri', 'ics', 'mushaf', 'mushaf-data', 'plan', 'plan-core'].map((f) => `/assets/js/${f}.js`), '/assets/img/icons.svg', '/assets/img/emblem-96.webp', '/assets/fonts/inter-latin.woff2', '/assets/fonts/playfair-latin.woff2', '/assets/fonts/amiri-quran.woff2'];
+const shell = ['/', '/ar/', ...['/aboutquran', '/prayer', '/duas', '/journey', '/mushaf', '/plan', '/ramadan'].map(arUrl), '/assets/js/ar.js', '/assets/fonts/plex-arabic-400.woff2', '/assets/fonts/plex-arabic-600.woff2', '/assets/fonts/amiri-arabic.woff2', '/aboutquran', '/prayer', '/duas', '/journey', '/learn', '/mushaf', '/plan', '/ramadan', '/404.html', '/assets/css/site.css', '/assets/js/theme.js', '/assets/js/site.js', '/assets/js/store.js', '/tasbih', '/ar/tasbih', ...['tasbih', 'duas', 'article', 'remote', 'sync', 'join', 'prayer-core', 'prayer', 'ui', 'i18n', 'hijri', 'ics', 'mushaf', 'mushaf-data', 'plan', 'plan-core'].map((f) => `/assets/js/${f}.js`), '/assets/img/icons.svg', '/assets/img/emblem-96.webp', '/assets/fonts/inter-latin.woff2', '/assets/fonts/playfair-latin.woff2', '/assets/fonts/amiri-quran.woff2'];
 const hash = createHash('sha256');
 for (const dir of ['assets/css', 'assets/js', 'assets/vendor']) for (const f of readdirSync(join(ROOT, dir)).filter((x) => /\.(css|js)$/.test(x) && x !== 'ar.js').sort()) hash.update(readFileSync(join(ROOT, dir, f)));
 for (const [p, c] of [...files].sort()) if (p.endsWith('.html') || p === 'assets/js/ar.js') hash.update(c);

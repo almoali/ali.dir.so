@@ -51,4 +51,6 @@ async function place() {
   }
   for (const el of own) { const x = all.find((i) => i.kind === 'article' && i.slug === el.dataset.article && i.lang === lang); if (!x) continue; try { const p = await piece('article', x.slug); const foot = $('.article-foot', el); const head = el.firstElementChild; head.textContent = p.title; while (head.nextSibling) head.nextSibling.remove(); head.insertAdjacentHTML('afterend', `${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}${reviewed(p)}${p.html}`); if (foot) el.append(foot); } catch { /* the article that came with the page stays */ } }
 }
-export async function start() { notice(read()); const c = await config(); notice(c); dispatchEvent(new CustomEvent('ads:config')); await place(); }
+/** Links to a tool that is switched off are not shown. */
+const links = () => { for (const el of $$('[data-feature]')) el.hidden = !isOn(el.dataset.feature); };
+export async function start() { links(); notice(read()); const c = await config(); links(); notice(c); dispatchEvent(new CustomEvent('ads:config')); await place(); }

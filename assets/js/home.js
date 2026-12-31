@@ -2,7 +2,7 @@ import * as store from './store.js';
 import { $, load, reduced } from './ui.js';
 import { cited, digits, lang, num, surahName, t, to } from './i18n.js';
 import { hijriText, long } from './hijri.js';
-import { next, settings, NAMES, clock, remaining } from './prayer-core.js';
+import { current, next, settings, NAMES, clock, remaining } from './prayer-core.js';
 
 const now = new Date();
 const h = hijriText(now);
@@ -14,6 +14,7 @@ function prayer() {
   const n = next(place);
   $('[data-next-prayer]').textContent = `${NAMES[n.key]} ${clock(n.at, place)}`;
   $('[data-next-prayer-sub]').textContent = t('In {time}, {place}', { time: remaining(n.at - new Date()), place: place.name });
+  const c = current(place); const left = $('[data-time-left]'); left.hidden = !c || !!c.late; if (!left.hidden) left.textContent = t('{time} left for {prayer}', { time: remaining(c.to - new Date()), prayer: NAMES[c.key] });
 }
 prayer();
 setInterval(prayer, 30000);

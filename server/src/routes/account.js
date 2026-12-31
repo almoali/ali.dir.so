@@ -16,12 +16,13 @@ export function accountRoutes({ api, accounts, conversations, billing, family, s
   const began = (made) => { usage.add('sign_ins'); if (made) usage.add('accounts_created'); };
 
   // ---- Signing in
-  api.post('/account/code', limiter(HOUR, 6, 'Too many codes were requested. Please try again in an hour.'), body, async (req, res) => {
+  // Each email address gets one code a minute and ten a day (accounts.js). This is for the internet address, which a family, a school or a mosque often shares.
+  api.post('/account/code', limiter(HOUR, 20, 'Too many codes were requested. Please try again in an hour.'), body, async (req, res) => {
     const b = req.body ?? {}; try { await accounts.sendCode(b.email, { why: ['create', 'reset'].includes(b.why) ? b.why : 'in', lang: lang(b) }); } catch (e) { if (e instanceof PublicError) throw e; log({ error: 'code', status: e?.status }); note('mail', 'a code could not be sent'); throw unavailable('The code could not be sent just now. Please try again later.'); }
     res.json({ ok: true });
   });
   // With a code: sign in, open an account, or set a new password. With a link: set a new password. Otherwise a password.
-  api.post('/account/session', limiter(15 * 60_000, 15, 'Too many attempts. Please wait a few minutes.'), body, async (req, res) => {
+  api.post('/account/session', limiter(15 * 60_000, 30, 'Too many attempts. Please wait a few minutes.'), body, async (req, res) => {
     const b = req.body ?? {};
     try {
       if (b.link !== undefined) { const t = await accounts.resetWithLink(b.link, b.password, { device: device(req) }); began(false); res.json({ token: t }); return; }
