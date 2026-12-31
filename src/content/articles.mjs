@@ -327,6 +327,70 @@ Fasting is also about conduct: guarding the tongue and temper is part of it. [[h
 > differ: Scholars differ on some modern matters such as inhalers, injections and drops. If you need medication, ask a scholar who understands the medical question, and never stop treatment without speaking to your doctor.`,
   },
 
+  // ───────────────────────────── Night prayer and the last ten nights
+  {
+    id: 'qiyam', page: 'ramadan', title: 'What is the night prayer?',
+    summary: 'Qiyam al-layl is any voluntary prayer between Isha and Fajr. Tahajjud usually means the part you wake up for.',
+    body: `
+The Prophet ﷺ called it the best prayer after the obligatory ones. [[h:11261]] The Quran praises those who leave their beds to call on their Lord.
+
+{{q:32:16}}
+
+**How to pray it:** in twos. Say the salam after every two rak'ahs, and finish the night with one that makes the total odd. [[h:11259]] There is no fixed number that everyone must pray.
+
+**When:** any time from after Isha until Fajr. The last third of the night has a special place. [[h:10412]]
+
+**Tahajjud** is mentioned by name in the Quran, as extra worship for the Prophet ﷺ. [[q:17:79]] If you are not sure you will wake up, pray before you sleep.
+
+Begin with two short rak'ahs. A little that you can repeat is better than one long night that you never try again.`,
+  },
+  {
+    id: 'taraweeh', page: 'ramadan', title: 'What is taraweeh?',
+    summary: 'Taraweeh is the night prayer of Ramadan, usually prayed together after Isha.',
+    body: `
+Taraweeh is a recommended prayer and not an obligation. The Prophet ﷺ led his Companions in it on some nights of Ramadan and then stayed at home. [[h:11264]] Later, in the time of Umar, people were gathered behind one reciter in the mosque, and Muslims have continued to pray it together.
+
+You can pray it in the mosque or at home, alone or with your family. You may read from a copy of the Quran if you have not memorised much, though this is not done in the Hanafi school.
+
+> differ: **How many rak'ahs?** A'ishah said that the Prophet ﷺ did not pray more than eleven at night, in Ramadan or outside it. [[h:11268]] Asked about the night prayer, he also said "two by two" without naming a limit. [[h:11259]] The Hanafi, Shafi'i and Hanbali schools prefer twenty rak'ahs, followed by witr. Many people pray eight. Both are established practices, so pray with your imam and do not make it a cause of argument.`,
+  },
+  {
+    id: 'witr', page: 'ramadan', title: 'How do I pray witr?',
+    summary: 'Witr is an odd number of rak’ahs that closes the night prayer.',
+    body: `
+*Witr* means odd. The Prophet ﷺ told us to make it the last prayer of the night [[h:11259]] and to pray it before morning. [[h:3655]] It can be one, three, five or seven rak'ahs. [[h:11262]]
+
+If you have prayed witr and then wake up later, you can still pray more in twos. You do not repeat the witr, because there are not two witrs in one night. [[h:11272]]
+
+> differ: In the Hanafi school witr is *wajib*, a duty just below the obligatory prayers, and is prayed as three rak'ahs with one salam. The other schools consider it a strongly emphasised sunnah, as Ali said. [[h:11263]] They also differ on when to say the *qunut* dua: all year, only in the second half of Ramadan, or before or after bowing.`,
+  },
+  {
+    id: 'last-ten', page: 'ramadan', title: 'What are the last ten nights?',
+    summary: 'The nights from the twenty-first of Ramadan to its end, when the Prophet ﷺ increased his worship.',
+    body: `
+A'ishah said that he worked harder in these nights than at any other time. [[h:3755]] He also spent them in the mosque in *i'tikaf*, a retreat for worship. [[h:4495]]
+
+The night comes before the day in the Islamic calendar, so the twenty-first night begins at sunset on the twentieth.
+
+Simple ways to fill them: pray some rak'ahs, read Quran, make dua, give a little each night, and wake your family gently. If you work or care for children, choose one quiet half hour.
+
+> differ: Scholars differ on the shortest i'tikaf, and on whether it is valid outside a mosque. Most say that it must be in a mosque. Ask your local imam before you plan it.`,
+  },
+  {
+    id: 'laylat-al-qadr', page: 'ramadan', title: 'What is Laylat al-Qadr?',
+    summary: 'The Night of Decree, on which the Quran was sent down. It is better than a thousand months.',
+    body: `
+{{q:97:1}}
+{{q:97:2}}
+{{q:97:3}}
+{{q:97:4}}
+{{q:97:5}}
+
+We are told to look for it in the odd nights of the last ten. [[h:4540]] The Prophet ﷺ was told its date and then made to forget it. [[h:4459]] Whoever prays on that night with faith and hope is promised forgiveness. [[h:4202]]
+
+> differ: Many Muslims expect it on the twenty-seventh night, following the view of some Companions. Others say that it moves from year to year. No one can say for certain, so do not rely on one night alone.`,
+  },
+
   // ───────────────────────────── The Ka'aba
   {
     id: 'kaaba', page: 'theka3ba', anchor: 'about', title: "What is the Ka'aba?",

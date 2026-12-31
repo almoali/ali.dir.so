@@ -961,3 +961,67 @@ pre { white-space: pre-wrap; font: inherit; font-size: .93rem; background: var(-
 .practise .field { margin-bottom: 1.1rem; }
 @media (max-width: 900px) { .hifz-grid, .quick-row { grid-template-columns: 1fr; } .quick-row { gap: .6rem; } .form-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .figures { grid-template-columns: 1fr 1fr; } .figures > div { padding: .8rem .6rem .8rem 0; } .juz-stars { grid-template-columns: repeat(6, 1fr); } .form-grid { grid-template-columns: 1fr; gap: .4rem; } .day-pick { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; } .day-pick span { min-width: 0; padding: 0; } .mushaf-nav .btn-primary { order: -1; width: 100%; } .mushaf-nav .btn-quiet { flex: 1; padding-inline: .8rem; } .hifz-list li { flex-wrap: wrap; } .hifz-list li > span { flex-basis: 60%; } }
+
+/* 15 Ramadan and fasting -------------------------------------------------- */
+.ram-now { display: grid; grid-template-columns: 1fr auto; gap: 1.2rem 2.5rem; align-items: center; padding: clamp(1.4rem, 4vw, 2.6rem); border-radius: var(--r-lg); background: var(--deep) url(/assets/img/lattice-dark.svg); color: #cfe2d8; }
+.ram-now h2 { font-variant-numeric: lining-nums; color: #fff; font-size: clamp(2.1rem, 6vw, 3.4rem); margin: .1rem 0 .35rem; }
+.ram-now a:not(.btn) { color: #f0ca7e; }
+.ram-times { display: grid; grid-template-columns: auto auto; gap: .5rem 2.4rem; }
+.ram-times strong { display: block; font: 700 clamp(1.9rem, 5vw, 2.7rem)/1.15 var(--display); color: #fff; font-variant-numeric: lining-nums tabular-nums; }
+.ram-times span { font-size: .92rem; }
+.ram-count { grid-column: 1 / -1; color: #f0ca7e; font-size: 1.1rem; }
+.ram-place, .ram-now .btn-row { grid-column: 1 / -1; font-size: .95rem; }
+.ram-place { padding-top: 1rem; border-top: 1px solid rgb(240 253 244 / .16); }
+.ram-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 1.4rem; margin: 1.4rem 0; align-items: start; }
+.ram-side { display: grid; gap: 1.4rem; }
+.ram-side .card p + p { margin-top: 1rem; }
+.ram-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: .45rem; margin-top: 1rem; }
+.ram-days button { position: relative; width: 100%; min-height: 60px; border: 1px solid var(--line-strong); border-radius: 12px; line-height: 1.25; }
+.ram-days button:not(:disabled):hover { border-color: var(--leaf); background: var(--mint); }
+.ram-days b { display: block; font-weight: 600; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.ram-days span { font-size: .78rem; color: var(--muted); }
+.ram-days button:disabled { border-style: dashed; color: var(--muted); }
+.ram-days .is-fast { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+.ram-days .is-fast:not(:disabled):hover { background: #066350; }
+.ram-days .is-fast span { color: #d8ecdf; }
+.ram-days .is-missed { background: var(--sunk); border-color: var(--muted); }
+.ram-days .is-today { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--metal); }
+.ram-days .has-note::after, .key-note { content: ''; width: 7px; height: 7px; rotate: 45deg; background: var(--bronze); }
+.ram-days .has-note::after { position: absolute; top: 7px; right: 7px; }
+.ram-days .is-fast.has-note::after { background: #f0ca7e; }
+.key-missed { width: 13px; height: 13px; border-radius: 4px; background: var(--sunk); border: 1px solid var(--muted); margin-left: .6rem; }
+.key-note { margin: 0 .2rem 0 .7rem; }
+.ram-fig { grid-template-columns: 1fr 1fr; border: 0; }
+.ram-fig > div { padding-bottom: 0; }
+.field-line select { min-height: 46px; max-width: 60%; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); padding: 0 .7rem; }
+.hijri-shift { flex-wrap: wrap; }
+.hijri-shift select { max-width: 100%; }
+.fast-card .hijri-shift { margin-top: .8rem; }
+.key-fast.is-solid { background: var(--emerald); border-color: var(--emerald); }
+.ram-night .prose { max-width: 760px; }
+.vol-list li { display: grid; grid-template-columns: 1fr 170px; gap: 1.5rem; padding: 1.2rem 0; border-top: 1px solid var(--line); }
+.vol-list h3 { margin-bottom: .25rem; }
+.vol-next { color: var(--muted); text-align: right; }
+.vol-next b { display: block; font: 700 1.2rem/1.4 var(--display); color: var(--gold-text); }
+.fast-sheet .choice-row { margin: .8rem 0 1rem; }
+.fast-sheet .choices { margin: 0; }
+@media (max-width: 900px) { .ram-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .ram-now { grid-template-columns: 1fr; } .ram-days { grid-template-columns: repeat(5, 1fr); } .vol-list li { grid-template-columns: 1fr; gap: .4rem; } .vol-next { text-align: left; display: flex; gap: .7rem; align-items: baseline; } }
+
+/* 16 Prayer settings and reminders ---------------------------------------- */
+.day-method { margin-top: .8rem; padding-top: .9rem; border-top: 1px solid rgb(240 253 244 / .16); font-size: .95rem; color: #cfe2d8; }
+.day-method button { color: #f0ca7e; min-height: 32px; }
+.adjust { margin-top: 1.4rem; }
+.adjust legend, .remind legend { font-weight: 600; padding: 0; }
+.adjust-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: .7rem; margin: .8rem 0; }
+.remind h3:not(:first-child) { margin-top: 1.8rem; }
+.remind .choices { margin: 1.1rem 0; }
+.remind .field-line { max-width: 26rem; }
+.remind-row { display: flex; align-items: center; gap: .7rem; max-width: 26rem; padding: .3rem 0; }
+.remind-row .check { flex: 1; }
+.remind-row input[type='time'], .remind-row input[type='text'] { min-height: 46px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: inherit; padding: 0 .7rem; }
+.remind-row input[type='text'] { flex: 1; min-width: 0; }
+.remind-row:has(input[type='text']) .check { flex: none; }
+.qibla .fold ul { padding-left: 1.2rem; list-style: disc; }
+.qibla .fold li { margin: .35rem 0; }
+@media (max-width: 640px) { .adjust-row { grid-template-columns: repeat(3, 1fr); } }

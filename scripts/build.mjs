@@ -12,6 +12,8 @@ import * as A from '../src/pages/articles.mjs';
 import { quranIndex, surahPage, pages as mushafPages } from '../src/pages/quran.mjs';
 import { planPage, mushafPage, memorisePage, juzPages } from '../src/pages/journey-quran.mjs';
 import { hadithPage, duasPage, quizPage } from '../src/pages/library.mjs';
+import { ramadanPage } from '../src/pages/ramadan.mjs';
+import { lessons } from '../src/content/ramadan.mjs';
 import { prayerPage, calendarPage, learnPage, journeyPage } from '../src/pages/daily.mjs';
 import * as I from '../src/pages/info.mjs';
 import { tile } from '../src/pattern.mjs';
@@ -29,7 +31,7 @@ const emit = (path, content) => files.set(path, content);
 const json = (path, value) => emit(path, `${JSON.stringify(value)}\n`);
 
 // ── Pages
-const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(), planPage(), mushafPage(), memorisePage(),
+const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(), ramadanPage(), planPage(), mushafPage(), memorisePage(),
   I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
 for (const p of pages) emit(p.file ?? `${p.path.slice(1)}.html`, page(p));
 
@@ -71,6 +73,7 @@ json('assets/data/pages.json', [
 const quizRef = (r) => ({ label: r[0] === 'q' ? R.quranLabel(r.slice(2)) : R.hadithLabel(r.slice(2)), url: r[0] === 'q' ? R.quranUrl(r.slice(2)) : `/hadith?id=${R.hadith(r.slice(2)).id}` });
 json('assets/data/quiz.json', quiz.map((q, i) => ({ id: i, level: q.level, topic: q.topic, q: q.q, options: q.options, why: q.why, refs: q.refs.map(quizRef) })));
 json('assets/data/learn.json', days.map((d) => d.title));
+json('assets/data/ramadan.json', lessons.map((l) => l.title));
 
 // The browser searches with the same code as the server.
 for (const f of ['text', 'concepts', 'search']) emit(`assets/js/lib/${f}.js`, `// Copied from server/src/lib/${f}.js by scripts/build.mjs. Edit the original.\n${readFileSync(join(ROOT, `server/src/lib/${f}.js`), 'utf8')}`);
@@ -91,7 +94,7 @@ emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http
 emit('robots.txt', `User-agent: *\nAllow: /\nDisallow: /journey\nDisallow: /search\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // ── Service worker: its version changes whenever a cached asset changes
-const shell = ['/', '/aboutquran', '/prayer', '/duas', '/journey', '/learn', '/mushaf', '/plan', '/404.html', '/assets/css/site.css', '/assets/js/theme.js', '/assets/js/site.js', '/assets/js/store.js', ...['ui', 'i18n', 'hijri', 'ics', 'mushaf', 'mushaf-data', 'plan', 'plan-core'].map((f) => `/assets/js/${f}.js`), '/assets/img/icons.svg', '/assets/img/emblem-96.webp', '/assets/fonts/inter-latin.woff2', '/assets/fonts/playfair-latin.woff2', '/assets/fonts/amiri-quran.woff2'];
+const shell = ['/', '/aboutquran', '/prayer', '/duas', '/journey', '/learn', '/mushaf', '/plan', '/ramadan', '/404.html', '/assets/css/site.css', '/assets/js/theme.js', '/assets/js/site.js', '/assets/js/store.js', ...['ui', 'i18n', 'hijri', 'ics', 'mushaf', 'mushaf-data', 'plan', 'plan-core'].map((f) => `/assets/js/${f}.js`), '/assets/img/icons.svg', '/assets/img/emblem-96.webp', '/assets/fonts/inter-latin.woff2', '/assets/fonts/playfair-latin.woff2', '/assets/fonts/amiri-quran.woff2'];
 const hash = createHash('sha256');
 for (const dir of ['assets/css', 'assets/js', 'assets/vendor']) for (const f of readdirSync(join(ROOT, dir)).filter((x) => /\.(css|js)$/.test(x)).sort()) hash.update(readFileSync(join(ROOT, dir, f)));
 for (const [p, c] of [...files].sort()) if (p.endsWith('.html')) hash.update(c);

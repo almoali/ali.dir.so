@@ -40,3 +40,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.match(e.request).then((hit) => hit ?? fetch(e.request).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return res; })));
   }
 });
+// A prayer alert opens the prayer page.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((all) => all.find((c) => new URL(c.url).pathname.endsWith('/prayer'))?.focus() ?? self.clients.openWindow('/prayer')));
+});

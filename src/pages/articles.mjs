@@ -9,11 +9,11 @@ const askLink = (q) => `<a class="text-link" href="/guide?q=${encodeURIComponent
 
 const report = '<a href="/contact?topic=correction">Report a mistake</a>';
 /** The page says it is reviewed only when every article on it carries a reviewer and a date. */
-const review = (list) => (list.every((a) => a.reviewedBy?.name && a.reviewedBy?.date)
+export const review = (list) => (list.every((a) => a.reviewedBy?.name && a.reviewedBy?.date)
   ? `<p class="review-note">${icon('check')}<span>Reviewed by ${[...new Map(list.map((a) => [a.reviewedBy.name, `${esc(a.reviewedBy.name)}${a.reviewedBy.role ? `, ${esc(a.reviewedBy.role)}` : ''} (${esc(a.reviewedBy.date)})`])).values()].join('; ')}. ${report}</span></p>`
   : `<p class="review-note">${icon('info')}<span>Written from the sources cited on this page. Not yet reviewed by a qualified scholar. ${report}</span></p>`);
 
-const section = (a, { level = 2, ask = true } = {}) => `<section class="article" id="${anchorOf(a)}" data-article="${a.id}">
+export const section = (a, { level = 2, ask = true } = {}) => `<section class="article" id="${anchorOf(a)}" data-article="${a.id}">
   <h${level}>${inline(a.title)}</h${level}>
   <p class="summary">${inline(a.summary)}</p>
   ${markdown(a.body)}

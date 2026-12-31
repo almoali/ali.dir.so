@@ -2,6 +2,7 @@ import * as store from './store.js';
 import { $, api, esc, icon, load, status, toast } from './ui.js';
 import { NAMES, PRAYERS } from './prayer-core.js';
 import { addDays, hijri } from './hijri.js';
+import { fastedIn } from './fasts.js';
 
 const week = () => Array.from({ length: 7 }, (_, i) => addDays(new Date(), i - 6));
 const meter = (el, pct) => $('.meter i', el)?.style.setProperty('--w', `${pct}%`);
@@ -21,8 +22,7 @@ async function paint() {
   const best = store.get('quiz', {}).best ?? {}; const levels = Object.entries(best);
   $('[data-j-quiz]').innerHTML = `${levels.length ? levels.map(([k, v]) => `<p>${esc(k[0].toUpperCase() + k.slice(1))}: best ${Number(v)} of 10</p>`).join('') : '<p class="help">No rounds yet.</p>'}<a class="text-link" href="/quiz">Open the quiz${icon('right')}</a>`;
 
-  const fasts = Object.keys(store.get('fasts', {})); const y = hijri(new Date())?.y;
-  const inYear = fasts.filter((k) => { const [a, b, c] = k.split('-').map(Number); return hijri(new Date(a, b - 1, c, 12))?.y === y; }).length;
+  const y = hijri(new Date())?.y; const inYear = fastedIn((h) => h?.y === y).length;
   $('[data-j-fast]').innerHTML = `<p class="stat"><b>${inYear}</b>logged this Hijri year</p><a class="text-link" href="/calendar">Open the calendar${icon('right')}</a>`;
 
   const today = store.dayKey(); const keys = days.map((d) => store.dayKey(d)); const list = store.get('intentions', []);

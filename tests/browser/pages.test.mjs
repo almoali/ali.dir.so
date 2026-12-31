@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { chromium, open, site, LONDON } from './setup.mjs';
 
 const AXE = readFileSync(new URL('../../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
-export const PATHS = ['/', '/aboutislam', '/thepillars', '/aboutquran', '/surahs/1', '/surahs/36', '/hadith', '/hadith?q=patience', '/hadith?id=5866', '/duas', '/fiqh', '/seerah', '/theka3ba', '/prayer', '/calendar', '/learn', '/journey', '/plan', '/mushaf?p=602', '/memorise', '/quiz', '/guide', '/search?q=charity', '/contact', '/about', '/privacy', '/terms', '/404'];
+export const PATHS = ['/', '/aboutislam', '/thepillars', '/aboutquran', '/surahs/1', '/surahs/36', '/hadith', '/hadith?q=patience', '/hadith?id=5866', '/duas', '/fiqh', '/seerah', '/theka3ba', '/prayer', '/calendar', '/learn', '/journey', '/plan', '/ramadan', '/mushaf?p=602', '/memorise', '/quiz', '/guide', '/search?q=charity', '/contact', '/about', '/privacy', '/terms', '/404'];
 const SHARD = process.env.SHARD ? process.env.SHARD.split('/').map(Number) : [1, 1];
 const paths = process.env.ONLY ? process.env.ONLY.split(',') : PATHS.filter((_, i) => i % SHARD[1] === SHARD[0] - 1);
 let s; let b;

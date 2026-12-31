@@ -1,9 +1,11 @@
 import { icon, esc, inline, cite, source } from '../html.mjs';
 import { pageHead } from '../layout.mjs';
 import { days, weeks } from '../content/learn.mjs';
-import { events, hijriMonths, ramadanNotes } from '../content/calendar.mjs';
+import { events, hijriMonths } from '../content/calendar.mjs';
+import { hijriShift } from './ramadan.mjs';
 import { star, rosette } from '../pattern.mjs';
 
+const ADJ = [['fajr', 'Fajr'], ['sunrise', 'Sunrise'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 export function prayerPage() {
   return { path: '/prayer', title: 'Prayer times and qibla', description: 'Accurate prayer times for your location, a monthly timetable with calendar reminders, a prayer tracker and the qibla direction. Your location stays on your device.',
     body: `${pageHead({ title: 'Prayer times', lead: 'Calculated on your device for wherever you are. Your location is never sent to us.' })}
@@ -18,34 +20,43 @@ export function prayerPage() {
       <svg class="sun-arc" viewBox="0 0 640 210" role="img" aria-label="The sun's path today with the prayer times marked" data-arc></svg>
       <ol class="times-list" data-times-list></ol>
       <p class="day-foot" data-tracked role="status"></p>
+      <p class="day-method"><span data-day-method></span> <button type="button" class="text-link" data-open-settings>Change</button></p>
     </section>
-    <details class="fold"><summary>${icon('settings')}Calculation settings</summary><div class="settings-grid">
+    <details class="fold" data-settings-fold><summary>${icon('settings')}Calculation settings</summary><div><div class="settings-grid">
       <div class="field"><label for="method">Method</label><select id="method" data-method></select><p class="help">Choose the one your local mosque uses. Fajr and Isha can differ by many minutes.</p></div>
       <div class="field"><label for="madhab">Asr</label><select id="madhab" data-madhab><option value="shafi">Shadow equals length (Shafi’i, Maliki, Hanbali)</option><option value="hanafi">Shadow is twice the length (Hanafi)</option></select></div>
-    </div></details>
-    <details class="fold" data-month-fold><summary>${icon('calendar')}Monthly timetable and reminders</summary><div>
-      <p>Add the next 30 days to your phone or computer calendar, with an alert at each prayer. This works even when this website is closed.</p>
-      <p><button type="button" class="btn btn-primary" data-ics>${icon('bell')}Download calendar file</button></p>
+    </div><fieldset class="adjust"><legend>Match your mosque</legend><p class="help">Add or take away minutes if your mosque’s timetable is a little different. Use a minus sign for earlier.</p><div class="adjust-row">${ADJ.map(([k, n]) => `<div class="field"><label for="adj-${k}">${n}</label><input id="adj-${k}" type="number" min="-60" max="60" step="1" value="0" inputmode="numeric" data-adj="${k}"></div>`).join('')}</div><button type="button" class="btn btn-quiet" data-adj-reset hidden>${icon('refresh')}Remove my changes</button></fieldset></div></details>
+    <details class="fold" id="reminders" data-remind-fold><summary>${icon('bell')}Reminders</summary><div class="remind"><form data-remind novalidate>
+      <h3>In your own calendar</h3><p>The most dependable choice. Your phone or computer gives the alert, even when this website is closed. Prayer times are added for the next 30 days, so add the file again each month.</p>
+      <fieldset class="choices"><legend>Prayers</legend><div class="choice-row">${ADJ.filter(([k]) => k !== 'sunrise').map(([k, n]) => `<label class="choice"><input type="checkbox" name="rp" value="${k}"><span>${n}</span></label>`).join('')}</div></fieldset>
+      <div class="field-line"><label for="r-before">Alert me</label><select id="r-before" data-r-before><option value="0">at the time</option>${[5, 10, 15, 20, 30].map((n) => `<option value="${n}">${n} minutes before</option>`).join('')}</select></div>
+      <fieldset class="choices"><legend>Every day</legend>${[['quran', 'Quran reading', '20:00'], ['morning', 'Morning adhkar', '07:00'], ['evening', 'Evening adhkar', '17:30']].map(([k, n, at]) => `<div class="remind-row"><label class="check"><input type="checkbox" data-rd="${k}"><span>${n}</span></label><label class="sr" for="rt-${k}">Time for ${n}</label><input type="time" id="rt-${k}" value="${at}" data-rt="${k}"></div>`).join('')}
+        <div class="remind-row"><label class="check"><input type="checkbox" data-rd="own"><span class="sr">My own reminder</span></label><label class="sr" for="r-own">Text of my own reminder</label><input type="text" id="r-own" maxlength="80" placeholder="My own reminder" data-r-own><label class="sr" for="rt-own">Time for my own reminder</label><input type="time" id="rt-own" value="21:00" data-rt="own"></div></fieldset>
+      <p><button class="btn btn-primary" data-ics>${icon('calendar')}Add to my calendar</button></p><p class="form-msg" data-remind-msg role="status"></p></form>
+      <h3>While this page is open</h3><label class="check"><input type="checkbox" data-tab-alert><span>Show an alert at each prayer I chose above</span></label><label class="check"><input type="checkbox" data-tab-tone><span>Play a soft tone with it</span></label><p class="form-msg" data-tab-msg role="status"></p>
+      <p class="help">A website cannot wake your device. These alerts stop when you close this page, and may be late when the screen is off. Rely on your calendar, or on your mosque.</p></div></details>
+    <details class="fold" data-month-fold><summary>${icon('calendar')}Monthly timetable</summary><div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Monthly timetable"><table data-month></table></div></div></details>
     <p class="data-credit">Times are calculated with the open-source Adhan library and may differ by a few minutes from your mosque. Follow your mosque’s timetable where there is one. City list: <a href="https://www.geonames.org" rel="noopener external">GeoNames</a>, CC BY 4.0. ${icon('info')} <a href="/fiqh#prayer-times">How each time is defined</a></p>
   </div>
   <section class="qibla" id="qibla" aria-labelledby="qibla-h"><div class="qibla-dial" data-dial><svg viewBox="-150 -150 300 300" aria-hidden="true"><g data-rose><circle r="140"/><circle r="104"/><path class="q-ros" d="${rosette(70)}"/>${Array.from({ length: 72 }, (_, i) => `<path class="q-tick" transform="rotate(${i * 5})" d="M0 -140V${i % 18 === 0 ? -122 : i % 6 === 0 ? -128 : -134}"/>`).join('')}<text y="-108" class="q-n">N</text><text x="112" y="5">E</text><text y="118">S</text><text x="-112" y="5">W</text><g data-needle class="q-needle"><path d="M0 -136L11 -98H-11Z"/><path d="M0 -98V-76"/></g></g></svg></div>
-    <div><h2 id="qibla-h">Qibla direction</h2><p data-qibla-text>Set your location to see the direction of the Ka’aba.</p><p><button type="button" class="btn btn-quiet" data-compass hidden>${icon('compass')}Turn on the compass</button></p><p class="help" data-compass-msg role="status">Phone compasses can be wrong near metal or magnets. Check against a landmark or your mosque.</p></div></section>
+    <div><h2 id="qibla-h">Qibla direction</h2><p data-qibla-text>Set your location to see the direction of the Ka’aba.</p><p><button type="button" class="btn btn-quiet" data-compass hidden>${icon('compass')}Turn on the compass</button></p><p class="help" data-compass-msg role="status">Phone compasses can be wrong near metal or magnets. Check against a landmark or your mosque.</p>
+      <details class="fold"><summary>${icon('info')}Getting a good reading</summary><div><ul><li>Hold the phone flat, away from metal, magnets, cars and magnetic cases.</li><li>If the arrow drifts, move the phone slowly in a figure of eight a few times.</li><li>A compass points to magnetic north. In most places this is within a few degrees of true north, but the gap can be larger.</li><li>No compass? Find the direction in degrees on a map, or look at which way your local mosque faces.</li></ul></div></details></div></section>
 </div>`, scripts: ['prayer'] };
 }
 
 export function calendarPage() {
-  return { path: '/calendar', title: 'Islamic calendar and Ramadan companion', description: 'Today’s Hijri date, a month view, important days in Islam with sources, a fasting tracker and a Ramadan companion.',
+  return { path: '/calendar', title: 'Islamic calendar', description: 'Today’s Hijri date, a month view, important days in Islam with sources, and a private fasting tracker.',
     body: `${pageHead({ title: 'Islamic calendar', lead: 'Hijri dates, the days that matter, and a quiet place to keep track of your fasts.' })}
 <div class="wrap" data-calendar>
   <div class="cal-grid"><section class="cal-card" aria-labelledby="cal-title"><div class="cal-top"><button class="icon-btn" type="button" data-cal-prev aria-label="Previous month">${icon('left')}</button><div><h2 id="cal-title" data-cal-title aria-live="polite">This month</h2><p data-cal-sub></p></div><button class="icon-btn" type="button" data-cal-next aria-label="Next month">${icon('right')}</button></div>
     <table class="cal" data-cal><caption class="sr">Hijri month</caption></table>
     <p class="cal-key"><span class="key-fast"></span>Fast you logged<span class="key-event"></span>Notable day</p></section>
-  <section class="fast-card" aria-labelledby="fast-h"><h2 id="fast-h">Fasting tracker</h2><p>Choose a day in the calendar to log a fast. It is saved on this device only.</p><div class="fast-stats" data-fast-stats></div><p class="form-msg" data-fast-msg role="status"></p>
+  <section class="fast-card" aria-labelledby="fast-h"><h2 id="fast-h">Fasting tracker</h2><p>Choose a day in the calendar to log a fast. It is saved on this device only.</p>${hijriShift}<div class="fast-stats" data-fast-stats></div><p class="form-msg" data-fast-msg role="status"></p>
     <h3>Upcoming</h3><ul class="upcoming" data-upcoming></ul></section></div>
   <p class="review-note">${icon('info')}<span>Dates follow the Umm al-Qura calendar. Local moon sighting can move them by a day or two, so follow your community for Ramadan and Eid.</span></p>
   <section class="section-tight" aria-labelledby="days-h"><h2 id="days-h" class="section-title">Days to know</h2><ul class="event-list">${events.map((e) => `<li><p class="ev-date"><b>${e.d}</b>${esc(hijriMonths[e.m - 1][0])}</p><div><h3>${esc(e.title)}</h3><p>${inline(e.text)}${e.ref ? ` ${cite(e.ref)}` : ''}</p></div></li>`).join('')}</ul></section>
-  <section class="ramadan" id="ramadan" aria-labelledby="ram-h"><h2 id="ram-h">Ramadan companion</h2><p data-ramadan-count>Ramadan is the ninth month of the Hijri year.</p><div class="ram-cols">${ramadanNotes.map((n) => `<div><h3>${n.title}</h3><ul>${n.items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul></div>`).join('')}</div><p><a class="text-link" href="/fiqh#fasting">What breaks the fast?${icon('right')}</a> <a class="text-link" href="/prayer">Fajr and Maghrib today${icon('right')}</a></p></section>
+  <section class="ramadan" id="ramadan" aria-labelledby="ram-h"><h2 id="ram-h">Ramadan companion</h2><p data-ramadan-count>Ramadan is the ninth month of the Hijri year.</p><p>Suhur and iftar times, a private record of your fasts, a Quran plan and a lesson for each day.</p><p><a class="btn btn-gold" href="/ramadan">Open the Ramadan companion${icon('right')}</a></p></section>
   <script type="application/json" data-events>${JSON.stringify(events.map(({ m, d, title, fast }) => ({ m, d, title, fast: !!fast })))}</script>
 </div>`, scripts: ['calendar'] };
 }

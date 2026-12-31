@@ -18,7 +18,7 @@ export const update = (key, fallback, fn) => set(key, fn(structuredClone(data[ke
 export const onChange = (f) => listeners.add(f);
 export const dump = () => structuredClone(data);
 
-const SYNCED = ['reading', 'bookmarks', 'reader', 'prayers', 'fasts', 'intentions', 'learn', 'quiz', 'plan', 'khatm', 'hifz', 'mushaf'];
+const SYNCED = ['reading', 'bookmarks', 'reader', 'prayers', 'fasts', 'intentions', 'learn', 'quiz', 'plan', 'khatm', 'hifz', 'mushaf', 'lessons', 'hijriShift'];
 /** The parts that an account may sync. Location and Guide conversations never leave the device this way. */
 export const syncable = () => Object.fromEntries(SYNCED.filter((k) => data[k] !== undefined).map((k) => [k, data[k]]));
 
@@ -36,14 +36,14 @@ export function restore(copy) {
 export function merge(remote) {
   if (!isObj(remote)) return;
   read();
-  for (const k of ['prayers', 'fasts', 'learn']) if (isObj(remote[k])) { data[k] ??= {}; for (const [d, v] of Object.entries(remote[k])) data[k][d] = isObj(v) && isObj(data[k][d]) ? { ...v, ...data[k][d] } : data[k][d] ?? v; }
+  for (const k of ['prayers', 'fasts', 'learn', 'lessons']) if (isObj(remote[k])) { data[k] ??= {}; for (const [d, v] of Object.entries(remote[k])) data[k][d] = isObj(v) && isObj(data[k][d]) ? { ...v, ...data[k][d] } : data[k][d] ?? v; }
   for (const k of ['bookmarks']) if (Array.isArray(remote[k])) data[k] = [...new Set([...(data[k] ?? []), ...remote[k]])];
   if (Array.isArray(remote.intentions)) { const mine = data.intentions ?? []; data.intentions = [...mine, ...remote.intentions.filter((r) => !mine.some((m) => m.id === r.id))]; }
   if (isObj(remote.plan) && (remote.plan.updated ?? 0) > (data.plan?.updated ?? 0)) data.plan = remote.plan;
   if (Array.isArray(remote.khatm)) { const seen = new Set((data.khatm ?? []).map((x) => x.end)); data.khatm = [...(data.khatm ?? []), ...remote.khatm.filter((x) => !seen.has(x.end))]; }
   // The same passage revised on two devices keeps the record with more history.
   if (Array.isArray(remote.hifz?.items)) { const m = new Map((data.hifz?.items ?? []).map((i) => [i.id, i])); for (const r of remote.hifz.items) if (!m.has(r.id) || r.log.length > m.get(r.id).log.length) m.set(r.id, r); data.hifz = { ...remote.hifz, ...data.hifz, items: [...m.values()] }; }
-  for (const k of ['reading', 'quiz', 'reader', 'mushaf']) data[k] ??= remote[k];
+  for (const k of ['reading', 'quiz', 'reader', 'mushaf', 'hijriShift']) data[k] ??= remote[k];
   save();
 }
 export function wipe() { try { localStorage.removeItem(KEY); sessionStorage.clear(); } catch { /* nothing stored */ } data = {}; listeners.forEach((f) => f()); }

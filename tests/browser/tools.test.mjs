@@ -51,7 +51,7 @@ test('prayer times: choose a city, log a prayer, see a month and export reminder
   const asr = t[3]; await page.locator('details', { has: page.locator('[data-madhab]') }).locator('summary').click(); await page.selectOption('[data-madhab]', 'hanafi'); assert.ok((await page.locator('[data-times-list] time').nth(3).textContent()) > asr, 'Hanafi Asr is later');
   const log = page.locator('[data-p]:visible').first(); if (await log.count()) { await log.click(); assert.match(await page.locator('[data-tracked]').textContent(), /1 of 5/); }
   await page.locator('[data-month-fold] summary').click(); await page.waitForSelector('[data-month] tbody tr'); assert.equal(await page.locator('[data-month] tbody tr').count(), 30);
-  const [file] = await Promise.all([page.waitForEvent('download'), page.click('[data-ics]')]); const ics = readFileSync(await file.path(), 'utf8'); assert.equal((ics.match(/BEGIN:VEVENT/g) ?? []).length, 150); assert.match(ics, /BEGIN:VALARM/); await done(page);
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('[data-remind-fold] summary').click().then(() => page.click('[data-ics]'))]); const ics = readFileSync(await file.path(), 'utf8'); assert.equal((ics.match(/BEGIN:VEVENT/g) ?? []).length, 150); assert.match(ics, /BEGIN:VALARM/); await done(page);
 });
 test('prayer times: a refused location is explained, a given one is used', async () => {
   let page = await open(b, s.url, { path: '/prayer' }); await page.click('[data-geo]'); await page.waitForFunction(() => /could not get your location/.test(document.querySelector('[data-loc-msg]').textContent)); await done(page);

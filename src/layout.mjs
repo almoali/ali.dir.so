@@ -20,7 +20,8 @@ const NAV = [
   { label: 'Daily', items: [
     ['/prayer', 'Prayer times and qibla', 'Calculated on your device'],
     ['/duas', 'Duas and adhkar', 'With Arabic, meaning and source'],
-    ['/calendar', 'Islamic calendar', 'Hijri dates and the Ramadan companion'],
+    ['/calendar', 'Islamic calendar', 'Hijri dates and the days that matter'],
+    ['/ramadan', 'Ramadan companion', 'Suhur, iftar, fasts and daily lessons'],
     ['/journey', 'My journey', 'Your progress, prayers and intentions'],
   ] },
 ];
@@ -70,7 +71,7 @@ function footer() {
     <div class="foot-top">
       <div class="foot-brand">${brand()}<p>Learn Islam from the Quran and graded hadith, with every source one tap away.</p></div>
       ${col('Learn', [['/learn', '30-day introduction'], ['/aboutislam', 'About Islam'], ['/thepillars', 'The Pillars'], ['/fiqh', 'Fiqh basics'], ['/seerah', 'The Seerah'], ['/theka3ba', 'The Ka’aba'], ['/quiz', 'Quiz']])}
-      ${col('Read and practise', [['/aboutquran', 'Quran'], ['/hadith', 'Hadith'], ['/duas', 'Duas and adhkar'], ['/prayer', 'Prayer times and qibla'], ['/calendar', 'Islamic calendar'], ['/journey', 'My journey']])}
+      ${col('Read and practise', [['/aboutquran', 'Quran'], ['/hadith', 'Hadith'], ['/duas', 'Duas and adhkar'], ['/prayer', 'Prayer times and qibla'], ['/calendar', 'Islamic calendar'], ['/ramadan', 'Ramadan companion'], ['/journey', 'My journey']])}
       ${col('A.D.S Islam', [['/about', 'About us'], ['/guide', 'A.D.S Guide'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']])}
     </div>
     <div class="foot-base">
