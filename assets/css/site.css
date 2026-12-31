@@ -1687,6 +1687,8 @@ html[data-signed] .when-out, html:not([data-signed]) .when-in { display: none !i
 [data-app] { --safe: env(safe-area-inset-top, 0px); -webkit-touch-callout: default; }
 html:not([data-app]) .app-only, [data-app] .web-only, [data-app] a[href$='/plans'], [data-app] li:has(> a[href$='/plans']) { display: none !important; }
 [data-app='ios'] [data-android] { display: none; }
+/* Android's web view (seen in 124 and 133) mixed up the light and the dark pattern in one tile: a strip of the card lay over the heading. */
+[data-app='android'] .day-card { will-change: transform; }
 [data-app] .site-header { padding-top: var(--safe); }
 [data-app] body { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); -webkit-tap-highlight-color: transparent; }
 [data-app] #menu { padding-top: var(--safe); }
