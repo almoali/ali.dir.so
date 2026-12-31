@@ -78,7 +78,7 @@ The five words are those of the specification. "Tested" means automatic tests of
 
 Testing the real apps found faults that tests in Chrome could not show. All of them are corrected here:
 
-- **Pages stopped halfway in Safari and on iPhones.** 27 of the 42 Arabic pages were affected, and signing in inside the iPhone app. **The published website has this fault today** on 14 of its 16 Arabic pages, in every browser on an iPhone and in Safari on a Mac. English pages are not affected.
+- **Pages stopped halfway in Safari and on iPhones.** 27 of the 42 Arabic pages were affected, and signing in inside the iPhone app. The published website had this fault on 14 of its 16 Arabic pages. **It was corrected there on 31 December 2026**, separately from the rest of this branch. All 16 were then opened on ali.dir.so in the engines of Safari and Chrome, and none stops any more.
 - **The iPhone gave every prayer alert at once** instead of at its time.
 - If Android closed the app while alerts were being set, some stayed after they were switched off.
 - The notice about a new version could disappear by itself.
