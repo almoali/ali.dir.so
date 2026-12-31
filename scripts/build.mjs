@@ -23,6 +23,7 @@ import { prayerPage, calendarPage, learnPage, journeyPage } from '../src/pages/d
 import { evidencePage, evidenceData, newMuslimPage, lifeMapPage, topics } from '../src/pages/explore.mjs';
 import * as I from '../src/pages/info.mjs';
 import { accountPage, adminPage, libraryPage, plansPage, registerPage, signInPage } from '../src/pages/account.mjs';
+import { lessonsPage } from '../src/pages/content.mjs';
 import { lessonCount } from '../src/content/foundations.mjs';
 import { stepCount } from '../src/content/new-muslim.mjs';
 import { tile } from '../src/pattern.mjs';
@@ -42,14 +43,14 @@ const json = (path, value) => emit(path, `${JSON.stringify(value)}\n`);
 
 // ── Pages
 const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(), ramadanPage(), pathsPage(), foundationsPage(), changePage(), evidencePage(), newMuslimPage(), lifeMapPage(), planPage(), mushafPage(), memorisePage(),
-  accountPage(), signInPage(), registerPage(), plansPage(), libraryPage(), adminPage(), I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
+  accountPage(), signInPage(), registerPage(), plansPage(), libraryPage(), adminPage(), lessonsPage(), I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
 const lost = new Map();
 for (const p of pages) {
   const html = page(p); emit(p.file ?? `${p.path.slice(1)}.html`, html.replace(/<!--\/?en-->/g, ''));
   if (AR.includes(p.path)) { const a = localize(html, p.path); emit(p.path === '/' ? 'ar/index.html' : `ar${p.path}.html`, a.html); for (const m of a.missing) lost.set(m, p.path); }
 }
 // What the scripts say in Arabic. The scripts named here belong to pages that are only in English so far.
-const ENGLISH_ONLY = ['ar', 'admin', 'evidence', 'foundations', 'hadith', 'kaaba', 'learn', 'new-muslim', 'paths', 'quiz', 'reader', 'search', 'surah-redirect'];
+const ENGLISH_ONLY = ['ar', 'admin', 'admin-content', 'admin-rules', 'evidence', 'foundations', 'hadith', 'kaaba', 'learn', 'new-muslim', 'paths', 'quiz', 'reader', 'search', 'surah-redirect'];
 {
   const text = readdirSync(join(ROOT, 'assets/js')).filter((f) => f.endsWith('.js') && !ENGLISH_ONLY.includes(f.slice(0, -3))).sort().map((f) => readFileSync(join(ROOT, 'assets/js', f), 'utf8')).join('\n');
   const d = appDictionary(text, [...goals.flatMap((g) => [g.title, ...g.steps, ...(g.link ? [g.link[1]] : [])]), ...events.map((e) => e.title)]);

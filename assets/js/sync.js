@@ -1,6 +1,6 @@
 // The signed-in session on this device, and keeping the account's copy of the progress up to date.
 import * as store from './store.js';
-import { api } from './ui.js';
+import { API, api } from './ui.js';
 
 const KEY = 'ads.session';
 export const session = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
@@ -15,8 +15,8 @@ async function run() {
     try {
       const { data, rev } = await api('/account/progress', { token: s.token });
       if (rev !== s.rev) store.merge(data); // Only when another device wrote. Otherwise things deleted here would come back.
-      const stamp = store.stamp(); const note = (o) => { if (session()?.token === s.token) keep({ ...session(), ...o }); }; // not after signing out in between
-      if (rev !== s.rev || stamp !== s.stamp) { const r = await api('/account/progress', { method: 'PUT', token: s.token, body: { data: store.syncable(), base: rev } }); note({ rev: r.rev, stamp, at: Date.now() }); } else note({ at: Date.now() });
+      const stamp = store.stamp(); const mine = store.outgoing(data); const note = (o) => { if (session()?.token === s.token) keep({ ...session(), ...o }); }; // not after signing out in between
+      if (mine) { const r = await api('/account/progress', { method: 'PUT', token: s.token, body: { data: mine, base: rev } }); note({ rev: r.rev, stamp, at: Date.now() }); } else note({ rev, stamp, at: Date.now() });
       return true;
     } catch (e) {
       if (e.code === 'changed' && turn < 3) continue; // another device saved in between: read again
@@ -25,10 +25,28 @@ async function run() {
     }
   }
 }
-/** Quietly, on every page while signed in: soon after a change, and when the last time was a while ago. */
+/** Quietly, on every page while signed in: soon after a change here, at once after a change on another device, and when
+ *  the page is opened again or the connection is back. Changes made without a connection wait here until then. */
 export function follow() {
-  let timer; const soon = (ms) => { clearTimeout(timer); timer = setTimeout(() => { const s = session(); if (s && (s.stamp !== store.stamp() || Date.now() - (s.at ?? 0) > 6e5)) sync().catch(() => { /* tried again after the next change */ }); }, ms); };
-  store.onChange(() => soon(4000)); soon(1500);
+  let timer; const quiet = () => { /* tried again after the next change, or when the connection is back */ };
+  const soon = (ms, asked = false) => { clearTimeout(timer); timer = setTimeout(() => { const s = session(); if (s && navigator.onLine !== false && (asked || s.stamp !== store.stamp() || Date.now() - (s.at ?? 0) > 6e5)) sync().catch(quiet); }, ms); };
+  store.onChange(() => soon(4000)); soon(1500); addEventListener('online', () => soon(500, true)); addEventListener('pageshow', (e) => { if (e.persisted) soon(300, true); });
+  listen((type) => { if (type === 'progress') soon(300, true); else dispatchEvent(new CustomEvent(`ads:${type}`)); }, () => soon(300, true));
   // The language chosen here is remembered in the account, for other devices and for emails.
   const s = session(); const lang = store.get('lang'); if (s && lang && lang !== s.lang) api('/account', { method: 'PUT', token: s.token, body: { lang } }).then(() => { const now = session(); if (now) keep({ ...now, lang }); }, () => { /* next time */ });
+}
+/** Keeps a line to the server open while the page can be seen, on which it says that something changed elsewhere. */
+function listen(heard, caughtUp) {
+  let line = null; let wait = 0; let timer; let missed = false;
+  const close = () => { clearTimeout(timer); line?.abort(); line = null; }; const later = () => { wait = Math.min(300_000, (wait || 2500) * 2); clearTimeout(timer); timer = setTimeout(open, wait * (0.8 + Math.random() * 0.4)); };
+  async function open() {
+    const s = session(); if (!s || line || document.hidden || navigator.onLine === false) return; const mine = new AbortController(); line = mine; let status = 0;
+    try {
+      const res = await fetch(`${API}/api/account/live`, { headers: { authorization: `Bearer ${s.token}` }, signal: mine.signal, cache: 'no-store' }); status = res.status; if (!res.ok || !res.body) throw new Error(String(status));
+      const text = res.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = '';
+      for (;;) { const { value, done } = await text.read(); if (done) break; const lines = (rest + value).split('\n'); rest = lines.pop(); for (const l of lines) if (l) { const { type } = JSON.parse(l); if (type !== 'hello') heard(type); else { wait = 0; if (missed) caughtUp(); missed = true; } } }
+    } catch { /* the line broke, or there is no server yet */ }
+    if (line !== mine) return; line = null; if (status !== 401) later();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) close(); else { wait = 0; open(); } }); addEventListener('online', () => { wait = 0; clearTimeout(timer); open(); }); addEventListener('pagehide', close); setTimeout(open, 1200);
 }

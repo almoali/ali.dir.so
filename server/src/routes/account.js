@@ -10,7 +10,8 @@ import { insights } from '../insights.js';
 const HOUR = 3_600_000;
 export function accountRoutes({ api, accounts, conversations, billing, family, support, oidc, usage, rules, trial, live, limiter, body, str, signedIn, token, siteOf, open, note, mailer, log }) {
   const device = (req) => deviceName(req.get('user-agent')); const lang = (b) => (b?.lang === 'ar' ? 'ar' : 'en');
-  const sync = limiter(60_000, 40, 'Please wait a moment before syncing again.'); const act = limiter(HOUR, 40, 'Too many attempts. Please wait a few minutes.');
+  // Counted for each account, because a family or a school often shares one address. The wider limit is for the address.
+  const wait = 'Please wait a moment before syncing again.'; const sync = [limiter(60_000, 600, wait), signedIn, limiter(60_000, 60, wait, { keyGenerator: (req) => `account:${req.user}` })]; const act = limiter(HOUR, 40, 'Too many attempts. Please wait a few minutes.');
   const adult = (b) => { if (b.adult !== true) throw new PublicError(400, 'adult_required', 'Please confirm that you are 18 or over.'); if (b.terms !== true) throw new PublicError(400, 'terms_required', 'Please agree to the Terms of Service and the Privacy Policy.'); if (!open().registration) throw unavailable('New accounts cannot be opened at the moment. You can still sign in.'); };
   const began = (made) => { usage.add('sign_ins'); if (made) usage.add('accounts_created'); };
 
@@ -53,21 +54,21 @@ export function accountRoutes({ api, accounts, conversations, billing, family, s
   });
 
   // ---- The account
-  api.get('/account', sync, signedIn, async (req, res) => { const { sid, email, name, role, created, hasPassword, plan, via, until } = req.session; res.json({ id: req.user, email, name, lang: req.session.lang, role, created, hasPassword, plan, via, until, extras: rules.extrasOf(plan), guidePerDay: rules.guideLimit(plan), trial: await trial.of(req.user), identities: await accounts.identities(req.user), providers: oidc?.providers() ?? [], devices: await accounts.devices(req.user, sid) }); });
+  api.get('/account', sync, async (req, res) => { const { sid, email, name, role, created, hasPassword, plan, via, until } = req.session; res.json({ id: req.user, email, name, lang: req.session.lang, role, created, hasPassword, plan, via, until, extras: rules.extrasOf(plan), guidePerDay: rules.guideLimit(plan), trial: await trial.of(req.user), identities: await accounts.identities(req.user), providers: oidc?.providers() ?? [], devices: await accounts.devices(req.user, sid) }); });
   api.put('/account', act, signedIn, body, async (req, res) => { const b = req.body ?? {}; await accounts.update(req.user, { ...(b.name !== undefined ? { name: str(b.name, 'name', { max: 80 }) } : {}), ...(b.lang !== undefined ? { lang: b.lang } : {}) }); live.tell(req.user, 'account', req.session.sid); res.json({ ok: true }); });
   api.post('/account/email', act, signedIn, body, async (req, res) => { try { await accounts.startMove(req.session, req.body?.email, req.body?.password); } catch (e) { if (e instanceof PublicError) throw e; note('mail', 'an address change could not be sent'); throw unavailable('The code could not be sent just now. Please try again later.'); } res.json({ ok: true }); });
   api.put('/account/email', act, signedIn, body, async (req, res) => res.json({ email: await accounts.finishMove(req.session, req.body ?? {}) }));
   api.delete('/account/others', act, signedIn, async (req, res) => { await accounts.signOutOthers(req.user, token(req)); live.end(req.user, req.session.sid); res.json({ ok: true }); });
   api.delete('/account/devices/:id', act, signedIn, async (req, res) => { if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) throw invalid('That device was not found.'); await accounts.signOutOne(req.user, req.params.id); live.end(req.user, req.session.sid); res.json({ ok: true }); });
-  api.get('/account/progress', sync, signedIn, async (req, res) => res.json(await accounts.synced(req.user)));
-  api.put('/account/progress', sync, signedIn, express.json({ limit: '900kb' }), async (req, res) => { const rev = await accounts.saveProgress(req.user, req.body?.data, req.body?.base); live.tell(req.user, 'progress', req.session.sid); res.json({ ok: true, rev }); });
+  api.get('/account/progress', sync, async (req, res) => res.json(await accounts.synced(req.user)));
+  api.put('/account/progress', sync, express.json({ limit: '900kb' }), async (req, res) => { const rev = await accounts.saveProgress(req.user, req.body?.data, req.body?.base); live.tell(req.user, 'progress', req.session.sid); res.json({ ok: true, rev }); });
   /** One line stays open while a page is in view, so that a change on another device arrives by itself. */
-  api.get('/account/live', limiter(60_000, 30, 'Please wait a moment.'), signedIn, (req, res) => { if (!live.join(req.user, req.session.sid, res)) throw new PublicError(503, 'busy', 'Please wait a moment.'); });
+  api.get('/account/live', limiter(60_000, 300, 'Please wait a moment.'), signedIn, limiter(60_000, 20, 'Please wait a moment.', { keyGenerator: (req) => `live:${req.user}` }), (req, res) => { if (!live.join(req.user, req.session.sid, res)) throw new PublicError(503, 'busy', 'Please wait a moment.'); });
 
   // ---- What A.D.S Plus adds. The plan is checked here, whatever a page shows.
   const extra = (feature, key) => (req, _, next) => next(!rules.on(key, req.user) ? new PublicError(404, 'off', 'This part is not switched on.') : rules.allowed(req.session.plan, feature) ? undefined : new PublicError(403, 'plan', 'This is part of A.D.S Plus.'));
-  api.get('/account/insights', sync, signedIn, extra('insights', 'insights'), async (req, res) => { const today = String(req.query.today ?? ''); if (!/^\d{4}-\d\d-\d\d$/.test(today) || Math.abs(Date.parse(today) - accounts.now()) > 3 * 864e5) throw invalid('That date could not be read.'); res.json(insights(await accounts.progress(req.user), today)); });
-  let similar; api.get('/account/similar-verses', sync, signedIn, extra('similar_verses_all', 'similar_verses'), (_, res) => { similar ??= readFileSync(new URL('../../data/similar.json', import.meta.url), 'utf8'); res.type('json').send(similar); });
+  api.get('/account/insights', sync, extra('insights', 'insights'), async (req, res) => { const today = String(req.query.today ?? ''); if (!/^\d{4}-\d\d-\d\d$/.test(today) || Math.abs(Date.parse(today) - accounts.now()) > 3 * 864e5) throw invalid('That date could not be read.'); res.json(insights(await accounts.progress(req.user), today)); });
+  let similar; api.get('/account/similar-verses', sync, extra('similar_verses_all', 'similar_verses'), (_, res) => { similar ??= readFileSync(new URL('../../data/similar.json', import.meta.url), 'utf8'); res.type('json').send(similar); });
   api.get('/account/export', limiter(HOUR, 10, 'Please wait before asking for another copy.'), signedIn, async (req, res) => { const { subscription, payments } = await billing.mine(req.user); res.json({ ...(await accounts.everything(req.user)), subscription, payments, trial: await trial.of(req.user), family: await family.of(req.user), conversations: await conversations.all(req.user), helpRequests: await support.of(req.user) }); });
   api.delete('/account', act, signedIn, async (req, res) => {
     try { await billing.endFor(req.user); } catch { throw new PublicError(503, 'subscription', 'Your membership could not be ended just now, so your account was not deleted. Please try again in a few minutes.'); }

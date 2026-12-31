@@ -2,6 +2,7 @@ import { $, badge, esc, load } from './ui.js';
 import { SearchIndex, tokenize } from './lib/search.js';
 import { hasArabic, normalizeArabic, foldLatin } from './lib/text.js';
 import { find } from './hadith-core.js';
+import { published, where } from './remote.js';
 
 const out = $('[data-out]'); const form = $('[data-search] form');
 let pages; let verses;
@@ -35,6 +36,8 @@ async function run(q) {
   parts.push(group('Surahs', surahs.map(({ n, i }) => row(`/surahs/${i}`, `${i}. ${n[0]}`, `${n[1]}, ${n[3]} verses`)).join('')));
   const [p, h] = await Promise.all([pageIndex(), find(q, 8).catch(() => ({ hits: [] }))]);
   parts.push(group('Articles, duas and tools', p.ix.search(q, { limit: 6 }).filter((x) => x.coverage > 0.34).map((x) => { const r = p.rows[x.id]; return row(r.u, r.t, r.c, esc(r.d)); }).join('')));
+  // Texts published since this version of the website, also in the other language.
+  { const want = tokenize(q); const news = want.length ? (await published().catch(() => [])).filter((x) => /^(article|lesson|course|path|faq|resource|quran|ramadan)$/.test(x.kind) && want.every((w) => tokenize(`${x.title} ${x.summary} ${x.category}`).some((y) => y.startsWith(w)))).slice(0, 5) : []; parts.push(group('Lessons and articles', news.map((x) => row(where(x), x.title, '', esc(x.summary))).join(''))); }
   if (!ref) {
     if (hasArabic(q)) {
       const all = await load('verses-ar'); const hits = [];

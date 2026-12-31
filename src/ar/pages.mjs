@@ -1,6 +1,14 @@
 // Arabic for the text of the pages: English || Arabic, one pair a line. The English side must match
 // the page exactly; the build names every text that has no pair here. Not yet proofread by an editor.
 const TEXT = String.raw`
+My tasbih, names, similar verses and focus sessions || التسبيح والأسماء الحسنى والمتشابهات وجلسات التركيز
+My evening notes || ملاحظاتي المسائية
+My missed prayers plan || خطة قضاء صلواتي
+Lessons and articles || دروس ومقالات
+Lessons, articles, courses and answers from A.D.S Islam, with the sources they rest on. || دروس ومقالات ودورات وإجابات من A.D.S Islam، مع المصادر التي تستند إليها.
+Written by the A.D.S Islam team, with the verses and hadiths each one rests on. || من إعداد فريق A.D.S Islam، مع الآيات والأحاديث التي يستند إليها كل منها.
+This page needs JavaScript. || تحتاج هذه الصفحة إلى JavaScript.
+Loading… || جارٍ التحميل…
 Add an aim || أضف هدفًا
 New Muslim Journey || رحلة المسلم الجديد
 What to do first, and what can wait || بمَ تبدأ، وما الذي يمكن تأجيله

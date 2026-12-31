@@ -157,3 +157,4 @@ paint(); if (chat ?? kept.openId()) await show(chat ?? kept.openId()); else { re
 if (p.has('history')) { if (wide.matches) { find.closest('.field').hidden = false; find.focus(); } else past.showModal(); }
 if (q && messages.at(-1)?.role !== 'user') ask(q.slice(0, 1000));
 status().then((s) => { accounts = !!s?.features?.accounts && s.registration !== false; keepNote(); }); // also wakes a sleeping server while the question is being typed
+addEventListener('ads:conversations', () => { if (kept.where() === 'account') paintPast(); });

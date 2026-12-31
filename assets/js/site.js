@@ -36,5 +36,8 @@ for (const d of $$('dialog.sheet')) { closeOnBackdrop(d); $('[data-close]', d)?.
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { /* offline support is optional */ }));
 
+// Switches, a notice and texts from the administration.
+import('./remote.js').then((r) => r.start()).catch(() => { /* the page is complete without them */ });
+
 // Signed in: the menu with one's own pages, and the account's copy kept up to date.
 try { if (localStorage.getItem('ads.session')) import('./member.js'); } catch { /* storage blocked */ }

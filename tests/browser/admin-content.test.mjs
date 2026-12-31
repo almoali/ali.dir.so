@@ -1,0 +1,29 @@
+// Writing and publishing texts, and changing plans, the trial, switches, the notice and app versions, through the pages.
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { axe } from './setup.mjs';
+import { people } from './people.mjs';
+
+let P; before(async () => { P = await people(); }); after(async () => { await P.stop(); }); const says = (p, re) => p.waitForFunction((r) => new RegExp(r).test(document.querySelector('[data-admin-msg]')?.textContent), re.source);
+const chief = (path, o = {}) => P.member('chief@example.com', path, { name: 'Chief', bypassCSP: true, ...o }); const site = { origin: 'https://ali.dir.so' }; const open = async (path) => (await P.call('GET', path, undefined, site)).json;
+
+test('an administrator writes a lesson in both languages, previews it, publishes it and takes it off again', async () => {
+  const p = await chief('/admin#cms'); await p.selectOption('#c-kind', 'lesson'); await p.click('[data-cms-new] [type=submit]'); await p.fill('#c-slug', 'patience'); await p.fill('#c-t-en', 'Patience'); await p.fill('#c-t-ar', 'الصبر'); await p.fill('#c-s-en', 'A first look.'); await p.fill('#c-x-en', 'Allah is with the patient.\n\n{{q:2:153}}'); await p.fill('#c-x-ar', 'إن الله مع الصابرين.\n\n{{q:2:999}}');
+  await p.click('[data-cms-show]'); await says(p, /2:999|verse/i); await p.fill('#c-x-ar', 'إن الله مع الصابرين.\n\n{{q:2:153}}'); await p.click('[data-cms-show]'); await p.waitForSelector('[data-cms-preview] .prose >> nth=1'); assert.equal(await p.locator('[data-cms-preview] [lang=ar]').count() > 1, true); assert.deepEqual(await axe(p), []);
+  await p.click('[data-cms-form] [type=submit]'); await says(p, /not public until you publish/); assert.equal((await open('/api/content')).items.length, 0); await p.click('[data-cms-publish]'); await says(p, /Published/); assert.equal((await open('/api/content?lang=ar')).items[0].title, 'الصبر');
+  await p.fill('#c-t-en', 'Patience, again'); await p.click('[data-cms-publish]'); await says(p, /Save your changes first/); await p.click('[data-cms-form] [type=submit]'); await says(p, /Saved/); assert.match(await p.innerText('[data-cms-edit]'), /Version 2, version 1 is public/); assert.equal((await open('/api/content')).items[0].title, 'Patience'); await p.click('text=Earlier versions'); await p.click('[data-cms-restore="1"]'); await says(p, /That version is back/);
+  await p.click('[data-cms-off]'); await says(p, /no longer public/); assert.equal((await open('/api/content')).items.length, 0); await p.click('[data-cms-delete]'); await says(p, /Deleted/); assert.deepEqual(p.errors, []);
+});
+test('a corrected copy of an article begins with the original', async () => {
+  const p = await chief('/admin#cms'); await p.click('text=Correct an article'); await p.selectOption('#c-from', { index: 0 }); await p.click('[data-cms-from] [type=submit]'); await p.waitForSelector('#c-x-en'); assert.ok((await p.inputValue('#c-x-en')).length > 200); await p.click('[data-cms-form] [type=submit]'); await says(p, /Saved/); assert.deepEqual(p.errors, []);
+});
+test('plans, the trial, switches, the notice and app versions', async () => {
+  const p = await chief('/admin#plans'); await p.waitForSelector('[data-rule=trial]'); await p.fill('#days', '10'); await p.fill('#remind', '2, 1'); await p.click('[data-rule=trial] [type=submit]'); await says(p, /applies at once/); let r = await open('/api/plans'); assert.equal(r.trial.days, 10);
+  await p.fill('#days', '0'); await p.click('[data-rule=trial] [type=submit]'); await p.waitForSelector('[data-admin-msg].is-bad'); await p.check('[data-x=insights][value=free]'); await p.click('[data-rule=plans] [type=submit]'); await says(p, /applies at once/); r = await open('/api/plans'); assert.ok(r.plans[0].benefits.includes('insights')); assert.equal(await p.locator('[data-x=family_seats][value=free]').count(), 0);
+  await p.uncheck('[data-s=focus]'); await p.fill('[data-p=insights]', '50'); await p.click('[data-rule=switches] [type=submit]'); await says(p, /applies at once/); await p.check('[data-rule=notice] [name=on]'); await p.fill('#n-en', 'Back soon'); await p.click('[data-rule=notice] [type=submit]'); await p.waitForSelector('[data-admin-msg].is-bad'); await p.fill('#n-ar', 'نعود قريبًا'); await p.click('[data-rule=notice] [type=submit]'); await says(p, /applies at once/);
+  await p.fill('#a-android-latest', '1.1.0'); await p.fill('#a-android-min', '1.0.0'); await p.fill('#a-android-url', 'https://play.google.com/store/apps/details?id=so.dir.ali'); await p.click('[data-rule=apps] [type=submit]'); await says(p, /applies at once/);
+  const c = await open('/api/config?platform=android'); assert.ok(c.off.includes('focus')); assert.equal(c.share.insights, 50); assert.equal(c.notice.ar, 'نعود قريبًا'); assert.equal(c.app.latest, '1.1.0'); assert.deepEqual(await axe(p), []); assert.deepEqual(p.errors, []);
+});
+test('a content person and a membership person see only their own part', async () => {
+  for (const [role, want] of [['editor', ['Overview', 'Texts and lessons', 'Texts in the code']], ['membership', ['Overview', 'Members', 'Payments and prices', 'Plans and features']]]) { const u = await P.enter(`${role}@example.com`, { name: role }); const boss = await P.enter('chief@example.com'); await boss.call('PUT', `/api/admin/members/${u.id}/role`, { role }); const s = await P.member(`${role}@example.com`, '/admin'); await s.waitForSelector('.admin-stats'); const seen = await s.locator('[data-admin-nav] button').allTextContents(); assert.deepEqual(seen.filter((x) => want.includes(x)), want, `${role}: ${seen}`); assert.ok(!seen.includes('Settings'), `${seen}`); if (role === 'membership') { await s.click('[data-view=plans]'); await s.waitForSelector('[data-rule=trial]'); assert.equal(await s.locator('[data-rule=notice]').count(), 0); } assert.deepEqual(s.errors, []); }
+});

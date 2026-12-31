@@ -1,6 +1,8 @@
 // The administration page. It only shows what the server sends; every check is made there.
 import { $, $$, api, esc, icon } from './ui.js';
 import { keep, session } from './sync.js';
+import * as cms from './admin-content.js';
+import * as rules from './admin-rules.js';
 
 const body = $('[data-admin-body]'); const nav = $('[data-admin-nav]'); const msg = $('[data-admin-msg]'); const token = session()?.token;
 const say = (text, bad) => { msg.textContent = text; msg.className = `form-msg ${bad ? 'is-bad' : 'is-ok'}`; };
@@ -10,8 +12,8 @@ const stats = (list) => `<div class="admin-stats">${list.map(([v, l]) => `<p cla
 const table = (label, head, rows) => `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(label)}"><table class="admin-table"><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
 const pounds = (pence, currency = 'gbp') => (pence / 100).toLocaleString('en-GB', { style: 'currency', currency: currency.toUpperCase() }); const time = (v) => new Date(v).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }); const day = (v) => (v ? new Date(v).toLocaleDateString('en-GB', { dateStyle: 'medium' }) : '–');
 const facts = (label, list) => table(label, ['About', 'Value'], list.map(([k, v]) => [esc(k), v]));
-const PLANS = { free: 'Free', plus: 'Plus', family: 'Family' }; const ROLES = { member: 'Member', support: 'Support', editor: 'Editor', admin: 'Admin' };
-let me = null;
+const PLANS = { free: 'Free', plus: 'Plus', family: 'Family' }; const ROLES = { member: 'Member', support: 'Support', editor: 'Content', membership: 'Membership', admin: 'Full administrator' };
+let me = null; const kit = { call: (method, p, b) => api(`/admin/${p}`, { method, token, body: b }), say, table, time };
 
 const VIEWS = {
   overview: ['Overview', async () => {
@@ -36,7 +38,9 @@ const VIEWS = {
     const p = await get('problems'); const list = (rows) => (rows.length ? table('Problems', ['When', 'What happened'], rows.map((r) => [esc(time(r.at)), esc(r.detail)])) : '<p class="empty">Nothing in the last 60 days.</p>');
     return `<p>What went wrong in the last 60 days, without passwords, questions or answers.</p><h2>Signing in</h2>${list(p.signIn)}<h2>Server, Guide and email</h2>${list(p.system)}<h2>Payments</h2>${list(p.payment)}`;
   }],
-  content: ['Content', async () => {
+  cms: [cms.title, cms.html, () => cms.wire(kit)],
+  plans: [rules.title, () => rules.html(kit), () => rules.wire(kit)],
+  content: ['Texts in the code', async () => {
     const c = await get('content');
     return `<p>Religious text lives in the website’s files, so that every change is recorded and checked against the sources before it is published. This is the state of what is published now.</p>${table('Content', ['Kind', 'Items', 'Reviewed by a scholar', 'File'], c.kinds.map((k) => [esc(k.name), n(k.total), k.reviewed === null ? esc(k.note) : `${n(k.reviewed)} of ${n(k.total)}`, `<code>${esc(k.file)}</code>`]))}
       <h2>Waiting for review</h2><p class="help">${n(c.waiting.length)} articles have no reviewer yet. To record one, add the reviewer’s name, role and date in <code>src/content/articles.mjs</code>.</p><details><summary>Show the list</summary><ul class="admin-list">${c.waiting.map((a) => `<li><a href="${esc(a.url)}">${esc(a.title)}</a></li>`).join('')}</ul></details>`;
@@ -60,8 +64,8 @@ const VIEWS = {
 function members() {
   const list = $('[data-list]'); let page = 1; let q = '';
   const load = async () => {
-    const r = await get(`members?q=${encodeURIComponent(q)}&page=${page}`); const edit = me.may.includes('roles');
-    const pick = (m, kind, all, value) => (edit && !m.fixed ? `<select data-${kind}="${esc(m.id)}" aria-label="${kind === 'role' ? 'Role' : 'Plan'} of ${esc(m.email)}">${Object.entries(all).map(([k, v]) => `<option value="${k}"${k === value ? ' selected' : ''}>${v}</option>`).join('')}</select>` : esc(all[value]));
+    const r = await get(`members?q=${encodeURIComponent(q)}&page=${page}`); const edit = me.may.includes('roles'); const give = me.may.includes('plans');
+    const pick = (m, kind, all, value) => ((kind === 'role' ? edit : give) && !m.fixed ? `<select data-${kind}="${esc(m.id)}" aria-label="${kind === 'role' ? 'Role' : 'Plan'} of ${esc(m.email)}">${Object.entries(all).map(([k, v]) => `<option value="${k}"${k === value ? ' selected' : ''}>${v}</option>`).join('')}</select>` : esc(all[value]));
     list.innerHTML = r.rows.length ? `${table('Members', ['Email', 'Joined', 'Last visit', 'Plan', 'Role', 'Number'], r.rows.map((m) => [`<button type="button" class="link-btn admin-mail" data-open="${esc(m.id)}">${esc(m.email)}</button>`, esc(m.created), esc(m.seen ?? '–'), pick(m, 'plan', PLANS, m.plan), pick(m, 'role', ROLES, m.role), `<code>${esc(m.id.slice(0, 8))}</code>`]))}<p class="btn-row"><button type="button" class="btn btn-quiet btn-small" data-page="-1"${page === 1 ? ' disabled' : ''}>Newer</button><button type="button" class="btn btn-quiet btn-small" data-page="1"${r.more ? '' : ' disabled'}>Older</button></p><p class="help">A new role signs that person out. Plans given here last 30 days and involve no payment.</p>` : '<p class="empty">No account matches.</p>';
   };
   const safely = (f) => f().catch((e) => say(e.message, true)); if (wanted) { const w = wanted; wanted = null; safely(() => one(w)); }
@@ -78,7 +82,7 @@ function members() {
 let wanted = null; // a member to show, chosen from the payments or the help requests
 /** What is needed to help one person with their account. Nothing about their worship, library or conversations is sent here. */
 async function one(id) {
-  const box = $('[data-one]'); const m = await get(`members/${id}`); const s = m.subscription; const WAY = { subscription: 'paid', family: 'a seat in a family plan', granted: 'given here', none: '' };
+  const box = $('[data-one]'); const m = await get(`members/${id}`); const s = m.subscription; const WAY = { subscription: 'paid', family: 'a seat in a family plan', granted: 'given here', trial: 'free trial', none: '' };
   box.innerHTML = `<h2 tabindex="-1">${esc(m.email)}</h2>${facts('Member', [['Name', esc(m.name || '–')], ['Language', m.lang === 'ar' ? 'Arabic' : 'English'], ['Joined', esc(m.created)], ['Last visit', esc(m.seen ?? '–')], ['Signs in with', esc(['an emailed code', ...(m.hasPassword ? ['a password'] : []), ...m.ways.map((w) => ({ google: 'Google', apple: 'Apple' })[w])].join(', '))], ['Devices signed in', n(m.devices)], ['Plan', `${esc(PLANS[m.membership.plan] ?? m.membership.plan)}${WAY[m.membership.via] ? `, ${WAY[m.membership.via]}` : ''}${m.membership.until ? ` until ${esc(day(m.membership.until))}` : ''}`], ...(s ? [['Subscription', `${esc(PLANS[s.plan] ?? s.plan)}, each ${esc(s.period)}, ${esc(s.status)}${s.endsAtRenewal ? ', ends at renewal' : ''}, access until ${esc(day(s.accessUntil))}`]] : []), ['Family seats used', n(m.seats)], ['Number', `<code>${esc(m.id)}</code>`]])}
     ${m.payments.length ? table('Payments of this member', ['When', 'Amount', 'Returned', 'State'], m.payments.map((x) => [esc(time(x.paid_at)), esc(pounds(x.amount, x.currency)), x.refunded ? esc(pounds(x.refunded, x.currency)) : '–', esc(x.status)])) : ''}
     <p class="btn-row">${me.may.includes('billing') ? '<button type="button" class="btn btn-quiet btn-small" data-check>Ask the payment provider again</button>' : ''}<button type="button" class="btn btn-quiet btn-small" data-shut>Close</button></p><p class="help">Refunds are made at the payment provider. This page follows by itself. Opening a member is written in the activity log.</p>`;
@@ -108,5 +112,5 @@ function refuse(e) {
 const go = (id) => { history.replaceState(null, '', `#${id}`); open(id); };
 body.addEventListener('click', (e) => { const v = e.target.closest('[data-view]'); if (v) { go(v.dataset.view); return; } const m = e.target.closest('[data-open]'); if (!m) return; if ($('[data-one]')) one(m.dataset.open).catch((x) => say(x.message, true)); else { wanted = m.dataset.open; go('members'); } });
 if (!token) refuse({ status: 401 }); else {
-  try { me = await get('overview'); nav.innerHTML = me.may.filter((k) => VIEWS[k]).map((k) => `<button type="button" data-view="${k}">${VIEWS[k][0]}</button>`).join(''); nav.hidden = false; nav.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) go(b.dataset.view); }); const want = location.hash.slice(1); await open(me.may.includes(want) && VIEWS[want] ? want : 'overview'); } catch (e) { refuse(e); }
+  try { me = await get('overview'); if (me.may.includes('content')) me.may.push('cms'); nav.innerHTML = Object.keys(VIEWS).filter((k) => me.may.includes(k)).map((k) => `<button type="button" data-view="${k}">${VIEWS[k][0]}</button>`).join(''); nav.hidden = false; nav.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) go(b.dataset.view); }); const want = location.hash.slice(1); await open(me.may.includes(want) && VIEWS[want] ? want : 'overview'); } catch (e) { refuse(e); }
 }

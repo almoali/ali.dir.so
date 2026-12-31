@@ -1,6 +1,7 @@
 // Learning paths, the Foundations lessons, and the 30-Day Muslim Transformation.
 import { icon, esc, inline, markdown, source } from '../html.mjs';
 import { pageHead } from '../layout.mjs';
+import { slot } from './content.mjs';
 import { star } from '../pattern.mjs';
 import { subjects, lessonCount } from '../content/foundations.mjs';
 import { goals, review as questions } from '../content/change.mjs';
@@ -12,6 +13,7 @@ const SUBJECTS = [['quran', 'The Quran'], ['prayer', 'Prayer and worship'], ['be
 export function pathsPage() {
   return { path: '/paths', title: 'Learning paths', description: 'Find where to start: a gentle 30-day introduction, a Foundations path in aqeedah, fiqh, hadith, tafsir and history, or a 30-day programme of small habits.',
     body: `${pageHead({ title: 'Where would you like to begin?', lead: 'Answer four short questions, or choose a path yourself. You can change your mind at any time.' })}
+<div class="wrap">${slot('path course lesson article')}</div>
 <div class="wrap" data-paths>
   <div class="paths-grid"><form class="card assess" data-assess novalidate>
       ${pick('level', 'How would you describe yourself?', [['new', 'New to Islam, or exploring it'], ['basics', 'I know the basics'], ['return', 'I want to build better habits'], ['more', 'I have studied before']])}

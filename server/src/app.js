@@ -52,7 +52,7 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
   const oidc = accounts && createOidc({ settings: config, accounts, base: config.base, sites: [...config.origins, ...(config.base ? [config.base] : [])], insecure: config.insecureProvider === true, now });
   const features = () => ({ guide: guide.enabled && !controls.now().paused, questions: !!mailer, contact: !!mailer, accounts: !!accounts });
   const app = express();
-  app.disable('x-powered-by'); app.locals.jobs = { reminders: () => trial?.tell() ?? 0 }; app.set('trust proxy', config.onRender ? 1 : false);
+  app.disable('x-powered-by'); app.locals.live = live; app.locals.jobs = { reminders: () => trial?.tell() ?? 0 }; app.set('trust proxy', config.onRender ? 1 : false);
   // Render sits behind Cloudflare, which sets this header itself, so a visitor cannot forge it there.
   const ip = (req) => ipKeyGenerator((config.onRender && req.get('cf-connecting-ip')) || req.ip || '0.0.0.0');
 

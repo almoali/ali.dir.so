@@ -4,6 +4,7 @@ import { quran, hadithData, verse } from '../content/resolve.mjs';
 import { quiz } from '../content/quiz.mjs';
 import { duas } from '../content/duas.mjs';
 import { SITE } from '../layout.mjs';
+import { slot } from './content.mjs';
 
 const nf = (n) => n.toLocaleString('en-GB');
 
@@ -53,6 +54,8 @@ export function home() {
     <a class="today-cell" href="/aboutquran" data-continue><span class="today-label" data-continue-label>Quran</span><strong data-continue-title>Begin reading</strong><span data-continue-sub>Your place is remembered</span></a>
   </div>
 </section>
+
+<div class="wrap">${slot('announcement home')}</div>
 
 <section class="section wrap">
   <h2 class="section-title">Where would you like to begin?</h2>

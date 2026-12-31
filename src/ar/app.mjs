@@ -693,10 +693,61 @@ The free trial is not offered at the moment. || التجربة المجانية 
 You already have a membership, so there is nothing to try. || لديك عضوية بالفعل، فلا حاجة إلى التجربة.
 The free trial can be used once, and it was already used with this address. || يمكن استعمال التجربة المجانية مرة واحدة، وقد استُعملت بهذا العنوان من قبل.
 The free trial is for people who have not had a paid membership yet. || التجربة المجانية لمن لم تكن لديه عضوية مدفوعة من قبل.
+You are trying A.D.S Plus. || أنت الآن في تجربة A.D.S Plus.
+Courses || دورات
+Lessons || دروس
+Articles || مقالات
+Resources || موارد
+Questions and answers || أسئلة وأجوبة
+About the Quran || عن القرآن
+For this Ramadan || لرمضان هذا العام
+New lessons || دروس جديدة
+Nothing has been published here yet. || لم يُنشر شيء هنا بعد.
+This is not published any more. || لم يعد هذا منشورًا.
+This could not be loaded. Please check your connection and try again. || تعذّر التحميل. تحقق من اتصالك وحاول مرة أخرى.
+All lessons || كل الدروس
+Last changed {date}. || آخر تعديل: {date}.
+This is the copy kept on your device. || هذه النسخة المحفوظة على جهازك.
+Report a mistake || الإبلاغ عن خطأ
+Private progress report || تقرير تقدّم خاص
+Every pair of similar verses || كل أزواج الآيات المتشابهة
+Your free trial || تجربتك المجانية
+Your trial has started. Enjoy it. || بدأت تجربتك. نرجو أن تنتفع بها.
+Read by {name}, {what}, on {date}. || راجعه {name}، {what}، بتاريخ {date}.
+Not yet reviewed by a qualified scholar. || لم يراجعه عالم مؤهل بعد.
+Read more || اقرأ المزيد
+New here || جديد هنا
+A private progress report made from your own records || تقرير تقدّم خاص بك من سجلاتك أنت
+Every pair of similar verses, to practise with || كل أزواج الآيات المتشابهة للتدرّب عليها
+Email me {days} before it ends, and when it has ended || أرسلوا إليّ بريدًا قبل انتهائها بـ {days:g}، وعند انتهائها
+Email me {days} before it ends || أرسلوا إليّ بريدًا قبل انتهائها بـ {days:g}
+Email me when it has ended || أرسلوا إليّ بريدًا عند انتهائها
+Begins || تبدأ
+At once, when you press the button || فورًا عند الضغط على الزر
+Ends || تنتهي
+{days} after you start || بعد {days:g} من بدئها
+Price || السعر
+{price}. We do not ask for a card. || {price}. لا نطلب بطاقة دفع.
+At the end || عند الانتهاء
+You go back to Free by yourself. Nothing renews, nothing is charged, and nothing you saved is deleted. || تعود إلى الباقة المجانية تلقائيًا. لا تجديد ولا خصم، ولا يُحذف شيء مما حفظته.
+To keep it || للاستمرار بعدها
+A.D.S Plus costs {price} a month. You would have to choose it and pay for it yourself. || سعر A.D.S Plus هو {price} في الشهر. ولن تشترك فيها إلا إذا اخترتها ودفعت بنفسك.
+A.D.S Plus cannot be bought yet. || لا يمكن شراء A.D.S Plus بعد.
+How often || عدد المرات
+Once for each person || مرة واحدة لكل شخص
+Try A.D.S Plus free for {days} || جرّب A.D.S Plus مجانًا لمدة {days:g}
+I have read this, and I want to start the trial now. || قرأت ما سبق، وأريد بدء التجربة الآن.
+Start the free trial || ابدأ التجربة المجانية
+Create a free account to try it || أنشئ حسابًا مجانيًا لتجربتها
+Your free trial ends on {date}. Then you go back to Free by yourself, and nothing is charged. || تنتهي تجربتك المجانية في {date}. بعدها تعود إلى الباقة المجانية تلقائيًا، ولا يُخصم شيء.
+Remind me by email before it ends || ذكّروني بالبريد قبل انتهائها
+End the trial now || إنهاء التجربة الآن
+End the trial now? It cannot be started again. Nothing you saved is deleted. || هل تريد إنهاء التجربة الآن؟ لا يمكن بدؤها مرة أخرى. ولن يُحذف شيء مما حفظته.
+Your trial has ended. You have the free plan. || انتهت تجربتك. لديك الآن الباقة المجانية.
 `;
 export const words = Object.fromEntries(TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || ')));
 
 const u = (one, two, few, many) => ({ zero: `{n} ${many}`, one, two, few: `{n} ${few}`, many: `{n} ${many}`, other: `{n} ${many}` });
 export const units = {
-  page: u('صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة'), day: u('يوم واحد', 'يومان', 'أيام', 'يومًا'), verse: u('آية واحدة', 'آيتان', 'آيات', 'آية'), surah: u('سورة واحدة', 'سورتان', 'سور', 'سورة'), juz: u('جزء واحد', 'جزآن', 'أجزاء', 'جزءًا'), bookmark: u('علامة واحدة', 'علامتان', 'علامات', 'علامة'), fast: u('يوم صيام واحد', 'يوما صيام', 'أيام صيام', 'يوم صيام'), prayer: u('صلاة واحدة', 'صلاتان', 'صلوات', 'صلاة'), minute: u('دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة'), lesson: u('درس واحد', 'درسان', 'دروس', 'درسًا'), passage: u('مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا'), device: u('جهاز واحد', 'جهازان', 'أجهزة', 'جهازًا'), task: u('مهمة واحدة', 'مهمتان', 'مهام', 'مهمة'), conversation: u('محادثة واحدة', 'محادثتان', 'محادثات', 'محادثة'), item: u('عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'), question: u('سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا'),
+  part: u('جزء واحد', 'جزءان', 'أجزاء', 'جزءًا'), page: u('صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة'), day: u('يوم واحد', 'يومان', 'أيام', 'يومًا'), verse: u('آية واحدة', 'آيتان', 'آيات', 'آية'), surah: u('سورة واحدة', 'سورتان', 'سور', 'سورة'), juz: u('جزء واحد', 'جزآن', 'أجزاء', 'جزءًا'), bookmark: u('علامة واحدة', 'علامتان', 'علامات', 'علامة'), fast: u('يوم صيام واحد', 'يوما صيام', 'أيام صيام', 'يوم صيام'), prayer: u('صلاة واحدة', 'صلاتان', 'صلوات', 'صلاة'), minute: u('دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة'), lesson: u('درس واحد', 'درسان', 'دروس', 'درسًا'), passage: u('مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا'), device: u('جهاز واحد', 'جهازان', 'أجهزة', 'جهازًا'), task: u('مهمة واحدة', 'مهمتان', 'مهام', 'مهمة'), conversation: u('محادثة واحدة', 'محادثتان', 'محادثات', 'محادثة'), item: u('عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'), question: u('سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا'),
 };

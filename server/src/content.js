@@ -59,7 +59,7 @@ export function createContent({ db, now = () => Date.now() }) {
   return {
     kinds: KINDS,
     // ---- For everyone
-    async tag() { return (await all()).tag; },
+    async tag() { const c = await all(); return c.rows.length ? c.tag : ''; },
     /** The list of what is published. Announcements and page sections come with their text, because they are shown at once. */
     async index(lang = 'en') { const c = await all(); return (c.lists[lang] ??= { tag: c.tag, items: c.rows.map((r) => { const s = said(r, lang); return KINDS[r.kind].ends || r.kind === 'faq' || r.kind === 'plan' ? { ...s, html: show(r.live.text[s.lang] ?? '', s.lang) } : s; }) }); },
     async read(kind, slug, lang = 'en') { const c = await all(); const r = c.rows.find((x) => x.kind === kind && x.slug === slug); if (!r) throw missing(); const s = said(r, lang); return { tag: c.tag, ...s, html: show(r.live.text[s.lang] ?? '', s.lang) }; },

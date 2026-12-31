@@ -1,5 +1,6 @@
 import { icon, esc, inline, cite, source, markdown } from '../html.mjs';
 import { pageHead } from '../layout.mjs';
+import { slot } from './content.mjs';
 import { star } from '../pattern.mjs';
 import { lessons, voluntary } from '../content/ramadan.mjs';
 import { ramadanNotes } from '../content/calendar.mjs';
@@ -14,6 +15,7 @@ export function ramadanPage() {
     <div class="lday-body"><p>${inline(l.text)}</p>${source(l.ref)}<div class="small-step"><h3>${icon('path')}Try this today</h3><p>${inline(l.step)}</p></div><p><button type="button" class="btn btn-quiet" data-read-lesson="${i + 1}" aria-pressed="false">${icon('check')}<span>Mark as read</span></button></p></div></details></li>`;
   return { path: '/ramadan', title: 'Ramadan companion', description: 'Suhur and iftar times where you live, a private fasting record, a Quran plan, thirty short lessons with sources, and guidance on taraweeh, witr and the last ten nights.',
     body: `${pageHead({ title: 'Ramadan companion', lead: 'Times for suhur and iftar, a private record of your fasts, and one short lesson for each day.' })}
+<div class="wrap">${slot('ramadan')}</div>
 <div class="wrap" data-ramadan>
   <section class="ram-now" aria-labelledby="rn-h"><div><p data-rn-label>Ramadan</p><h2 id="rn-h" data-rn-title>The month of fasting</h2><p data-rn-sub></p></div>
     <div class="ram-times" data-ram-times hidden><div><p>Suhur ends</p><strong data-suhur></strong><span>Fajr</span></div><div><p>Iftar</p><strong data-iftar></strong><span>Maghrib</span></div><p class="ram-count" data-ram-count role="timer" aria-live="off"></p></div>

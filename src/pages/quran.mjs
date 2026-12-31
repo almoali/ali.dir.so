@@ -1,5 +1,6 @@
 import { icon, esc, arNum } from '../html.mjs';
 import { pageHead, SITE } from '../layout.mjs';
+import { slot } from './content.mjs';
 import { quran } from '../content/resolve.mjs';
 import { star } from '../pattern.mjs';
 import { readFileSync } from 'node:fs';
@@ -23,6 +24,7 @@ export function quranIndex() {
 <div class="wrap">
   <div class="continue-card" data-continue-card hidden><div><p>Continue reading</p><strong data-cc-title></strong><span data-cc-sub></span></div><a class="btn btn-primary" data-cc-link href="/surahs/1">Continue</a></div>
   <ul class="quick-row"><li><a href="/plan">${icon('target')}<span><strong>Quran plan</strong>Finish in your own time</span></a></li><li><a href="/mushaf">${icon('book')}<span><strong>Read by page</strong>604 pages, also offline</span></a></li><li><a href="/memorise">${icon('heart')}<span><strong>Memorise</strong>Practise and revise</span></a></li></ul>
+  ${slot('quran')}
   <div class="filter-bar"><label class="field-search">${icon('search')}<span class="sr">Find a surah by name or number</span><input type="search" data-filter placeholder="Find a surah by name or number" autocomplete="off"></label>
     <div class="segmented" role="group" aria-label="Order"><button type="button" aria-pressed="true" data-view="surah">Surah</button><button type="button" aria-pressed="false" data-view="juz">Juz</button><button type="button" aria-pressed="false" data-view="saved">Bookmarks</button></div></div>
   <p class="empty" data-empty hidden>No surah matches that. Try a number from 1 to 114, or <a href="/search">search the verses</a>.</p>

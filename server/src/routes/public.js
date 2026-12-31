@@ -11,7 +11,7 @@ export function publicRoutes({ api, accounts, rules, content, limiter, token }) 
 
   api.get('/config', often, async (req, res) => {
     const t = accounts && token(req); const s = t ? await accounts.session(t) : null; const p = PLATFORMS.includes(req.query.platform) ? req.query.platform : null;
-    res.json({ ...rules.open(s?.id), content: content && !rules.off('content') ? await content.tag() : null, ...(p ? { app: rules.app(p) } : {}) });
+    res.json({ ...rules.open(s?.id), content: content && !rules.off('content') ? await content.tag() : '', ...(p ? { app: rules.app(p) } : {}) });
   });
   api.get('/content', often, async (req, res) => { open(); const l = await content.index(lang(req)); if (!kept(req, res, l.tag)) res.json(l); });
   api.get('/content/:kind/:slug', often, async (req, res) => { open(); const r = await content.read(req.params.kind, req.params.slug, lang(req)); if (!kept(req, res, r.tag)) res.json(r); });
