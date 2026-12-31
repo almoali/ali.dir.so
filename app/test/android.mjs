@@ -80,9 +80,8 @@ await check('a newer version is offered from the administration, without closing
 await check('signing out removes the key', async () => { await app.go('/account'); assert.equal(await app.do('signOut'), null); await app.restart(); assert.deepEqual(await app.do('session'), { email: null, token: false, stored: false }); });
 await check('back from the browser after signing in with Google or Apple', async () => { await linkBack(); return app.do('message', '[data-auth-msg]'); });
 await check('coming back again and again never ends the process that draws the pages', async () => {
-  const count = async (before = '1') => { const n = ended(); let lost = 0; for (const p of ['/', '/prayer', '/account', '/duas', '/mushaf']) { await app.go(p); await app.run(before); await linkBack(12_000).catch(() => { lost++; }); } return `${ended() - n} ended, ${lost} not opened`; };
-  const r = { asItIs: await count(), withoutTheFade: await count(`addEventListener('pageswap', (e) => e.viewTransition?.skipTransition()); 1`) }; sh('settings put global animator_duration_scale 0'); await app.restart(); r.withoutMovement = await count(); sh('settings put global animator_duration_scale 1'); await app.restart();
-  console.log(JSON.stringify(r)); assert.equal(r.asItIs, '0 ended, 0 not opened', `${JSON.stringify(r)}\n${around()}`);
+  const n = ended(); let lost = 0; for (const p of ['/', '/prayer', '/account', '/duas', '/mushaf', '/ar/', '/names', '/journey', '/listen', '/tasbih']) { await app.go(p); await linkBack(12_000).catch(() => { lost++; }); }
+  assert.deepEqual([ended() - n, lost], [0, 0], `ended, not opened\n${around()}`); return '10 of 10';
 });
 await check('if the process that draws the pages ends, the app opens the same page again', async () => { await app.go('/duas'); const pid = sh(`pidof ${ID}`); const before = ended(); await app.crash(); await until(() => ended() === before + 1, 'the end of the process'); await app.ready('/duas'); assert.equal(sh(`pidof ${ID}`), pid, 'the app itself went on'); await app.do('message', '[data-dua], .dua, article'); });
 picture('06-end'); await check('the app itself never crashed', async () => { const s = soft(() => sh('logcat -d -b crash')); assert.ok(!/>>> so\.dir\.ali\.app <<<|Process: so\.dir\.ali\.app,/.test(s), around()); });

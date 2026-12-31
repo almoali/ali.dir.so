@@ -14,6 +14,10 @@ heard('LocalNotifications', 'localNotificationActionPerformed', (e) => { const u
 // ---- The back button of Android closes what is open, then goes back, then leaves the app without ending it
 if (app === 'android') heard('App', 'backButton', ({ canGoBack }) => { const d = $('dialog[open]'); if (d) d.close(); else if (canGoBack) history.back(); else call('App', 'minimizeApp').catch(() => {}); });
 
+// ---- No fade between pages on Android. When the app comes back from the browser, a fade can end the process that draws the pages:
+// 3 times in 5 on Android 16 with web view 133, and never without the fade.
+if (app === 'android') addEventListener('pageswap', (e) => { e.viewTransition?.skipTransition(); });
+
 // ---- Back from signing in with Google or Apple in the phone's browser. What arrives works only together with a secret that this page kept.
 heard('App', 'appUrlOpen', ({ url }) => {
   const m = /^so\.dir\.ali\.app:\/\/open((?:\/ar)?\/(?:sign-in|account))#([\w=&.-]+)$/.exec(url ?? ''); if (!m) return;
