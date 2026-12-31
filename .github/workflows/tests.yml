@@ -63,6 +63,12 @@ jobs:
       - run: npm --prefix server ci
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps ${{ matrix.engine }}
-      - run: node --test --test-force-exit --test-timeout=600000 --test-concurrency=2 --test-shard=${{ matrix.part }} "tests/browser/*.test.mjs"
+      - run: node --test --test-force-exit --test-timeout=600000 --test-concurrency=2 --test-shard=${{ matrix.part }} $(ls tests/browser/*.test.mjs | grep -v /account.test.mjs)
         env:
           ENGINE: ${{ matrix.engine }}
+      # The published pages hide the header's sign-in while there is no server, so the account tests get pages that show it.
+      - if: matrix.part == '1/5'
+        run: npm run build && node --test --test-force-exit --test-timeout=600000 tests/browser/account.test.mjs
+        env:
+          ENGINE: ${{ matrix.engine }}
+          ADS_ACCOUNTS: open

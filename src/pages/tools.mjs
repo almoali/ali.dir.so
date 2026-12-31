@@ -7,6 +7,8 @@ import { duas } from '../content/duas.mjs';
 import { names } from '../content/names.mjs';
 import { duaItem } from './library.mjs';
 
+const unread = `<p class="review-note">${icon('info')}<span>Not yet reviewed by a qualified scholar.</span></p>`;
+
 const PRAYERS = [['fajr', 'Fajr'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 const js = '<noscript><p class="empty">This page needs JavaScript.</p></noscript>';
 const gated = (key, body) => `<p class="empty" data-off="${key}" hidden>This is switched off at the moment. What you saved is still on your device.</p>\n<div data-gate="${key}">${body}</div>`;
@@ -42,7 +44,7 @@ export function tasbihPage() {
     <details class="fold"><summary>${icon('settings')}Settings</summary><div><div class="field"><label for="bead-target">Stop at</label><select id="bead-target" data-target><option value="0">No number</option><option value="33">33</option><option value="34">34</option><option value="100">100</option><option value="own">My own number</option></select></div><div class="field" data-target-own hidden><label for="bead-own">My own number</label><input id="bead-own" type="number" min="1" max="10000" inputmode="numeric"></div>
       <label class="check"><input type="checkbox" data-buzz><span>Vibrate at the end of a round, where the phone allows it</span></label><label class="check"><input type="checkbox" data-keep><span>Keep my daily totals, for me only</span></label><div data-totals></div></div></details></section>
   <section class="after-prayer" aria-labelledby="after-h"><h2 id="after-h">After the prayer</h2><p class="section-lead">Each with the hadith it comes from. The order here is ours; the hadiths do not set one.</p>${after.map(duaItem).join('')}
-  <p class="data-credit">There are other authentic wordings and numbers. Some hadiths have 34 for “Allahu akbar”. ${cite('h:6259')} <a href="/duas">All duas and adhkar</a></p></section>
+  <p class="data-credit">There are other authentic wordings and numbers. Some hadiths have 34 for “Allahu akbar”. ${cite('h:6259')} <a href="/duas">All duas and adhkar</a></p>${unread}</section>
 </div><script type="application/json" data-phrases>${JSON.stringify(PHRASES.map(([id, ar, , en, n]) => ({ id, ar, en, n })))}</script>`, scripts: ['tasbih', 'duas'], preload: ['/assets/fonts/amiri-arabic.woff2'] };
 }
 
@@ -65,7 +67,7 @@ export function similarPage() {
 <div class="wrap narrow">${js}${gated('similar_verses', `<div data-alike><section class="card alike-run" data-run aria-live="polite"><p class="empty">Loading…</p></section>
   <section class="alike-saved" aria-labelledby="as-h"><h2 id="as-h">Pairs to look at again</h2><p class="help" data-saved-none>Pairs you keep, and pairs you got wrong last time, wait here.</p><ul class="alike-list" data-saved></ul></section>
   <details class="fold"><summary>${icon('info')}About these pairs</summary><div><p data-about></p><p>The pairs were found by a program that compares the exact text of the Quran, letter by letter. It shows where two verses part, and does not explain why. For that, ask your teacher or read a tafsir.</p><p>This helps you to revise. It says nothing about your worth as a Muslim.</p></div></details>
-  <p class="data-credit" data-more></p></div>`)}</div>`, scripts: ['similar'], preload: ['/assets/fonts/amiri-quran.woff2'] };
+  <p class="data-credit" data-more></p>${unread}</div>`)}</div>`, scripts: ['similar'], preload: ['/assets/fonts/amiri-quran.woff2'] };
 }
 
 // ── Between prayers
@@ -73,7 +75,8 @@ export function betweenPage() {
   return { path: '/between-prayers', title: 'Between prayers', description: 'Four short cards for a quiet moment: a hadith, a verse, words of remembrance and one of the names of Allah, each with its source.',
     body: `${pageHead({ title: 'Between prayers', lead: 'Four short cards, about a minute each. Then it is finished until after the next prayer.' })}
 <div class="wrap narrow">${js}${gated('between_prayers', `<div data-between><section class="moment-box" aria-label="Cards" aria-roledescription="carousel"><div class="moments" data-moments tabindex="0" role="group" aria-label="Cards"></div><div class="moment-nav"><button type="button" class="icon-btn" data-prev aria-label="Previous card">${icon('left')}</button><p data-where role="status"></p><button type="button" class="icon-btn" data-next aria-label="Next card">${icon('right')}</button></div></section>
-  <details class="fold" data-moment-settings><summary>${icon('settings')}What to show</summary><div>${[['hadith', 'Hadith'], ['verse', 'A verse, and where to read its tafsir'], ['dhikr', 'Words of remembrance'], ['name', 'One of the 99 Names']].map(([k, l]) => `<fieldset class="choices"><legend>${l}</legend><div class="choice-row">${chips(`k-${k}`, [['all', 'Every time', true], ['less', 'Less often'], ['off', 'Never']])}</div></fieldset>`).join('')}<p class="help">There are no streaks and no endless scrolling here. The next cards depend only on the date and the time of day, never on what you do.</p></div></details></div>`)}</div>`, scripts: ['between'], preload: ['/assets/fonts/amiri-arabic.woff2', '/assets/fonts/amiri-quran.woff2'] };
+  <details class="fold" data-moment-settings><summary>${icon('settings')}What to show</summary><div>${[['hadith', 'Hadith'], ['verse', 'A verse, and where to read its tafsir'], ['dhikr', 'Words of remembrance'], ['name', 'One of the 99 Names']].map(([k, l]) => `<fieldset class="choices"><legend>${l}</legend><div class="choice-row">${chips(`k-${k}`, [['all', 'Every time', true], ['less', 'Less often'], ['off', 'Never']])}</div></fieldset>`).join('')}<p class="help">There are no streaks and no endless scrolling here. The next cards depend only on the date and the time of day, never on what you do.</p></div></details>
+  ${unread}</div>`)}</div>`, scripts: ['between'], preload: ['/assets/fonts/amiri-arabic.woff2', '/assets/fonts/amiri-quran.woff2'] };
 }
 
 // ── Evening check
@@ -103,7 +106,7 @@ export function missedPage() {
     <h3>My pace</h3><div class="field"><label for="pace-mode">How I want to do it</label><select id="pace-mode" data-mode><option value="each">With each prayer, more of the same prayer</option><option value="any">A number a day, whichever I like</option></select></div><div class="field"><label for="pace-n" data-n-label>How many with each prayer</label><input id="pace-n" type="number" min="1" max="50" value="1" inputmode="numeric" data-n></div>
     <fieldset class="choices"><legend>On these days</legend><div class="choice-row">${chips('md', [['1', 'Monday', true], ['2', 'Tuesday', true], ['3', 'Wednesday', true], ['4', 'Thursday', true], ['5', 'Friday', true], ['6', 'Saturday', true], ['0', 'Sunday', true]], 'checkbox')}</div></fieldset>
     <div class="btn-row"><button class="btn btn-primary">Save my plan</button></div><p class="form-msg" data-owed-msg role="status"></p></form>
-  <aside class="differ"><h2>${icon('scales')}Before you begin</h2><p>${inline('The Prophet ﷺ said that whoever forgets a prayer should pray it when they remember. [[h:65088]] Most scholars say that prayers left out on purpose are made up too. Some say that they cannot be made up, and that such a person repents and prays many voluntary prayers instead.')}</p><p>Scholars also differ on the order of made-up prayers and on how quickly they must be done. This page only helps you to count. It cannot know how many prayers you owe, and it does not say that a plan settles the duty. For your own case, ask a scholar you trust.</p><p>Women do not make up the prayers of their menstruation, so leave those days out of your estimate. ${cite('h:3449')}</p><p class="review-note">${icon('info')}<span>Not yet reviewed by a qualified scholar.</span></p></aside>
+  <aside class="differ"><h2>${icon('scales')}Before you begin</h2><p>${inline('The Prophet ﷺ said that whoever forgets a prayer should pray it when they remember. [[h:65088]] Most scholars say that prayers left out on purpose are made up too. Some say that they cannot be made up, and that such a person repents and prays many voluntary prayers instead.')}</p><p>Scholars also differ on the order of made-up prayers and on how quickly they must be done. This page only helps you to count. It cannot know how many prayers you owe, and it does not say that a plan settles the duty. For your own case, ask a scholar you trust.</p><p>Women do not make up the prayers of their menstruation, so leave those days out of your estimate. ${cite('h:3449')}</p>${unread}</aside>
   <section data-log-box hidden aria-labelledby="ml-h"><h2 id="ml-h">What I have made up</h2><ul class="made-log" data-made-log></ul><p class="btn-row"><button type="button" class="btn btn-quiet" data-restart>${icon('refresh')}Start the count again</button><button type="button" class="btn btn-danger" data-erase>${icon('trash')}Delete everything here</button></p></section></div>`)}</div>`, scripts: ['missed'] };
 }
 

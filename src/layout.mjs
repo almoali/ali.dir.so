@@ -6,8 +6,10 @@ export const SITE = 'https://ali.dir.so';
 export const API = 'https://ali-dir-so.onrender.com';
 export const CONTACT_EMAIL = 'admin@ali.dir.so';
 
-/** Shows "Sign in" and "Get started" in the header. Set to false to publish the website before its server exists. */
-export const ACCOUNTS_OPEN = true;
+/** Shows "Sign in" and "Get started" in the header. OPEN is false while the website has no server. Set it to true once
+ *  the server runs, then `npm run build` and publish. The account tests build with ADS_ACCOUNTS=open, so they always see both. */
+const OPEN = false;
+export const ACCOUNTS_OPEN = OPEN || process.env.ADS_ACCOUNTS === 'open';
 
 const NAV = [
   { label: 'Learn', items: [

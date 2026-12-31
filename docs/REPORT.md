@@ -109,7 +109,7 @@ Testing the real apps found faults that tests in Chrome could not show. All of t
 
 | What | Why | Without it |
 |---|---|---|
-| Render account: server and a paid PostgreSQL | Everything with an account, the Guide, content | These parts stay hidden |
+| Render account: server and a paid PostgreSQL | Everything with an account, the Guide, content | These parts say that the service cannot be reached. The header does not offer to sign in |
 | `ACCOUNT_SECRET`, `DATA_KEY`, `ADMIN_EMAILS` | Signing in, encryption, `/admin` | No accounts. Keep a copy of `DATA_KEY` |
 | Resend key and a verified domain | Emails with codes | No accounts, no contact form through the server |
 | New Gemini key with billing. Delete the old one | The Guide | The Guide stays off |
@@ -117,7 +117,7 @@ Testing the real apps found faults that tests in Chrome could not show. All of t
 | Apple Developer Program | Sign in with Apple, iPhone app | Neither |
 | Google Play Console | Android app | The app can only be installed by hand |
 | Polar: approval, keys, products, refund rule, annual prices | Selling | Nothing is sold |
-| A qualified reviewer, a Quran teacher, an Arabic proof-reader | Religious texts, similar verses, interface | Every page keeps saying that it has not been reviewed |
+| A qualified reviewer, a Quran teacher, an Arabic proof-reader | Religious texts, similar verses, interface | The pages with our own texts or selections keep saying that they have not been reviewed |
 | Licences for the adhan, adhkar and recitation | Sound | Soft tone; streaming only |
 | Legal check of Privacy and Terms | Members and payments | A risk to you |
 
@@ -125,9 +125,9 @@ Not needed: keys for push messages. The phones give the alerts themselves.
 
 ## Steps to finish, in order
 
-1. **Publish** this branch to the website, once you approve. Everything that needs the server stays hidden.
+1. **Published** on 31 December 2026 after your approval. While there is no server, the header does not offer to sign in, and the account pages say that the service cannot be reached.
 2. **Test server:** open Render, create `render.staging.yaml` as a Blueprint, enter the keys, go through [ENVIRONMENTS.md](ENVIRONMENTS.md).
-3. **Real server:** the same with a paid database, then the keys for email, Google, Apple and Gemini.
+3. **Real server:** the same with a paid database, then the keys for email, Google, Apple and Gemini. When it runs, set `OPEN` to `true` in `src/layout.mjs`, run `npm run build` and publish: the header then offers to sign in.
 4. **Reviews:** religious texts, similar verses, Arabic, Privacy and Terms. Reviewed texts are marked at `/admin`, with name and date.
 5. **Payments:** Polar's test mode with the checklist in [ACCOUNTS.md](ACCOUNTS.md), then real ones.
 6. **Apps:** the checklist for real phones in [app/README.md](../app/README.md), then the store accounts, signing and the first upload.
