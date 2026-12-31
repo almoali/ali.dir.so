@@ -58,19 +58,11 @@ if (process.env.PROBE) {
   const wear = async (text) => { kept?.close(); kept = null; if (!text) return; const p = await until(() => app.page(), 'the page'); kept = new WebSocket(p.webSocketDebuggerUrl); await new Promise((ok) => { kept.onopen = ok; }); const say = (id, method, params) => new Promise((ok) => { const f = (m) => { if (JSON.parse(m.data).id === id) { kept.removeEventListener('message', f); ok(); } }; kept.addEventListener('message', f); kept.send(JSON.stringify({ id, method, params })); }); await say(1, 'Page.enable', {}); await say(2, 'Page.addScriptToEvaluateOnNewDocument', { source: `{ const s = new CSSStyleSheet(); s.replaceSync(${JSON.stringify(text)}); document.adoptedStyleSheets = [s]; }` }); };
   const count = async (name, test = '1', rounds = 5) => { let bad = 0; let n = 0; const what = []; for (let k = 0; k < rounds; k++) { try { await app.go('/prayer'); await app.run("document.querySelector('#reminders').open = true; 1"); await app.do('alerts', true); await nap(600); for (const step of ['on', 'loaded again', 'off']) { if (step === 'loaded again') await app.go('/prayer'); if (step === 'off') { await app.do('alerts', false); await app.go('/prayer'); } const r = await compare(); n++; if (r !== 'same') { bad++; what.push(r); } } } catch (e) { what.push(e.message.slice(0, 80)); } } console.log('COUNT', name, `${bad} of ${n}`, 'in effect:', await app.run(`String(${test})`).catch((e) => e.message.slice(0, 60)), JSON.stringify([...new Set(what)])); return bad; };
   await app.go('/prayer'); await app.do('place', LONDON); const cs = (sel, k, pseudo) => `getComputedStyle(document.querySelector('${sel}')${pseudo ? `, '${pseudo}'` : ''}).${k}`;
-  await count('as it is');
-  if (process.env.NEWVIEW) { await count('as it is, more', '1', 8); await w.end?.(); process.exit(0); }
-  for (const [name, text, test] of [
-    ['card with its own layer', '.day-card { will-change: transform; }', cs('.day-card', 'willChange')],
-    ['no mask on the pattern', '.page-head::after { -webkit-mask: none !important; mask: none !important; }', cs('.page-head', 'maskImage', '::after')],
-    ['head without pattern', '.page-head::after { display: none !important; }', cs('.page-head', 'display', '::after')],
-    ['header without blur', '.site-header { backdrop-filter: none !important; }', cs('.site-header', 'backdropFilter')],
-    ['main as its own layer', 'main { will-change: transform; }', cs('main', 'willChange')],
-    ['no tab bar', '.tabbar { display: none !important; }', cs('.tabbar', 'display')],
-    ['nothing glides', 'html { scroll-behavior: auto !important; }', cs('html', 'scrollBehavior')],
-  ]) { await wear(text); await count(name, test); }
-  await wear(''); await count('as it is, again');
-  for (const f of ['--disable-partial-raster', '--disable-gpu-rasterization']) { sh(`echo '_ ${f}' > /data/local/tmp/webview-command-line`); await app.restart(); await count(f); }
+  const PAGES = ['/plan', '/ramadan', '/thirty-days', '/journey', '/learn', '/listen', '/names', '/progress', '/evening'];
+  const tour = async (name, text, test, rounds = 5) => { await wear(text); await count(name, test, 10); const r = {}; for (let k = 0; k < rounds; k++) for (const x of PAGES) { let v; try { await app.go(x); v = await compare(); } catch (e) { v = e.message.slice(0, 60); } (r[x] ??= {})[v] = (r[x][v] ?? 0) + 1; } console.log('TOUR', name, JSON.stringify(r)); };
+  await tour('as it is', '', '1');
+  await tour('heading: pattern on its own layer', '.page-head::after { will-change: transform; }', cs('.page-head', 'willChange', '::after'));
+  await tour('card on its own layer', '.day-card { will-change: transform; }', '1');
   await w.end?.(); process.exit(0);
 }
 
