@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        draw: ['lavapipe', 'swiftshader_indirect -feature -Vulkan']
+        draw: ['lavapipe', 'guest', 'swiftshader']
     env: { DRAW: '${{ matrix.draw }}', PROBE: '1' }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
