@@ -7,8 +7,14 @@ import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { PublicError, invalid, unavailable } from './errors.js';
 import { emailOk } from './accounts.js';
 import { createAdmin } from './admin.js';
+import { createBilling } from './billing/billing.js';
+import { createConversations } from './conversations.js';
+import { createFamily } from './family.js';
+import { createOidc } from './oidc.js';
+import { allowed, guideLimit } from './plans.js';
+import { accountRoutes, outsideRoutes } from './routes/account.js';
+import { createSupport } from './support.js';
 import { createUsage } from './usage.js';
-import { extrasOf } from './plans.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 // The website's own files. Anything not matched here is never served, whatever is in the folder.
@@ -24,11 +30,20 @@ const str = (v, name, { min = 0, max }) => {
   return s;
 };
 
-export async function createApp({ config, guide, mailer, accounts = null, usage = null, log = () => {} }) {
+export async function createApp({ config, guide, mailer, accounts = null, usage = null, payments = null, log = () => {} }) {
   usage ??= await createUsage({ prices: config.prices, log });
   // What an administrator can change while the server runs. It can only lower the limits set on the server.
   let chosen = accounts ? (await accounts.settings()).guide ?? {} : {};
   const controls = { now: () => ({ paused: chosen.paused === true, dailyTotal: Math.min(chosen.dailyTotal ?? config.limits.totalDay, config.limits.totalDay) }), async set(o) { chosen = { ...chosen, ...o }; await accounts.set('guide', chosen); } };
+  // Switches for the owner: new accounts, and new purchases. Turning one off never affects what people already have.
+  let switches = accounts ? (await accounts.settings()).switches ?? {} : {};
+  const open = () => ({ registration: switches.registration !== false, selling: config.payments.open && switches.selling !== false });
+  const flip = async (o) => { switches = { ...switches, ...o }; await accounts.set('switches', switches); };
+  const note = (kind, detail) => { accounts?.note(kind, detail).catch((e) => log({ error: 'events', name: e?.name })); };
+  const now = accounts?.now ?? Date.now; const parts = { accounts, mailer, site: config.site, contact: config.mail.to, now };
+  const conversations = accounts && createConversations(parts); const family = accounts && createFamily(parts); const support = accounts && createSupport(parts);
+  const billing = accounts && createBilling({ accounts, provider: payments, allowedToSell: () => open().selling, limits: config.limits, now });
+  const oidc = accounts && createOidc({ settings: config, accounts, base: config.base, sites: [...config.origins, ...(config.base ? [config.base] : [])], insecure: config.insecureProvider === true, now });
   const features = () => ({ guide: guide.enabled && !controls.now().paused, questions: !!mailer, contact: !!mailer, accounts: !!accounts });
   const app = express();
   app.disable('x-powered-by'); app.set('trust proxy', config.onRender ? 1 : false);
@@ -42,6 +57,10 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
   }));
 
   const api = express.Router();
+  const limited = (message) => (req, res, next) => next(new PublicError(429, 'rate_limited', message));
+  const limiter = (windowMs, limit, message, extra = {}) => rateLimit({ windowMs, limit, standardHeaders: 'draft-8', legacyHeaders: false, keyGenerator: ip, handler: limited(message), ...extra });
+  const body = express.json({ limit: '40kb' });
+  if (accounts) outsideRoutes({ api, billing, oidc, usage, note, limiter });
   api.use((req, res, next) => {
     const origin = req.get('origin'); res.vary('Origin'); res.set('cache-control', 'no-store');
     const own = origin && origin === `${req.protocol}://${req.get('host')}`;
@@ -50,21 +69,24 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
     if (req.method === 'OPTIONS') return res.sendStatus(204);
     return next();
   });
-  const limited = (message) => (req, res, next) => next(new PublicError(429, 'rate_limited', message));
-  const limiter = (windowMs, limit, message, extra = {}) => rateLimit({ windowMs, limit, standardHeaders: 'draft-8', legacyHeaders: false, keyGenerator: ip, handler: limited(message), ...extra });
-  const body = express.json({ limit: '40kb' });
+  const token = (req) => /^Bearer ([\w-]{20,80})$/.exec(req.get('authorization') ?? '')?.[1];
+  const signedIn = async (req, _, next) => { req.session = await accounts.session(token(req)); if (!req.session) throw new PublicError(401, 'signed_out', 'Please sign in again.'); req.user = req.session.id; next(); };
+  /** The website a request came from, among the allowed ones, for links that lead back to it. */
+  const siteOf = (req) => { const origin = req.get('origin'); return config.origins.includes(origin) || (origin && origin === config.base) ? origin : config.site; };
   const notABot = (b) => { if (b.website || !(Number(b.elapsed) >= 2000)) throw invalid('We could not accept that. Please reload the page and try again.'); };
 
   api.get('/health', (_, res) => res.json({ ok: true }));
-  api.get('/status', (_, res) => res.json({ features: features() }));
+  api.get('/status', (_, res) => res.json({ features: features(), ...(accounts ? { registration: open().registration, providers: oidc.providers() } : {}) }));
 
   // ---- A.D.S Guide
   let running = 0;
-  const perDay = limiter(24 * HOUR, config.limits.perVisitorDay, 'You have reached today’s limit for the Guide. Please come back tomorrow. The library and search are still open.');
+  const member = (req) => allowed(req.session?.plan, 'guide_more_questions');
+  // A visitor is counted by address. Someone whose plan includes more questions is counted by account.
+  const perDay = limiter(24 * HOUR, (req) => guideLimit(req.session?.plan ?? 'free', config.limits), 'You have reached today’s limit for the Guide. Please come back tomorrow. The library and search are still open.', { keyGenerator: (req) => (member(req) ? `member:${req.session.id}` : ip(req)) });
   api.post('/guide',
     limiter(60_000, config.limits.perMinute, 'That is a lot of questions at once. Please wait a minute and try again.'),
     body,
-    (req, _, next) => {
+    async (req, _, next) => {
       const b = req.body ?? {};
       if (b.adult !== true) throw new PublicError(400, 'adult_required', 'Please confirm that you are 18 or over before using the Guide.');
       req.question = str(b.question, 'question', { min: 2, max: 1000 });
@@ -72,28 +94,35 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
       req.history = (b.history ?? []).slice(-6).map((m) => { if (!m || !['user', 'guide'].includes(m.role) || typeof m.text !== 'string') throw invalid('The conversation could not be read.'); return { role: m.role, text: m.text.slice(0, 1500) }; });
       if (!guide.enabled) throw unavailable('The Guide is not switched on yet.');
       if (controls.now().paused) throw unavailable('The Guide is resting for now. The library and search are still open.');
+      const t = accounts && token(req); req.session = t ? await accounts.session(t) : null;
+      // Nothing is kept unless the person asked for it with this question. The conversation is then read from their account.
+      req.save = b.save === true && !!accounts; if (req.save && !req.session) throw new PublicError(401, 'signed_out', 'Please sign in again.');
+      if (req.save && b.conversation) { req.conversation = String(b.conversation); req.history = await conversations.context(req.session.id, req.conversation); }
       next();
     },
     perDay,
     async (req, res) => {
-      if (usage.today('guide_questions') >= controls.now().dailyTotal) throw new PublicError(429, 'daily_limit', 'The Guide has reached its limit for today. Please try again tomorrow. The library and search are still open.');
+      const paid = member(req); const counted = paid ? 'guide_questions_members' : 'guide_questions';
+      if (paid ? controls.now().dailyTotal === 0 || usage.today(counted) >= config.limits.membersDay : usage.today(counted) >= controls.now().dailyTotal) throw new PublicError(429, 'daily_limit', 'The Guide has reached its limit for today. Please try again tomorrow. The library and search are still open.');
       if (running >= config.limits.concurrent) throw new PublicError(503, 'busy', 'The Guide is busy. Please try again in a moment.');
-      usage.add('guide_questions'); running++;
+      usage.add(counted); running++;
       const gone = new AbortController(); res.on('close', () => { if (!res.writableFinished) gone.abort(); });
       res.set({ 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-accel-buffering': 'no' });
       const send = (o) => { if (!res.writableEnded && !gone.signal.aborted) res.write(`${JSON.stringify(o)}\n`); };
       try {
         const answer = await guide.ask({ question: req.question, history: req.history }, { stage: (stage, detail) => send({ type: 'stage', stage, ...(detail ? { detail } : {}) }), signal: gone.signal, spent: (u) => { usage.add('tokens_in', u?.total_input_tokens ?? 0); usage.add('tokens_out', (u?.total_output_tokens ?? 0) + (u?.total_thought_tokens ?? 0)); } });
-        usage.add('guide_answers'); send({ type: 'answer', answer, remaining: req.rateLimit?.remaining });
+        // If saving fails the answer still arrives, and the page says that it was not saved.
+        let saved; if (req.save && !gone.signal.aborted) saved = await conversations.add(req.session.id, req.conversation, req.question, answer).catch((e) => { if (!(e instanceof PublicError)) { log({ error: 'saving a conversation', name: e?.name }); note('server', 'a conversation could not be saved'); } return { failed: e instanceof PublicError ? e.message : 'This answer could not be saved in your account.' }; });
+        usage.add('guide_answers'); send({ type: 'answer', answer, remaining: req.rateLimit?.remaining, ...(saved?.failed ? { notSaved: saved.failed } : saved ? { conversation: saved.conversation, id: saved.messages[1].id } : {}) });
       } catch (e) {
-        if (!gone.signal.aborted) { usage.add('guide_failures'); if (!(e instanceof PublicError)) log({ error: 'guide', name: e?.name, status: e?.status }); send({ type: 'error', error: e instanceof PublicError ? { code: e.code, message: e.message } : { code: 'server', message: 'The Guide could not answer just now.' } }); }
+        if (!gone.signal.aborted) { usage.add('guide_failures'); if (!(e instanceof PublicError)) { log({ error: 'guide', name: e?.name, status: e?.status }); note('guide', `${e?.name ?? 'Error'} ${e?.status ?? ''}`.trim()); } send({ type: 'error', error: e instanceof PublicError ? { code: e.code, message: e.message } : { code: 'server', message: 'The Guide could not answer just now.' } }); }
       } finally { running--; res.end(); }
     });
 
   // ---- Mail to the administration
   const TOPICS = ['general', 'correction', 'technical', 'partnership'];
   const mailLimit = () => limiter(HOUR, 5, 'You have sent several messages in a short time. Please try again in an hour.', { skipFailedRequests: true });
-  const deliver = async (message, res, kind) => { try { await mailer.send(message); usage.add(kind); } catch (e) { usage.add('mail_failures'); log({ error: 'mail', status: e?.status }); throw unavailable('The message could not be sent just now.'); } res.json({ ok: true }); };
+  const deliver = async (message, res, kind) => { try { await mailer.send(message); usage.add(kind); } catch (e) { usage.add('mail_failures'); log({ error: 'mail', status: e?.status }); note('mail', 'a message from a form could not be sent'); throw unavailable('The message could not be sent just now.'); } res.json({ ok: true }); };
 
   api.post('/questions', mailLimit(), body, async (req, res) => {
     const b = req.body ?? {};
@@ -116,25 +145,8 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
 
   // ---- Optional accounts
   if (accounts) {
-    const token = (req) => /^Bearer ([\w-]{20,80})$/.exec(req.get('authorization') ?? '')?.[1];
-    const signedIn = async (req, _, next) => { req.session = await accounts.session(token(req)); if (!req.session) throw new PublicError(401, 'signed_out', 'Please sign in again.'); req.user = req.session.id; next(); };
-    api.post('/account/code', limiter(HOUR, 6, 'Too many codes were requested. Please try again in an hour.'), body, async (req, res) => { try { await accounts.sendCode(req.body?.email); } catch (e) { if (e instanceof PublicError) throw e; log({ error: 'code', status: e?.status }); throw unavailable('The code could not be sent just now. Please try again later.'); } res.json({ ok: true }); });
-    // With a code: sign in, open an account, or set a new password. Without one: a password sign-in.
-    api.post('/account/session', limiter(15 * 60_000, 15, 'Too many attempts. Please wait a few minutes.'), body, async (req, res) => {
-      const b = req.body ?? {};
-      if (b.code === undefined) { const t = await accounts.signInWithPassword(b.email, b.password); usage.add('sign_ins'); res.json({ token: t }); return; }
-      const create = b.create === true; if (create && b.adult !== true) throw new PublicError(400, 'adult_required', 'Please confirm that you are 18 or over.');
-      const { token: t, made } = await accounts.signIn(b.email, b.code, { create, ...(b.password !== undefined ? { password: b.password } : {}) }); usage.add('sign_ins'); if (made) usage.add('accounts_created'); res.json({ token: t, created: made });
-    });
-    api.delete('/account/session', signedIn, async (req, res) => { await accounts.signOut(token(req)); res.json({ ok: true }); });
-    const sync = limiter(60_000, 30, 'Please wait a moment before syncing again.');
-    api.get('/account', sync, signedIn, async (req, res) => { const { email, role, created, hasPassword, plan } = req.session; res.json({ email, role, created, hasPassword, plan, extras: extrasOf(plan), devices: await accounts.devices(req.user) }); });
-    api.delete('/account/others', sync, signedIn, async (req, res) => { await accounts.signOutOthers(req.user, token(req)); res.json({ ok: true }); });
-    api.get('/account/export', limiter(HOUR, 10, 'Please wait before asking for another copy.'), signedIn, async (req, res) => res.json(await accounts.everything(req.user)));
-    api.get('/account/progress', sync, signedIn, async (req, res) => res.json(await accounts.synced(req.user)));
-    api.put('/account/progress', sync, signedIn, express.json({ limit: '300kb' }), async (req, res) => { const rev = await accounts.saveProgress(req.user, req.body?.data, req.body?.base); res.json({ ok: true, rev }); });
-    api.delete('/account', signedIn, async (req, res) => { await accounts.remove(req.user); usage.add('accounts_deleted'); res.json({ ok: true }); });
-    api.use('/admin', createAdmin({ accounts, usage, config, features, signedIn, controls, limiter: limiter(60_000, 60, 'Please wait a moment.') }));
+    accountRoutes({ api, accounts, conversations, billing, family, support, oidc, usage, config, limiter, body, str, signedIn, token, siteOf, open, note, mailer, log });
+    api.use('/admin', createAdmin({ accounts, billing, family, support, oidc, usage, config, features, open, flip, signedIn, controls, now, limiter: limiter(60_000, 60, 'Please wait a moment.') }));
   }
   api.use((_, __, next) => next(new PublicError(404, 'not_found', 'There is nothing at this address.')));
   app.use('/api', api);
@@ -147,7 +159,7 @@ export async function createApp({ config, guide, mailer, accounts = null, usage 
 
   app.use((e, req, res, _next) => {
     const known = e instanceof PublicError; const status = known ? e.status : e?.type === 'entity.too.large' ? 413 : e?.status >= 400 && e?.status < 500 ? 400 : 500;
-    if (status === 500) log({ error: 'unhandled', name: e?.name, path: req.path });
+    if (status === 500) { const path = req.path.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, ':id').slice(0, 80); log({ error: 'unhandled', name: e?.name, path }); note('server', `${e?.name ?? 'Error'} ${path}`); }
     if (res.headersSent) { res.end(); return; }
     res.status(status).json({ error: known ? { code: e.code, message: e.message } : status === 413 ? { code: 'too_long', message: 'That is too long to send.' } : status === 400 ? { code: 'invalid', message: 'The request could not be read.' } : { code: 'server', message: 'Something went wrong on our side. Please try again.' } });
   });

@@ -27,6 +27,30 @@ services:
         sync: false
       - key: ACCOUNT_SECRET
         generateValue: true
+      # Encrypts personal data in the database. Copy it to a safe place: a backup cannot be read without it.
+      - key: DATA_KEY
+        generateValue: true
       # The addresses that may open /admin, separated by commas
       - key: ADMIN_EMAILS
         sync: false
+      # Sign in with Google and Apple, and paid memberships. All of them stay off until filled in.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: APPLE_CLIENT_ID
+        sync: false
+      - key: APPLE_TEAM_ID
+        sync: false
+      - key: APPLE_KEY_ID
+        sync: false
+      - key: APPLE_PRIVATE_KEY
+        sync: false
+      - key: POLAR_ACCESS_TOKEN
+        sync: false
+      - key: POLAR_WEBHOOK_SECRET
+        sync: false
+      - key: POLAR_SERVER
+        value: sandbox
+      - key: PAYMENTS_OPEN
+        value: "no"

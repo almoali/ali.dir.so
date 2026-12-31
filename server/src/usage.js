@@ -1,11 +1,12 @@
 // Daily totals only: how many questions, tokens and emails. Never who, and never what was asked.
-const SCHEMA = 'CREATE TABLE IF NOT EXISTS usage_days (day date NOT NULL, kind text NOT NULL, n bigint NOT NULL DEFAULT 0, PRIMARY KEY (day, kind))';
-export const KINDS = ['guide_questions', 'guide_answers', 'guide_failures', 'tokens_in', 'tokens_out', 'private_questions', 'contact_messages', 'mail_failures', 'accounts_created', 'accounts_deleted', 'sign_ins'];
+import { migrate } from './db.js';
+
+export const KINDS = ['guide_questions', 'guide_questions_members', 'guide_answers', 'guide_failures', 'tokens_in', 'tokens_out', 'private_questions', 'contact_messages', 'mail_failures', 'accounts_created', 'accounts_deleted', 'sign_ins', 'sign_in_failures'];
 const keyOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 export async function createUsage({ db = null, prices = { in: 0, out: 0 }, now = () => Date.now(), log = () => {} } = {}) {
   const days = new Map(); const bucket = (k) => { if (!days.has(k)) { days.set(k, {}); while (days.size > 95) days.delete(days.keys().next().value); } return days.get(k); };
-  if (db) { await db.query(SCHEMA); const { rows } = await db.query('SELECT kind, n FROM usage_days WHERE day = $1', [keyOf(now())]); for (const r of rows) bucket(keyOf(now()))[r.kind] = Number(r.n); }
+  if (db) { await migrate(db); const { rows } = await db.query('SELECT kind, n FROM usage_days WHERE day = $1', [keyOf(now())]); for (const r of rows) bucket(keyOf(now()))[r.kind] = Number(r.n); }
   /** Pounds, from the prices in the settings. An estimate: Google's own bill is what counts. */
   const cost = (d) => ((d.tokens_in ?? 0) * prices.in + (d.tokens_out ?? 0) * prices.out) / 1e6;
   return {
