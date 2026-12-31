@@ -27,3 +27,6 @@ services:
         sync: false
       - key: ACCOUNT_SECRET
         generateValue: true
+      # The addresses that may open /admin, separated by commas
+      - key: ADMIN_EMAILS
+        sync: false

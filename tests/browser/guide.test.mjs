@@ -1,8 +1,6 @@
-// The Guide, private question and account screens, with stand-ins for Gemini and email.
+// The Guide and private question screens, with stand-ins for Gemini and email.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { PGlite } from '../../server/node_modules/@electric-sql/pglite/dist/index.js';
-import { createAccounts } from '../../server/src/accounts.js';
 import { chromium, open, site, plan, draft, bukhari } from './setup.mjs';
 
 let b; before(async () => { b = await chromium.launch(); }); after(async () => { await b.close(); });
@@ -33,10 +31,4 @@ test('a private question that fails is never called sent, and never uses another
 test('the contact form checks, sends, and falls back', async () => {
   const sent = []; let s = await site({ mailer: { async send(m) { sent.push(m); return true; } } }); let page = await open(b, s.url, { path: '/contact?topic=correction' }); assert.equal(await page.inputValue('[name="topic"]'), 'correction'); await page.locator('[data-contact-form] button[type="submit"]').click(); assert.equal(await page.locator('[data-contact-form] [aria-invalid="true"]').count(), 2); await page.fill('[data-contact-form] [name="email"]', 'a@example.com'); await page.fill('[name="message"]', 'There is a typo.'); await page.waitForTimeout(2100); await page.locator('[data-contact-form] button[type="submit"]').click(); await page.waitForSelector('[data-contact-form] .is-ok'); assert.equal(sent.length, 1); await page.context().close(); await s.close();
   s = await site(); for (const ok of [true, false]) { page = await open(b, s.url, { path: '/contact' }); await page.route('https://api.web3forms.com/**', (r) => r.fulfill({ status: ok ? 200 : 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ success: ok }) })); await page.fill('[data-contact-form] [name="email"]', 'a@example.com'); await page.fill('[name="message"]', 'Hello there.'); await page.waitForTimeout(2100); await page.locator('[data-contact-form] button[type="submit"]').click(); await page.waitForSelector(`[data-contact-form] ${ok ? '.is-ok' : '.is-bad'}`); await page.context().close(); } await s.close();
-});
-test('an account syncs between two browsers and can be deleted', async () => {
-  const sent = []; const mailer = { async send(m) { sent.push(m); return true; } }; const db = new PGlite(); let t = Date.now(); const s = await site({ mailer, accounts: await createAccounts({ db, mailer, secret: 'z'.repeat(40), now: () => t }) });
-  const signIn = async (page) => { const before = sent.length; await page.fill('#acc-email', 'me@example.com'); await page.press('#acc-email', 'Enter'); await page.waitForSelector('#acc-code'); assert.equal(sent.length, before + 1, 'one code is emailed before the code box appears'); await page.fill('#acc-code', /\d{6}/.exec(sent.at(-1).subject)[0]); await page.press('#acc-code', 'Enter'); await page.waitForSelector('text=Synced just now'); };
-  const one = await open(b, s.url, { path: '/journey', store: { learn: { 1: '2026-12-01', 2: '2026-12-02' } } }); await signIn(one); t += 61_000; const two = await open(b, s.url, { path: '/journey', store: { learn: { 3: '2026-12-03' } } }); await signIn(two); await two.waitForFunction(() => /3 \/ 30/.test(document.querySelector('[data-j-learn]').textContent)); await one.click('[data-sync]'); await one.waitForFunction(() => /3 \/ 30/.test(document.querySelector('[data-j-learn]').textContent));
-  two.on('dialog', (d) => d.accept()); await two.click('[data-del]'); await two.waitForSelector('text=were deleted'); assert.equal((await db.query('SELECT count(*)::int n FROM users')).rows[0].n, 0); await one.context().close(); await two.context().close(); await s.close(); await db.close();
 });

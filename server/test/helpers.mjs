@@ -14,8 +14,8 @@ export function fakeGemini(p, a) {
 export const guideWith = (p, a) => { const gemini = fakeGemini(p, a); return { gemini, guide: createGuide({ gemini, library }) }; };
 const open = new Set();
 export const closeAll = () => Promise.all([...open].map((c) => c()));
-export async function start({ env = {}, guide = createGuide({ gemini: null, library }), mailer = null, accounts = null, log } = {}) {
-  const app = createApp({ config: readConfig(env), guide, mailer, accounts, log });
+export async function start({ env = {}, guide = createGuide({ gemini: null, library }), mailer = null, accounts = null, usage = null, log } = {}) {
+  const app = await createApp({ config: readConfig(env), guide, mailer, accounts, usage, log });
   const server = await new Promise((ok) => { const s = app.listen(0, '127.0.0.1', () => ok(s)); });
   const url = `http://127.0.0.1:${server.address().port}`;
   const call = async (method, path, body, headers = {}) => { const r = await fetch(url + path, { method, headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }); const text = await r.text(); let json = null; try { json = JSON.parse(text); } catch { /* not JSON */ } return { status: r.status, headers: r.headers, text, json }; };

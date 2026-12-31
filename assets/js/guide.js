@@ -1,11 +1,12 @@
 // A.D.S Guide chat. Answers arrive as text with numbered markers; every quotation shown comes from
 // the source cards the server builds from its database.
 import * as store from './store.js';
+import * as kept from './guide-store.js';
 import { $, $$, API, copy, esc, icon, badge, status, toast, reduced } from './ui.js';
 
 const log = $('[data-log]'); const form = $('[data-form]'); const box = $('#q'); const consent = $('#consent'); const newBtn = $('[data-new]');
-let messages = store.get('guide', []); let busy = null; let pending = null;
-const save = () => store.set('guide', messages.slice(-24));
+let messages = kept.current(); let busy = null; let pending = null;
+const save = () => kept.keep(messages);
 const isAr = (t) => (t.match(/[\u0621-\u064A]/g) ?? []).length > (t.match(/[A-Za-z]/g) ?? []).length;
 
 /** Renders the small Markdown subset the server allows. Everything is escaped first. */
@@ -31,7 +32,7 @@ function answerHtml(m) {
   if (a.unverified?.length) parts.push(`<div class="standing is-warn">${icon('alert')}<span><strong>Not verified.</strong> ${a.unverified.map(esc).join(' ')}</span></div>`);
   if (a.scholar) parts.push(`<div class="scholar-card"><h3>${icon('hand')}${a.mode === 'crisis' ? 'You can also write to us' : 'This may need a scholar'}</h3><p>${esc(a.scholar)}</p><p class="btn-row"><button type="button" class="btn btn-primary btn-small" data-private>Ask a private question</button></p></div>`);
   if (a.sources.length) parts.push(`<h3 class="src-title">${a.mode === 'sources' ? 'Closest sources in our library' : 'Sources'}</h3><div class="srcs">${a.sources.map((s, i) => srcCard(s, i, m.id)).join('')}</div>`);
-  parts.push(`<div class="answer-tools"><button type="button" data-copy-answer>${icon('copy')}Copy with sources</button><button type="button" data-report>${icon('flag')}Report a problem</button></div>`);
+  parts.push(`<div class="answer-tools"><button type="button" data-copy-answer>${icon('copy')}Copy with sources</button><button type="button" data-keep aria-pressed="${kept.isSaved(m)}">${icon('bookmark')}<span>${kept.isSaved(m) ? 'Saved' : 'Save'}</span></button><button type="button" data-report>${icon('flag')}Report a problem</button></div>`);
   if (a.followUps?.length) parts.push(`<div class="follow">${a.followUps.map((f) => `<button type="button" class="chip" data-ask="${esc(f)}"${isAr(f) ? ' dir="rtl" lang="ar"' : ''}>${esc(f)}</button>`).join('')}</div>`);
   return `<div class="msg answer" data-id="${m.id}"${rtl ? ' dir="rtl" lang="ar"' : ''}>${parts.join('')}</div>`;
 }
@@ -98,7 +99,7 @@ form.addEventListener('submit', (e) => { e.preventDefault(); ask(box.value); });
 $('[data-agree]').addEventListener('click', () => { store.set('guideOk', store.dayKey()); consent.close(); const q = pending; pending = null; if (q) ask(q); });
 $('[data-decline]').addEventListener('click', () => { consent.close(); if (pending) box.value = pending; pending = null; });
 $('[data-about]').addEventListener('click', () => $('#how').showModal());
-newBtn.addEventListener('click', () => { if (busy) { busy.abort(); busy = null; form.querySelector('button').disabled = false; } messages = []; save(); paint(); box.focus(); });
+newBtn.addEventListener('click', () => { stop(); messages = []; kept.fresh(); paint(); box.focus(); });
 
 const plainAnswer = (m) => { const a = m.answer; const i = messages.indexOf(m); const q = messages[i - 1]?.text ?? ''; return { q, text: `${(a.text ?? a.notice ?? '').replace(/\[\[(\d+)\]\]/g, (_, n) => `[${n}]`).replace(/\*+/g, '')}${a.sources.length ? `\n\nSources:\n${a.sources.map((s, n) => `[${n + 1}] ${s.label}${s.verify ? ` ${s.verify}` : ''}`).join('\n')}` : ''}` }; };
 $('[data-guide]').addEventListener('click', (e) => {
@@ -108,11 +109,30 @@ $('[data-guide]').addEventListener('click', (e) => {
   if (c) { e.preventDefault(); const d = $(c.getAttribute('href')); d.open = true; $$('.is-flash').forEach((x) => x.classList.remove('is-flash')); d.classList.add('is-flash'); d.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); $('summary', d).focus({ preventScroll: true }); return; }
   if (!m) return;
   if (e.target.closest('[data-copy-answer]')) { const p = plainAnswer(m); copy(`${p.q}\n\n${p.text}\n\nFrom A.D.S Guide, an AI assistant. Check the sources. https://ali.dir.so/guide`); }
+  const k = e.target.closest('[data-keep]'); if (k) { const on = kept.toggleSaved(m, plainAnswer(m).q); k.setAttribute('aria-pressed', String(on)); $('span', k).textContent = on ? 'Saved' : 'Save'; toast(on ? 'Saved on this device' : 'Removed from saved answers'); }
   if (e.target.closest('[data-private]')) { hand(m); location.href = '/contact#private'; }
   if (e.target.closest('[data-report]')) { hand(m, 'report'); location.href = '/contact?topic=correction'; }
 });
 // Handed to the contact page in this tab only. Nothing is sent until the person chooses to include it.
 function hand(m, kind = 'private') { const p = plainAnswer(m); try { sessionStorage.setItem('ads.context', JSON.stringify({ kind, question: p.q, text: `Question: ${p.q}\n\nAnswer from A.D.S Guide:\n${p.text}` })); } catch { toast('Your browser did not keep the conversation'); } }
+
+// ---- Earlier conversations and saved answers
+const past = $('#past'); const find = $('#past-q'); const lists = $('[data-past-lists]');
+const when = (ms) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: new Date(ms).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+function paintPast() {
+  const { chats, saved, any } = kept.find(find.value); const row = (kind, key, title, sub) => `<li><button type="button" class="past-open" data-${kind}="${esc(key)}" dir="auto"><strong>${esc(title)}</strong><small>${esc(sub)}</small></button><button type="button" class="icon-btn" data-drop-${kind}="${esc(key)}" aria-label="Delete: ${esc(title)}">${icon('trash')}</button></li>`;
+  find.closest('.field').hidden = !any; $('[data-past-clear]').hidden = !any;
+  lists.innerHTML = !any ? '<p class="empty">Your conversations will be listed here. They are kept in this browser only.</p>' : !(chats.length + saved.length) ? '<p class="empty">Nothing here matches those words.</p>' : `${saved.length ? `<h3>Saved answers</h3><ul class="past-list">${saved.map((s) => row('saved', s.m.id, s.q || 'Saved answer', when(s.at))).join('')}</ul>` : ''}${chats.length ? `<h3>Conversations</h3><ul class="past-list">${chats.map((c) => { const n = c.messages.filter((m) => m.role === 'user').length; return row('chat', c.id, c.title ?? 'Conversation', `${when(c.at)}, ${n} question${n === 1 ? '' : 's'}`); }).join('')}</ul>` : ''}`;
+}
+const stop = () => { if (busy) { busy.abort(); busy = null; form.querySelector('button').disabled = false; } };
+const reopen = () => { messages = kept.current(); paint(); };
+$('[data-past]').addEventListener('click', () => { find.value = ''; paintPast(); past.showModal(); }); find.addEventListener('input', paintPast);
+lists.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const { chat, saved, dropChat, dropSaved } = b.dataset;
+  if (dropChat || dropSaved) { if (dropChat) { const open = kept.current() === messages || !messages.length; kept.removeChat(dropChat); if (open && !kept.current().length) { stop(); reopen(); } } else { kept.removeSaved(dropSaved); paint(); } paintPast(); ($('.past-open', lists) ?? $('[data-close]', past)).focus(); return; }
+  stop(); if (chat) kept.openChat(chat); else kept.openSaved(saved); reopen(); past.close(); const at = saved ? $(`.answer[data-id="${CSS.escape(saved)}"]`, log) : $$('.msg-q', log).at(-1); if (at) bottom(at);
+});
+$('[data-past-clear]').addEventListener('click', () => { if (!confirm('Delete all conversations from this browser? Saved answers stay.')) return; stop(); kept.removeChats(); reopen(); paintPast(); });
 
 paint();
 if (messages.length) bottom($$('.msg-q', log).at(-1));

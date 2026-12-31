@@ -48,6 +48,8 @@ Optional settings:
 | `GEMINI_ANSWER_MODEL` | `gemini-3.5-flash-lite` | Writes the answer. To try a stronger model, set `gemini-3.8-flash` and run step 6 again |
 | `GEMINI_PLANNER_MODEL` | `gemini-3.5-flash-lite` | Works out what is being asked |
 | `GEMINI_FALLBACK_MODEL` | `gemini-3.1-flash-lite` | Used at once when either model above is overloaded, at its limit or retired |
+| `ADMIN_EMAILS` | none | Who may open `/admin`. Needs accounts (step 5) |
+| `GEMINI_PRICE_IN`, `GEMINI_PRICE_OUT` | 0.30 and 2.50 | Dollars per million tokens, for the estimate on the admin page |
 
 Never put a key in the code, in a GitHub issue or in a chat. `server/.env` is ignored by Git and is only for your own computer.
 
@@ -73,7 +75,19 @@ Only needed if people should see their progress on more than one device.
    openssl rand -hex 32
    ```
 
-Tables are created on the first start. Email (step 4) must be working, because sign-in codes are emailed.
+Tables are created on the first start. Email (step 4) must be working, because codes are emailed to open an account, to reset a password, and to open the administration page.
+
+4. Add `ADMIN_EMAILS` with your own address (several are separated by commas). Then open `/account`, create an account with that address, and choose **Administration**. For these pages an emailed code is always needed, and it counts for 12 hours.
+
+What each role may do:
+
+| Role | Overview | Members | Content | Usage, settings, roles, activity log |
+|---|---|---|---|---|
+| Support | yes | look only | no | no |
+| Editor | yes | no | yes | no |
+| Admin | yes | yes | yes | yes |
+
+Nobody can see a member's prayers, fasts or other progress there. The server has no route that returns them.
 
 ## 6. Check that it works
 

@@ -4,22 +4,23 @@ import { createGuide } from './guide/guide.js';
 import { createGemini } from './guide/gemini.js';
 import { createMailer } from './mail.js';
 import { createAccounts } from './accounts.js';
+import { createUsage } from './usage.js';
 
 const config = readConfig();
 // One JSON line per event. Questions, answers and addresses are never logged.
 const log = (o) => console.log(JSON.stringify({ at: new Date().toISOString(), ...o }));
 
 const mailer = createMailer(config.mail);
-let accounts = null;
+let accounts = null; let usage = null;
 if (config.accounts.databaseUrl && mailer && (config.accounts.secret?.length ?? 0) >= 32) {
   try {
     const { default: pg } = await import('pg');
     const pool = new pg.Pool({ connectionString: config.accounts.databaseUrl, max: 5, connectionTimeoutMillis: 8000 });
     pool.on('error', (e) => log({ error: 'database', name: e.name }));
-    accounts = await createAccounts({ db: pool, mailer, secret: config.accounts.secret });
+    accounts = await createAccounts({ db: pool, mailer, secret: config.accounts.secret, admins: config.accounts.admins }); usage = await createUsage({ db: pool, prices: config.prices, log });
   } catch (e) { log({ error: 'accounts are off: the database could not be reached', name: e.name, code: e.code }); }
 }
 const guide = createGuide({ gemini: createGemini(config.gemini), log });
-const app = createApp({ config, guide, mailer, accounts, log });
+const app = await createApp({ config, guide, mailer, accounts, usage, log });
 const server = app.listen(config.port, () => log({ listening: config.port, guide: guide.enabled, mail: !!mailer, accounts: !!accounts }));
 process.on('SIGTERM', () => { server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); });

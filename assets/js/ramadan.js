@@ -26,7 +26,7 @@ function now() {
 }
 function days() {
   const list = month(); const f = all(); const k0 = store.dayKey(today());
-  $('[data-ram-days]').innerHTML = list.map((d, i) => { const k = store.dayKey(d); const v = f[k]; const state = fasted(v) ? t('fasted') : missed(v) ? t('not fasted') : t('nothing recorded'); return `<li><button type="button" data-k="${k}" class="${fasted(v) ? 'is-fast' : missed(v) ? 'is-missed' : ''}${v?.n ? ' has-note' : ''}${k === k0 ? ' is-today' : ''}"${k > k0 ? ' disabled' : ''} aria-label="${esc(`${long(d)}, ${state}${v?.n ? `, ${t('has a note')}` : ''}`)}"><b>${num(i + 1)}</b><span>${d.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</span></button></li>`; }).join('');
+  $('[data-ram-days]').innerHTML = list.map((d, i) => { const k = store.dayKey(d); const v = f[k]; const state = fasted(v) ? t('fasted') : missed(v) ? t('not fasted') : t('nothing recorded'); return `<li><button type="button" data-k="${k}" class="${fasted(v) ? 'is-fast' : missed(v) ? 'is-missed' : ''}${v?.n ? ' has-note' : ''}${k === k0 ? ' is-today' : ''}"${k > k0 ? ' disabled' : ''} aria-label="${esc(`${num(i + 1)} ${d.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}, ${long(d)}, ${state}${v?.n ? `, ${t('has a note')}` : ''}`)}"><b>${num(i + 1)}</b> <span>${d.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</span></button></li>`; }).join('');
   const y = hijri(list[0]).y; $('[data-rf-n]').textContent = num(fastedIn((h) => h.m === 9 && h.y === y).length); $('[data-rf-up]').textContent = num(toMakeUp());
 }
 $('[data-ram-days]').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) openDay(b.dataset.k, () => { paint(); $(`[data-k="${b.dataset.k}"]`)?.focus(); }); });

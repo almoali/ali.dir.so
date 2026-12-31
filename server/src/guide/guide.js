@@ -68,7 +68,7 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
     };
   }
 
-  async function ask({ question, history = [] }, { stage = () => {}, signal } = {}) {
+  async function ask({ question, history = [] }, { stage = () => {}, signal, spent = () => {} } = {}) {
     const started = Date.now(); const lang0 = arabicFirst(question) ? 'ar' : 'en';
     // Decided here, without sending the message anywhere.
     if (CRISIS.some((re) => re.test(question)) || CRISIS_AR.test(normalizeArabic(question))) { log({ mode: 'crisis' }); return crisis(lang0); }
@@ -77,7 +77,7 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
 
     stage('understanding');
     let plan; let planned = true;
-    try { plan = cleanPlan((await gemini.plan({ system: PLANNER, input: plannerInput(question, history), schema: PLAN_SCHEMA, signal })).data, question); } catch (e) { if (signal?.aborted) throw e; planned = false; plan = plainPlan(question); log({ warn: 'planner', status: e?.status ?? e?.name }); }
+    try { const p = await gemini.plan({ system: PLANNER, input: plannerInput(question, history), schema: PLAN_SCHEMA, signal }); spent(p.usage); plan = cleanPlan(p.data, question); } catch (e) { if (signal?.aborted) throw e; planned = false; plan = plainPlan(question); log({ warn: 'planner', status: e?.status ?? e?.name }); }
     const lang = plan.language; const t = say(lang);
     if (plan.sensitivity === 'crisis') { log({ mode: 'crisis' }); return crisis(lang); }
     if (plan.sensitivity === 'none') plan.sensitivity = sensitivityOf(question, normalizeArabic(question)) === 'abuse' || !planned ? sensitivityOf(question, normalizeArabic(question)) : 'none';
@@ -97,7 +97,7 @@ export function createGuide({ gemini, library = createLibrary(), log = () => {} 
 
     stage('writing', lang === 'ar' ? undefined : `Found ${sources.length} possible sources`);
     let draft; let usage;
-    try { ({ data: draft, usage } = await gemini.answer({ system: ANSWER, input: answerInput({ question, history, plan, sources, facts: missing }), schema: ANSWER_SCHEMA, signal })); } catch (e) {
+    try { ({ data: draft, usage } = await gemini.answer({ system: ANSWER, input: answerInput({ question, history, plan, sources, facts: missing }), schema: ANSWER_SCHEMA, signal })); spent(usage); } catch (e) {
       if (signal?.aborted) throw e;
       log({ warn: 'answer', status: e?.status ?? e?.name });
       return reply({ mode: 'sources', lang, sources: closest(), scholar, notice: [...notices, t.sourcesOnly].join(' ') });

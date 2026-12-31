@@ -1,5 +1,6 @@
 // Every setting comes from environment variables. Nothing secret has a default.
 const int = (v, d) => { const n = Number.parseInt(v ?? '', 10); return Number.isFinite(n) && n >= 0 ? n : d; };
+const num = (v, d) => { const n = Number.parseFloat(v ?? ''); return Number.isFinite(n) && n >= 0 ? n : d; };
 const text = (v) => (v ?? '').trim() || null;
 
 export function readConfig(env = process.env) {
@@ -20,6 +21,8 @@ export function readConfig(env = process.env) {
       concurrent: int(env.GUIDE_CONCURRENT, 8),
     },
     mail: { key: text(env.RESEND_API_KEY), from: text(env.MAIL_FROM), to: text(env.MAIL_TO) ?? 'admin@ali.dir.so' },
-    accounts: { databaseUrl: text(env.DATABASE_URL), secret: text(env.ACCOUNT_SECRET) },
+    accounts: { databaseUrl: text(env.DATABASE_URL), secret: text(env.ACCOUNT_SECRET), admins: (text(env.ADMIN_EMAILS) ?? '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean) },
+    // Dollars per million tokens, for the cost estimate on the admin page. Check them against Google's price list.
+    prices: { in: num(env.GEMINI_PRICE_IN, 0.3), out: num(env.GEMINI_PRICE_OUT, 2.5) },
   };
 }

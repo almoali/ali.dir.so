@@ -28,3 +28,6 @@ paint();
 for (const d of $$('dialog.sheet')) { closeOnBackdrop(d); $('[data-close]', d)?.addEventListener('click', () => d.close()); }
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { /* offline support is optional */ }));
+
+// Signed in: keep the account's copy up to date.
+try { if (localStorage.getItem('ads.session')) import('./sync.js').then((x) => x.follow()); } catch { /* storage blocked */ }

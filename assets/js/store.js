@@ -18,9 +18,14 @@ export const update = (key, fallback, fn) => set(key, fn(structuredClone(data[ke
 export const onChange = (f) => listeners.add(f);
 export const dump = () => structuredClone(data);
 
-const SYNCED = ['reading', 'bookmarks', 'reader', 'prayers', 'fasts', 'intentions', 'learn', 'quiz', 'plan', 'khatm', 'hifz', 'mushaf', 'lessons', 'found', 'change', 'profile', 'dash', 'hijriShift'];
-/** The parts that an account may sync. Location and Guide conversations never leave the device this way. */
-export const syncable = () => Object.fromEntries(SYNCED.filter((k) => data[k] !== undefined).map((k) => [k, data[k]]));
+const SYNCED = ['reading', 'bookmarks', 'reader', 'prayers', 'fasts', 'intentions', 'learn', 'quiz', 'plan', 'khatm', 'hifz', 'mushaf', 'lessons', 'found', 'change', 'profile', 'dash', 'hijriShift', 'private'];
+const pick = (keys) => Object.fromEntries(keys.filter((k) => data[k] !== undefined).map((k) => [k, data[k]]));
+/** Everything that belongs in a copy the person keeps. */
+export const copyable = () => pick(SYNCED);
+/** The parts that an account may sync: not the location, not Guide conversations, and nothing the person chose to keep here. */
+export const syncable = () => { const here = data.private?.keys ?? []; return pick(SYNCED.filter((k) => !here.includes(k))); };
+/** Changes whenever something is saved. */
+export const stamp = () => data.updated ?? 0;
 
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 /** Checks a restored copy key by key so a damaged file cannot break the site. */
@@ -36,6 +41,7 @@ export function restore(copy) {
 export function merge(remote) {
   if (!isObj(remote)) return;
   read();
+  if (isObj(remote.private) && (remote.private.at ?? 0) > (data.private?.at ?? 0)) data.private = remote.private; // the newest choice counts on every device
   for (const k of ['prayers', 'fasts', 'learn', 'lessons', 'found']) if (isObj(remote[k])) { data[k] ??= {}; for (const [d, v] of Object.entries(remote[k])) data[k][d] = isObj(v) && isObj(data[k][d]) ? { ...v, ...data[k][d] } : data[k][d] ?? v; }
   for (const k of ['bookmarks']) if (Array.isArray(remote[k])) data[k] = [...new Set([...(data[k] ?? []), ...remote[k]])];
   if (Array.isArray(remote.intentions)) { const mine = data.intentions ?? []; data.intentions = [...mine, ...remote.intentions.filter((r) => !mine.some((m) => m.id === r.id))]; }
@@ -46,5 +52,5 @@ export function merge(remote) {
   for (const k of ['reading', 'quiz', 'reader', 'mushaf', 'change', 'profile', 'dash', 'hijriShift']) data[k] ??= remote[k];
   save();
 }
-export function wipe() { try { localStorage.removeItem(KEY); sessionStorage.clear(); } catch { /* nothing stored */ } data = {}; listeners.forEach((f) => f()); }
+export function wipe() { try { localStorage.removeItem(KEY); localStorage.removeItem('ads.guide'); sessionStorage.clear(); } catch { /* nothing stored */ } data = {}; listeners.forEach((f) => f()); }
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

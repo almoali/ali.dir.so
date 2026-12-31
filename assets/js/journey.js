@@ -1,5 +1,6 @@
 import * as store from './store.js';
-import { $, $$, api, closeOnBackdrop, esc, icon, load, status, toast } from './ui.js';
+import { keep, session, sync } from './sync.js';
+import { $, $$, closeOnBackdrop, esc, icon, load, status, toast } from './ui.js';
 import { NAMES, PRAYERS, clock, next, placeDate, remaining, settings, timesFor } from './prayer-core.js';
 import { addDays, hijri, hijriText, long, short, nextOccurrence, shift } from './hijri.js';
 import { all as allFasts, fasted, fastedIn, missed, nextVoluntary, openDay, toMakeUp } from './fasts.js';
@@ -101,36 +102,16 @@ $('[data-intentions]').addEventListener('click', (e) => {
 });
 
 const msg = $('[data-data-msg]'); const say = (t, bad) => { msg.textContent = t; msg.className = `form-msg ${bad ? 'is-bad' : 'is-ok'}`; };
-$('[data-export]').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ site: 'ali.dir.so', saved: new Date().toISOString(), data: store.syncable() }, null, 2)], { type: 'application/json' })); a.download = `ads-islam-${store.dayKey()}.json`; a.click(); say('A copy was saved to your downloads.'); });
+$('[data-export]').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ site: 'ali.dir.so', saved: new Date().toISOString(), data: store.copyable() }, null, 2)], { type: 'application/json' })); a.download = `ads-islam-${store.dayKey()}.json`; a.click(); say('A copy was saved to your downloads.'); });
 $('[data-import]').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { if (f.size > 2e6) throw new Error('too big'); const j = JSON.parse(await f.text()); store.restore(j.data ?? j); await paint(); say('Your copy was restored.'); } catch { say('That file is not a copy from this page.', true); } e.target.value = ''; });
-$('[data-wipe]').addEventListener('click', () => { if (!confirm('Delete your progress, prayers, bookmarks, settings and Guide conversation from this browser? This cannot be undone.')) return; const s = session(); store.wipe(); if (s) keep(s); paint(); say('Everything on this device was deleted.'); });
+$('[data-wipe]').addEventListener('click', () => { if (!confirm('Delete your progress, prayers, bookmarks, settings and Guide conversation from this browser? This cannot be undone.')) return; const was = session(); keep(null); store.wipe(); paint(); arrange(); say(was ? 'Everything on this device was deleted, and you were signed out here. Your account keeps its copy.' : 'Everything on this device was deleted.'); account(); });
 
-// Optional account, shown only when the server has accounts switched on
-const box = $('[data-account-body]'); const amsg = $('[data-account-msg]'); const asay = (t, bad) => { amsg.textContent = t; amsg.className = `form-msg ${bad ? 'is-bad' : 'is-ok'}`; };
-const session = () => { try { return JSON.parse(localStorage.getItem('ads.session')); } catch { return null; } };
-const keep = (s) => { if (s) localStorage.setItem('ads.session', JSON.stringify(s)); else localStorage.removeItem('ads.session'); };
-async function sync() {
-  const s = session(); if (!s) return;
-  try { const r = await api('/account/progress', { token: s.token }); store.merge(r.data); await api('/account/progress', { method: 'PUT', token: s.token, body: { data: store.syncable() } }); await paint(); asay('Synced just now.'); } catch (e) { if (e.status === 401) { keep(null); account(); asay('Please sign in again.', true); } else asay('Could not sync. Your progress is still safe on this device.', true); }
-}
+// The account itself lives on its own page. Here is only whether this record is synced.
+const acc = $('[data-j-account]');
 function account() {
-  const s = session();
-  if (s) {
-    box.innerHTML = `<p>Signed in as <strong>${esc(s.email)}</strong>.</p><p class="btn-row"><button type="button" class="btn btn-primary" data-sync>${icon('refresh')}Sync now</button><button type="button" class="btn btn-quiet" data-out>Sign out</button><button type="button" class="btn btn-danger" data-del>Delete account</button></p>`;
-    $('[data-sync]').addEventListener('click', sync);
-    $('[data-out]').addEventListener('click', async () => { await api('/account/session', { method: 'DELETE', token: s.token }).catch(() => {}); keep(null); account(); asay('Signed out. Your progress is still on this device.'); });
-    $('[data-del]').addEventListener('click', async () => { if (!confirm('Delete your account and the progress stored with it? The copy on this device stays.')) return; try { await api('/account', { method: 'DELETE', token: s.token }); keep(null); account(); asay('Your account and its data were deleted.'); } catch { asay('The account could not be deleted. Please try again.', true); } });
-    return;
-  }
-  box.innerHTML = '<p>Sign in with your email address. We send a code, so there is no password to remember. For people aged 18 or over.</p><form class="inline-form" data-start><label class="sr" for="acc-email">Email</label><input id="acc-email" type="email" autocomplete="email" required maxlength="200" placeholder="Your email address"><button class="btn btn-primary" type="submit">Send code</button></form>';
-  $('[data-start]').addEventListener('submit', async (e) => {
-    e.preventDefault(); const email = $('#acc-email').value.trim();
-    try { await api('/account/code', { method: 'POST', body: { email } }); } catch (err) { asay(err.message, true); return; }
-    asay('If that address is right, a six-digit code is on its way. It works for ten minutes.');
-    box.innerHTML = '<form class="inline-form" data-verify><label class="sr" for="acc-code">Six-digit code</label><input id="acc-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="Six-digit code"><button class="btn btn-primary" type="submit">Sign in</button></form>';
-    $('#acc-code').focus();
-    $('[data-verify]').addEventListener('submit', async (ev) => { ev.preventDefault(); try { const r = await api('/account/session', { method: 'POST', body: { email, code: $('#acc-code').value.trim() } }); keep({ token: r.token, email }); account(); await sync(); } catch (err) { asay(err.message, true); } });
-  });
+  const x = session(); acc.innerHTML = x ? `<p>${esc(t('Signed in as {email}. Changes are saved to your account.', { email: x.email }))}</p><p class="btn-row"><button type="button" class="btn btn-quiet" data-sync>${icon('refresh')}${esc(t('Sync now'))}</button><a class="btn btn-quiet" href="${to('/account')}">${icon('user')}${esc(t('Account'))}</a></p>` : `<p>${esc(t('An account keeps your progress on more than one device. You do not need one.'))}</p><p class="btn-row"><a class="btn btn-quiet" href="${to('/account')}">${icon('user')}${esc(t('Sign in or create an account'))}</a></p>`;
 }
+async function syncNow() { try { if (await sync()) { await paint(); arrange(); say(t('Synced just now.')); } } catch (e) { account(); say(e.status === 401 ? t('Please sign in again.') : t('Could not sync. Your progress is still safe on this device.'), true); } }
+acc.addEventListener('click', (e) => { if (e.target.closest('[data-sync]')) syncNow(); });
 await paint();
-status().then((s) => { if (s?.features?.accounts) { $('[data-account]').hidden = false; account(); if (session()) sync(); } });
+if (session()) { account(); syncNow(); } else status().then((x) => { if (x?.features?.accounts) account(); });

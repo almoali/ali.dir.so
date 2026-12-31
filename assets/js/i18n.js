@@ -8,7 +8,7 @@ export const t = (s, v = {}) => (dict?.words[s] ?? s).replace(/\{(\w+)\}/g, (_, 
 export const num = (n) => Number(n).toLocaleString(locale, { useGrouping: false });
 
 const EN = {
-  page: ['page', 'pages'], day: ['day', 'days'], verse: ['verse', 'verses'], surah: ['surah', 'surahs'], juz: ['juz', 'juz'], bookmark: ['bookmark', 'bookmarks'], fast: ['fast', 'fasts'], prayer: ['prayer', 'prayers'], minute: ['minute', 'minutes'], lesson: ['lesson', 'lessons'], passage: ['passage', 'passages'], task: ['task', 'tasks'],
+  page: ['page', 'pages'], day: ['day', 'days'], verse: ['verse', 'verses'], surah: ['surah', 'surahs'], juz: ['juz', 'juz'], bookmark: ['bookmark', 'bookmarks'], fast: ['fast', 'fasts'], prayer: ['prayer', 'prayers'], minute: ['minute', 'minutes'], lesson: ['lesson', 'lessons'], passage: ['passage', 'passages'], device: ['device', 'devices'], task: ['task', 'tasks'],
 };
 const rules = new Intl.PluralRules(lang);
 /** "1 page", "20 pages", and the six Arabic number forms. */

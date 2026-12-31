@@ -19,6 +19,8 @@ import { events } from '../src/content/calendar.mjs';
 import { pathsPage, foundationsPage, changePage } from '../src/pages/learning.mjs';
 import { prayerPage, calendarPage, learnPage, journeyPage } from '../src/pages/daily.mjs';
 import * as I from '../src/pages/info.mjs';
+import { accountPage, adminPage } from '../src/pages/account.mjs';
+import { lessonCount } from '../src/content/foundations.mjs';
 import { tile } from '../src/pattern.mjs';
 import * as R from '../src/content/resolve.mjs';
 import { articles, seerah } from '../src/content/articles.mjs';
@@ -35,7 +37,7 @@ const json = (path, value) => emit(path, `${JSON.stringify(value)}\n`);
 
 // ── Pages
 const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(), ramadanPage(), pathsPage(), foundationsPage(), changePage(), planPage(), mushafPage(), memorisePage(),
-  I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
+  accountPage(), adminPage(), I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
 for (const p of pages) emit(p.file ?? `${p.path.slice(1)}.html`, page(p));
 
 // The old reader address (surah.html?id=2) keeps working.
@@ -86,6 +88,16 @@ for (const f of ['text', 'concepts', 'search']) emit(`assets/js/lib/${f}.js`, `/
 // The Guide searches the same articles that the pages show.
 json('server/data/articles.json', articles.map((a) => ({ id: a.id, title: strip(inline(a.title)), url: `/${a.page}#${A.anchorOf(a)}`, summary: strip(inline(a.summary)), text: plain(a.body), refs: [...new Set([...a.body.matchAll(/(?:\{\{|\[\[)([qh]:[\d:-]+)/g)].map((m) => m[1]))], reviewedBy: a.reviewedBy ?? null }))
   .concat(seerah.map((e) => ({ id: `seerah-${e.id}`, title: `${strip(inline(e.title))} (${e.year})`, url: `/seerah#${e.id}`, summary: '', text: plain(e.body), refs: e.refs, reviewedBy: null }))));
+
+// What the administration page shows about the published content.
+json('server/data/content.json', {
+  kinds: [
+    { name: 'Articles', total: articles.length, reviewed: articles.filter((a) => a.reviewedBy?.name && a.reviewedBy?.date).length, file: 'src/content/articles.mjs' },
+    { name: 'Seerah events', total: seerah.length, reviewed: 0, file: 'src/content/articles.mjs' }, { name: 'Foundations lessons', total: lessonCount, reviewed: 0, file: 'src/content/foundations.mjs' },
+    { name: 'Introduction days', total: days.length, reviewed: 0, file: 'src/content/learn.mjs' }, { name: 'Ramadan lessons', total: lessons.length, reviewed: 0, file: 'src/content/ramadan.mjs' }, { name: 'Quiz questions', total: quiz.length, reviewed: 0, file: 'src/content/quiz.mjs' }, { name: '30-day goals', total: goals.length, reviewed: 0, file: 'src/content/change.mjs' },
+    { name: 'Duas', total: duas.length, reviewed: null, note: 'Wording from cited hadiths', file: 'src/content/duas.mjs' }, { name: 'Hadiths', total: all.length, reviewed: null, note: 'Graded by HadeethEnc', file: 'data/' }, { name: 'Quran verses', total: 6236, reviewed: null, note: 'Checked against the published text', file: 'data/' },
+  ], waiting: articles.filter((a) => !a.reviewedBy?.name).map((a) => ({ title: strip(inline(a.title)), url: `/${a.page}#${A.anchorOf(a)}` })),
+});
 
 // ── Pattern, manifest, crawling
 emit('assets/img/lattice-light.svg', tile(72, { stroke: '#C9A35B', opacity: 0.28, width: 0.8 }));

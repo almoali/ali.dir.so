@@ -4,6 +4,8 @@ import { PGlite } from '@electric-sql/pglite';
 import { start, guideWith, plan, draft, events, library, closeAll } from './helpers.mjs';
 import { createMailer } from '../src/mail.js';
 import { createAccounts } from '../src/accounts.js';
+import { createUsage } from '../src/usage.js';
+import { ESSENTIAL, allowed, planNow } from '../src/plans.js';
 import { createGemini } from '../src/guide/gemini.js';
 import { createGuide, tidyLists, dropRepeatedViews } from '../src/guide/guide.js';
 
@@ -175,16 +177,18 @@ test('the website is served and nothing else in the folder is', async () => {
 
 // ---------- Accounts, against a real Postgres engine
 let db; let mailer; let clock; let accounts; let s;
-before(async () => { db = new PGlite(); mailer = inbox(); clock = Date.now(); accounts = await createAccounts({ db, mailer, secret: 's'.repeat(40), now: () => clock }); s = await start({ accounts, mailer }); });
+before(async () => { db = new PGlite(); mailer = inbox(); clock = Date.now(); accounts = await createAccounts({ db, mailer, secret: 's'.repeat(40), admins: ['chief@example.com'], now: () => clock }); s = apart(await start({ accounts, mailer, env: { RENDER: '1' } })); });
+// Every call comes from another address, so that the limit per visitor does not get in the way here.
+let from = 0; const apart = (x) => ({ ...x, call: (m, p, b, h) => x.call(m, p, b, { 'cf-connecting-ip': `10.1.${from >> 8}.${from++ & 255}`, ...h }) });
 after(async () => { await closeAll(); await db.close(); });
 const code = () => /(\d{6})/.exec(mailer.sent.at(-1).subject)[1];
 test('sign in with a code, sync, sign out and delete', async () => {
   assert.equal((await s.call('POST', '/api/account/code', { email: 'Person@Example.com' }, SITE)).status, 200); const c = code(); assert.equal(mailer.sent.at(-1).to, 'person@example.com');
   assert.equal((await s.call('POST', '/api/account/session', { email: 'person@example.com', code: c === '000000' ? '111111' : '000000' }, SITE)).status, 400);
-  const { json: { token } } = await s.call('POST', '/api/account/session', { email: 'person@example.com', code: c }, SITE); const auth = { ...SITE, authorization: `Bearer ${token}` };
+  const { json: { token } } = await s.call('POST', '/api/account/session', { email: 'person@example.com', code: c, create: true, adult: true }, SITE); const auth = { ...SITE, authorization: `Bearer ${token}` };
   assert.equal((await s.call('POST', '/api/account/session', { email: 'person@example.com', code: c }, SITE)).status, 400, 'a code works once');
   assert.deepEqual((await s.call('GET', '/api/account/progress', undefined, auth)).json.data, {}); assert.equal((await s.call('PUT', '/api/account/progress', { data: { learn: { 1: 'x' } } }, auth)).status, 200); assert.deepEqual((await s.call('GET', '/api/account/progress', undefined, auth)).json.data, { learn: { 1: 'x' } });
-  assert.equal((await s.call('PUT', '/api/account/progress', { data: { a: 'x'.repeat(70000) } }, auth)).status, 400); assert.equal((await s.call('PUT', '/api/account/progress', { data: [] }, auth)).status, 400);
+  assert.equal((await s.call('PUT', '/api/account/progress', { data: { a: 'x'.repeat(270000) } }, auth)).status, 400); assert.equal((await s.call('PUT', '/api/account/progress', { data: [] }, auth)).status, 400);
   const stored = JSON.stringify([(await db.query('SELECT * FROM sessions')).rows, (await db.query('SELECT * FROM login_codes')).rows]); assert.ok(!stored.includes(token) && !stored.includes(c), 'neither the token nor the code is stored as is');
   assert.equal((await s.call('DELETE', '/api/account', undefined, auth)).status, 200); for (const t of ['users', 'sessions', 'progress']) assert.equal((await db.query(`SELECT count(*)::int n FROM ${t}`)).rows[0].n, 0, t); assert.equal((await s.call('GET', '/api/account/progress', undefined, auth)).status, 401);
 });
@@ -193,4 +197,69 @@ test('codes expire, stop after five guesses and cannot be requested in a burst',
   const c = code(); const wrong = c === '123456' ? '654321' : '123456'; for (let i = 0; i < 5; i++) await assert.rejects(accounts.signIn('b@example.com', wrong)); await assert.rejects(accounts.signIn('b@example.com', c), 'locked after five');
   clock += 61_000; await accounts.sendCode('b@example.com'); clock += 11 * 60_000; await assert.rejects(accounts.signIn('b@example.com', code())); clock += 61_000; await accounts.sendCode('b@example.com'); assert.ok(await accounts.signIn('b@example.com', code()));
 });
-test('one person cannot reach another’s progress', async () => { clock += 61_000; const inFor = async (e) => { await accounts.sendCode(e); return accounts.signIn(e, code()); }; const [a, b] = [await accounts.userFor(await inFor('c@example.com')), await accounts.userFor(await inFor('d@example.com'))]; await accounts.saveProgress(a, { mine: 1 }); assert.deepEqual(await accounts.progress(b), {}); assert.equal(await accounts.userFor('x'.repeat(43)), null); assert.equal((await s.call('GET', '/api/account/progress', undefined, SITE)).status, 401); });
+test('one person cannot reach another’s progress', async () => { clock += 61_000; const inFor = async (e) => { await accounts.sendCode(e); return (await accounts.signIn(e, code())).token; }; const [a, b] = [await accounts.userFor(await inFor('c@example.com')), await accounts.userFor(await inFor('d@example.com'))]; await accounts.saveProgress(a, { mine: 1 }); assert.deepEqual(await accounts.progress(b), {}); assert.equal(await accounts.userFor('x'.repeat(43)), null); assert.equal((await s.call('GET', '/api/account/progress', undefined, SITE)).status, 401); });
+const enter = async (email, extra = {}) => { clock += 61_000; await accounts.sendCode(email); const r = await s.call('POST', '/api/account/session', { email, code: code(), create: true, adult: true, ...extra }, SITE); assert.equal(r.status, 200, r.json?.error?.message); return { ...SITE, authorization: `Bearer ${r.json.token}` }; };
+test('an account is only opened by someone who asks for one and is an adult', async () => {
+  clock += 61_000; await accounts.sendCode('new@example.com'); const c = code();
+  assert.equal((await s.call('POST', '/api/account/session', { email: 'new@example.com', code: c, create: true }, SITE)).json.error.code, 'adult_required');
+  assert.equal((await s.call('POST', '/api/account/session', { email: 'new@example.com', code: c }, SITE)).json.error.code, 'no_account');
+  assert.equal((await db.query("SELECT count(*)::int n FROM users WHERE email = 'new@example.com'")).rows[0].n, 0);
+});
+test('a password: chosen with a code, checked, reset, and never kept as written', async () => {
+  const one = await enter('pw@example.com', { password: 'seven quiet lanterns' });
+  const pw = (password) => s.call('POST', '/api/account/session', { email: 'PW@example.com', password }, SITE);
+  assert.equal((await pw('seven quiet lanterns')).status, 200); assert.equal((await pw('seven quiet lantern')).status, 400);
+  const row = (await db.query("SELECT password_hash FROM users WHERE email = 'pw@example.com'")).rows[0].password_hash; assert.match(row, /^s1\$15\$/); assert.ok(!row.includes('lantern'));
+  const nobody = await s.call('POST', '/api/account/session', { email: 'nobody@example.com', password: 'seven quiet lanterns' }, SITE); assert.equal(nobody.status, 400); assert.equal(nobody.json.error.message, (await pw('wrong')).json.error.message, 'the same answer whether or not there is an account');
+  clock += 61_000; await accounts.sendCode('pw@example.com'); const c = code();
+  for (const weak of ['short', 'password123', 'pw@example.com', 'aaaaaaaaaaaa', '1234567890', 'bismillah786']) assert.equal((await s.call('POST', '/api/account/session', { email: 'pw@example.com', code: c, password: weak }, SITE)).status, 400, weak);
+  assert.equal((await s.call('POST', '/api/account/session', { email: 'pw@example.com', code: c, password: 'nine green orchards' }, SITE)).status, 200, 'a weak password does not use up the code');
+  assert.match(mailer.sent.at(-1).subject, /password was changed/); assert.equal((await s.call('GET', '/api/account', undefined, one)).status, 401, 'a reset signs out other devices');
+  assert.equal((await pw('seven quiet lanterns')).status, 400); assert.equal((await pw('nine green orchards')).status, 200);
+});
+test('password guessing stops, and a code still works', async () => {
+  await enter('guess@example.com', { password: 'seven quiet lanterns' }); for (let i = 0; i < 8; i++) await assert.rejects(accounts.signInWithPassword('guess@example.com', `wrong ${i}`), { code: 'invalid' });
+  await assert.rejects(accounts.signInWithPassword('guess@example.com', 'seven quiet lanterns'), { code: 'use_code' }); clock += 61_000; await accounts.sendCode('guess@example.com'); assert.ok((await accounts.signIn('guess@example.com', code())).token);
+  clock += 16 * 60_000; assert.ok(await accounts.signInWithPassword('guess@example.com', 'seven quiet lanterns'));
+});
+test('sync notices when another device has saved', async () => {
+  const a = await enter('two@example.com'); const put = (data, base) => s.call('PUT', '/api/account/progress', { data, base }, a);
+  const first = await put({ learn: { 1: 'a' } }, ''); assert.equal(first.status, 200); assert.equal((await s.call('GET', '/api/account/progress', undefined, a)).json.rev, first.json.rev);
+  assert.equal((await put({ learn: {} }, 'older')).json.error.code, 'changed'); assert.deepEqual((await s.call('GET', '/api/account/progress', undefined, a)).json.data, { learn: { 1: 'a' } }); assert.equal((await put({ learn: {} }, first.json.rev)).status, 200);
+});
+test('a copy of everything, and signing out elsewhere', async () => {
+  const a = await enter('copy@example.com', { password: 'seven quiet lanterns' }); const b = await enter('copy@example.com'); await s.call('PUT', '/api/account/progress', { data: { fasts: { '2027-02-08': 1 } } }, a);
+  const { json, text } = await s.call('GET', '/api/account/export', undefined, a); assert.equal(json.account.email, 'copy@example.com'); assert.deepEqual(json.progress, { fasts: { '2027-02-08': 1 } }); assert.ok(!(text ?? JSON.stringify(json)).includes('s1$'));
+  assert.equal((await s.call('GET', '/api/account', undefined, a)).json.devices, 2); await s.call('DELETE', '/api/account/others', undefined, a); assert.equal((await s.call('GET', '/api/account', undefined, b)).status, 401); assert.equal((await s.call('GET', '/api/account', undefined, a)).json.plan, 'free');
+});
+test('the administration is closed to members, to old sign-ins and to password sign-ins', async () => {
+  const paths = ['overview', 'members', 'content', 'usage', 'settings', 'audit'].map((p) => `/api/admin/${p}`);
+  for (const p of paths) assert.equal((await s.call('GET', p, undefined, SITE)).status, 401, p);
+  const member = await enter('member@example.com'); for (const p of paths) assert.equal((await s.call('GET', p, undefined, member)).status, 403, p); assert.equal((await s.call('PUT', '/api/admin/settings', { paused: true }, member)).status, 403);
+  const chief = await enter('chief@example.com', { password: 'seven quiet lanterns' }); for (const p of paths) assert.equal((await s.call('GET', p, undefined, chief)).status, 200, p);
+  const byPassword = await s.call('POST', '/api/account/session', { email: 'chief@example.com', password: 'seven quiet lanterns' }, SITE); assert.equal((await s.call('GET', paths[0], undefined, { ...SITE, authorization: `Bearer ${byPassword.json.token}` })).json.error.code, 'fresh_code');
+});
+test('roles, plans and the record of changes', async () => {
+  const chief = await enter('chief@example.com'); const list = async (q) => (await s.call('GET', `/api/admin/members?q=${encodeURIComponent(q)}`, undefined, chief)).json.rows;
+  await enter('helper@example.com'); const [helper] = await list('helper@'); assert.ok(!JSON.stringify(helper).includes('progress')); assert.equal((await list('%')).length, 0, 'a wildcard is only a character');
+  assert.equal((await s.call('PUT', `/api/admin/members/${helper.id}/role`, { role: 'emperor' }, chief)).status, 400); assert.equal((await s.call('PUT', `/api/admin/members/${helper.id}/role`, { role: 'support' }, chief)).status, 200);
+  const h = await enter('helper@example.com'); assert.equal((await s.call('GET', '/api/admin/members', undefined, h)).status, 200); for (const p of ['usage', 'settings', 'audit', 'content']) assert.equal((await s.call('GET', `/api/admin/${p}`, undefined, h)).status, 403, p); assert.equal((await s.call('PUT', `/api/admin/members/${helper.id}/role`, { role: 'admin' }, h)).status, 403, 'support staff cannot promote themselves');
+  const [me] = await list('chief@'); assert.equal(me.fixed, true); assert.equal((await s.call('PUT', `/api/admin/members/${me.id}/role`, { role: 'member' }, chief)).status, 400); await assert.rejects(accounts.setRole(me.id, 'member'), { code: 'invalid' });
+  assert.equal((await s.call('PUT', `/api/admin/members/${helper.id}/plan`, { plan: 'plus', days: 30 }, chief)).status, 200); const h2 = await enter('helper@example.com'); assert.deepEqual((({ plan, extras }) => ({ plan, extras }))((await s.call('GET', '/api/account', undefined, h2)).json), { plan: 'plus', extras: ['guide_more_questions'] });
+  clock += 31 * 864e5; assert.equal((await s.call('GET', '/api/account', undefined, h2)).json.plan, 'free', 'a plan ends by itself');
+  const log = (await s.call('GET', '/api/admin/audit', undefined, await enter('chief@example.com'))).json.rows; assert.ok(log.some((r) => r.action === 'role' && r.actor === 'chief@example.com')); assert.ok(!JSON.stringify(log).includes('helper@'), 'members are named by id only');
+});
+test('nothing essential depends on a plan', () => { for (const f of ESSENTIAL) for (const p of ['free', 'nonsense', undefined]) assert.equal(allowed(p, f), true, f); assert.equal(allowed('free', 'taught_courses'), false); assert.equal(allowed('academy', 'invented'), false); assert.equal(planNow({ plan: 'plus', expires_at: '2020-01-01' }), 'free'); });
+test('an administrator can pause the Guide and lower its limit, but not raise it', async () => {
+  const { guide } = guideWith(plan({ search_en: ['patience'] }), draft({ answer: 'Patience is praised in the Quran.' })); const usage = await createUsage({ db, prices: { in: 1, out: 10 }, now: () => clock }); const g = await start({ accounts, mailer, guide, usage, env: { GUIDE_DAILY_TOTAL: '5' } });
+  const chief = await enter('chief@example.com'); const put = (b) => g.call('PUT', '/api/admin/settings', b, chief);
+  assert.equal((await put({ dailyTotal: 6 })).status, 400); assert.equal((await put({ dailyTotal: -1 })).status, 400); assert.equal((await put({ paused: 'yes' })).status, 400); assert.equal((await put({})).status, 400);
+  assert.equal((await put({ paused: true })).status, 200); assert.equal((await ask(g, 'What is patience?')).status, 503); assert.equal((await g.call('GET', '/api/status')).json.features.guide, false);
+  assert.equal((await put({ paused: false, dailyTotal: 1 })).status, 200); assert.equal((await ask(g, 'What is patience?')).status, 200); assert.match((await ask(g, 'What is patience?')).text, /daily_limit/);
+  const again = await start({ accounts, mailer, guide, usage: await createUsage({ db, now: () => clock }), env: { GUIDE_DAILY_TOTAL: '5' } }); assert.match((await ask(again, 'What is patience?')).text, /daily_limit/, 'the limit and the count survive a restart');
+});
+test('tokens and cost are counted by day, without the question', async () => {
+  let t = Date.parse('2027-01-05T10:00:00Z'); const u = await createUsage({ db, prices: { in: 0.3, out: 2.5 }, now: () => t }); u.add('tokens_in', 1_000_000); u.add('tokens_out', 100_000); u.add('made_up', 5); u.add('tokens_in', -3); await new Promise((ok) => { setTimeout(ok, 60); });
+  const [today, before] = await u.days(2); assert.equal(today.day, '2027-01-05'); assert.equal(today.cost, 0.55); assert.equal(before.cost, 0); assert.equal(today.made_up, undefined); t += 864e5; assert.equal(u.today('tokens_in'), 0); assert.equal((await u.days(2))[1].tokens_in, 1_000_000);
+  const cols = (await db.query("SELECT column_name FROM information_schema.columns WHERE table_name = 'usage_days'")).rows.map((r) => r.column_name).sort(); assert.deepEqual(cols, ['day', 'kind', 'n']);
+});

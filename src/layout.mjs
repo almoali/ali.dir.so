@@ -65,7 +65,7 @@ function header(path) {
     <a class="menu-guide" href="/guide">${icon('star')}<span><strong>Ask A.D.S Guide</strong>Answers with sources you can check</span></a>
     <h2>Read</h2><ul><li><a href="/hadith"${current(path, '/hadith')}>Hadith</a></li><li><a href="/search"${current(path, '/search')}>Search</a></li></ul>
     ${NAV.filter((n) => n.items).map((n) => `<h2>${n.label}</h2><ul>${n.items.map(([h, t]) => `<li><a href="${h}"${current(path, h)}>${esc(t)}</a></li>`).join('')}</ul>`).join('')}
-    <h2>A.D.S Islam</h2><ul><li><a href="/about">About us</a></li><li><a href="/contact">Contact</a></li></ul>
+    <h2>A.D.S Islam</h2><ul><li><a href="/account"${current(path, '/account')}>Account and settings</a></li><li><a href="/about">About us</a></li><li><a href="/contact">Contact</a></li></ul>
   </nav>
 </dialog>`;
 }
@@ -80,7 +80,7 @@ function footer() {
       <div class="foot-brand">${brand()}<p>Learn Islam from the Quran and graded hadith, with every source one tap away.</p></div>
       ${col('Learn', [['/paths', 'Learning paths'], ['/learn', '30-day introduction'], ['/foundations', 'Foundations'], ['/aboutislam', 'About Islam'], ['/thepillars', 'The Pillars'], ['/fiqh', 'Fiqh basics'], ['/seerah', 'The Seerah'], ['/theka3ba', 'The Ka’aba'], ['/quiz', 'Quiz']])}
       ${col('Read and practise', [['/aboutquran', 'Quran'], ['/hadith', 'Hadith'], ['/duas', 'Duas and adhkar'], ['/prayer', 'Prayer times and qibla'], ['/calendar', 'Islamic calendar'], ['/ramadan', 'Ramadan companion'], ['/thirty-days', '30-Day Transformation'], ['/journey', 'My journey']])}
-      ${col('A.D.S Islam', [['/about', 'About us'], ['/guide', 'A.D.S Guide'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']])}
+      ${col('A.D.S Islam', [['/about', 'About us'], ['/guide', 'A.D.S Guide'], ['/account', 'Account and settings'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']])}
     </div>
     <div class="foot-base">
       <p class="founder">Founded by Ali Mohamed</p>
