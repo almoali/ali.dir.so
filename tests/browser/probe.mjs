@@ -13,3 +13,4 @@ test('probe', async () => {
   }
   console.log(`RESULT ${bad} of ${N} failed`);
 });
+// again, with both remedies

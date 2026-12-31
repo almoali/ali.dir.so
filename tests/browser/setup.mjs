@@ -13,7 +13,8 @@ export async function site({ p = plan(), a = draft(), mailer = null, accounts = 
   return { gemini, ...(await start({ guide, mailer, accounts, env: { GUIDE_PER_MINUTE: '100', ...env } })) };
 }
 /** In Safari's engine the page glides to a button, and verses get their real height only when they come into view. A test would press
- *  while the button still moves, and let go beside it. So it waits until the button stands still, as a person does. */
+ *  while the button still moves, and let go beside it: 37 of 180 times. So there the page jumps instead of gliding, and the test waits
+ *  until the button stands still, as a person does. Chrome's engine covers the gliding. */
 function patient(page) {
   const still = (l) => l.evaluate(async (e) => { const at = () => { const r = e.getBoundingClientRect(); return `${r.x},${r.y},${r.width},${r.height}`; }; const frame = () => new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 50); /* a page behind another one draws no frames */ }); let was = at(); let since = performance.now(); const end = since + 3000; while (performance.now() - since < 120 && performance.now() < end) { await frame(); const now = at(); if (now !== was) { was = now; since = performance.now(); } } }).catch(() => { /* the press itself reports what is wrong */ });
   const locator = Object.getPrototypeOf(page.locator('html')); if (!locator.patient) { locator.patient = true; for (const k of ['click', 'check', 'uncheck']) { const press = locator[k]; locator[k] = async function patiently(o) { await this.scrollIntoViewIfNeeded(o?.timeout ? { timeout: o.timeout } : undefined).catch(() => { /* hidden, or gone */ }); await still(this); return press.call(this, o); }; } }
@@ -21,7 +22,7 @@ function patient(page) {
 }
 export async function open(browser, url, { path = '/', phone = false, store = {}, block = true, ...ctx } = {}) {
   if (safari && ctx.permissions) ctx.permissions = ctx.permissions.filter((x) => x !== 'clipboard-write'); // Safari knows no such permission
-  const context = await browser.newContext({ ...(phone ? devices['iPhone 13'] : { viewport: { width: 1280, height: 900 } }), defaultBrowserType: undefined, serviceWorkers: 'block', ...ctx });
+  const context = await browser.newContext({ ...(phone ? devices['iPhone 13'] : { viewport: { width: 1280, height: 900 } }), defaultBrowserType: undefined, serviceWorkers: 'block', ...(safari ? { reducedMotion: 'reduce' } : {}), ...ctx });
   await context.addInitScript((s) => { if (!localStorage.getItem('ads.v1')) localStorage.setItem('ads.v1', JSON.stringify(s)); }, store);
   context.setDefaultTimeout(7000);
   const page = await context.newPage(); page.errors = []; if (safari) patient(page);
