@@ -8,7 +8,8 @@ Founded by Ali Mohamed.
 | `src/` | Page templates and all written content. `src/ar/` holds the Arabic texts |
 | `data/` | Quran and hadith source files, unchanged, with their licences and checksums |
 | `assets/` | Styles, scripts, fonts, images and generated data |
-| `server/` | The API: A.D.S Guide, private questions, contact form, optional accounts |
+| `server/` | The one server behind the website and the apps: Guide, accounts, plans, content, administration |
+| `app/` | The Android and iPhone app, which carries the same pages |
 | `tests/` | Website, browser and accessibility checks. Server checks are in `server/test/` |
 | `docs/` | Reports and setup guides |
 
@@ -51,7 +52,11 @@ GitHub Pages serves the `main` branch, so merging to `main` publishes the websit
 ## Documents
 
 - [ROADMAP.md](docs/ROADMAP.md): what is ready, what is missing, and what comes next
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md): how it is built, data, and the plan for phone apps
+- [FEATURES.md](docs/FEATURES.md): what works on the website, on Android and on iPhone
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): how it is built, the data, and the phone apps
+- [app/README.md](app/README.md): building, testing and releasing the apps
+- [ENVIRONMENTS.md](docs/ENVIRONMENTS.md): test server, releases and going back
+- [API.md](docs/API.md): every address of the server
 - [REPORT.md](docs/REPORT.md): audit, what changed, new features, test results, known limits
 - [GUIDE.md](docs/GUIDE.md): how A.D.S Guide works and how references are checked
 - [SETUP.md](docs/SETUP.md): Gemini, email and server, step by step

@@ -49,6 +49,9 @@ Neither file can be downloaded from the live website any more (checked on 31 Dec
 
 - The encryption protects a stolen database or backup. It is not end-to-end: the server holds the key (`DATA_KEY`), because it has to show people their data on any device. Give very few people access to Render.
 - The sign-in token is kept in the browser's storage, because the server is on another domain, where browsers block cookies more and more. The strict content policy is what protects it: no inline scripts and none from other websites. Tokens expire, and `/account` lists every device and can sign it out.
+- In the phone apps the sign-in token lies in the Android Keystore or the iPhone Keychain, not in the page's storage. Google's automatic backup is off, the app holds no key of ours, and it talks to our server only through HTTPS. Coming back from Google or Apple needs a secret that never left the app, so another app that catches the address can do nothing with it.
+- The apps ask for the approximate location, never the exact one. Prayer alerts are set on the phone, so the server does not know who has them.
+- Prayer, fasting and evening answers are never written to logs, error records or usage counts.
 - Usage limits are kept in the server's memory. They reset when the server restarts, and apply per server if you ever run more than one.
 - GitHub Pages cannot send security headers, so the website's content policy is in each page. It cannot stop other websites from showing the pages in a frame. A proxy such as Cloudflare could add that.
 - Religious belief is sensitive personal information under UK and EU law. The privacy policy and terms are written in plain language and match what the code does, but **they have not been checked by a lawyer**. Please have that done before a wide launch, and in any case before selling plans.

@@ -137,6 +137,21 @@ Selling can be paused at any time in `/admin`, **Settings**. People who already 
 
 **Phone apps later.** Apple and Google have their own rules for memberships sold inside an app, and usually want their own payment system there. The same `subscriptions` table can hold those with another `provider`. That part is not built.
 
+### 3.5 What you can change without a developer
+
+All of this is at `/admin`, reaches the website and the apps within a minute or so, and is written to the activity log.
+
+| Part | What you can do |
+|---|---|
+| Features per plan | Move an extra between Free, Plus and Family, change the number of Guide questions and family seats. Prayer times, qibla, the Quran, adhkar, tasbih and the prayer record always stay free: the server refuses anything else |
+| Free week | On or off, 1 to 60 days, for everyone or only people who never paid, and when the reminder is sent |
+| Switches | Turn nine features off, or release them to 10%, 50% or all people |
+| Notice | A message on every page, for example during maintenance |
+| App versions | The latest and the oldest supported version, with the store address |
+| Content | Write in English and Arabic, preview, publish now or later, restore an earlier version. Verses and hadiths go in by number, and the verified text is filled in |
+
+**The free week of Plus.** A member starts it on the plans page after reading what happens. No card is asked for and nothing renews, so nothing can be charged. An email reminds them before the end. Afterwards the account is on the free plan with everything still in it. One per mailbox: a scrambled mark of the address stays for two years, also after the account is deleted.
+
 ## 4. Backups and recovery
 
 **Choose a paid database before you invite people.** Render's free database is [deleted after 30 days and has no backups](https://docs.render.com/free). On paid ones, Render can go back to any moment in the last 3 days, or 7 on the Pro plan ([prices](https://render.com/pricing)). Render keeps nothing after a database is deleted. Neon is another choice: check how far back your plan can go.
@@ -183,14 +198,17 @@ There is no message to your phone when something breaks. A free uptime service t
 
 ## 6. Who can see what
 
-| | Member | Support | Editor | Admin |
-|---|---|---|---|---|
-| Own data | all of it | | | |
-| Members' names, emails, plan, devices | no | yes | no | yes |
-| Help requests | own | yes | no | yes |
-| Payments and prices | own | no | no | yes |
-| Settings, roles, problems, activity log | no | no | no | yes |
-| Someone else's conversations, progress, library | **no** | **no** | **no** | **no** |
+| | Member | Support | Editor | Membership | Admin |
+|---|---|---|---|---|---|
+| Own data | all of it | | | | |
+| Members' names, emails, plan, devices | no | yes | no | yes | yes |
+| Help requests | own | yes | no | no | yes |
+| Payments and prices, giving a plan, features per plan, the free week | own | no | no | yes | yes |
+| Lessons, articles, announcements | read | read | write and publish | read | write and publish |
+| Settings, switches, roles, problems, activity log | no | no | no | no | yes |
+| Someone else's conversations, progress, library | **no** | **no** | **no** | **no** | **no** |
+
+Nobody can change their own role or give themselves a plan.
 
 No page and no route returns another person's conversations or progress, for any role. They are encrypted in the database. Whoever holds both the database and `DATA_KEY` could open them, which is why few people should have access to Render.
 
@@ -206,11 +224,15 @@ The person who pays for a family plan sees who has a seat, and nothing else abou
 | `server/src/membership.js`, `plans.js` | Who has which plan, and what each may do |
 | `server/src/oidc.js` | Google and Apple |
 | `server/src/billing/` | Prices, payments, messages from Polar |
+| `server/src/trial.js` | The free week |
+| `server/src/rules.js` | Features per plan, switches, notices, app versions |
+| `server/src/content.js` | Lessons, articles and announcements with their versions |
+| `server/src/live.js` | Tells a person's other devices that something changed |
 | `server/src/seal.js` | Encryption of personal texts |
 | `server/scripts/check-copy.mjs` | Check of a restored copy |
 | `assets/js/account.js`, `sign-in.js`, `library.js`, `plans.js`, `identity.js`, `sync.js` | The pages |
 
-An app signs in through the same routes and sends the token as `Authorization: Bearer …`.
+The apps use the same routes. Every address is described in [API.md](API.md).
 
 To run the server tests on a real Postgres instead of the built-in one:
 

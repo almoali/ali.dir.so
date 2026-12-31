@@ -1,9 +1,9 @@
 # Architecture
 
-One product, one server, one account. The website, the installable website and the later phone apps are three ways into the same thing.
+One product, one server, one account. The website, the installable website and the phone apps are three ways into the same thing.
 
 ```
- Website (GitHub Pages)      Installed website (PWA)       Android / iPhone app (later)
+ Website (GitHub Pages)      Installed website (PWA)       Android / iPhone app        
           \                          |                          /
            \______________  the same API, /api/*  _____________/
                                      |

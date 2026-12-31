@@ -89,7 +89,7 @@ People paying with an Egyptian card pay in a foreign currency. Their bank may ad
 | Hurdles | People must know to choose "Add to Home Screen" | New personal accounts need [12 testers for 14 days](https://support.google.com/googleplay/android-developer/answer/14151465) | Apple can reject apps that are only a website |
 | Main gain | Cheapest to improve | Found in the Play Store | Reliable adhan alerts, widgets |
 
-**Recommendation:** publish the website first. Then build one app for both systems, starting with prayer times and adhan, when a few hundred people return each week. The steps are in [ARCHITECTURE.md](ARCHITECTURE.md). The website cannot send reliable adhan alerts, which is why it offers prayer times as a calendar file. The app's About page must show "Founded by Ali Mohamed".
+**Recommendation:** publish the website first. The apps for both systems are built from the same pages and tested on an emulator and a simulator. Try them on real phones with 10 to 20 people before paying for the stores. How to build and release them is in [app/README.md](../app/README.md). The website cannot send alerts while it is closed. The apps can.
 
 ## Launch and growth without adverts
 

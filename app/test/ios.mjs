@@ -18,7 +18,7 @@ const w = await backend(); const { check, done } = report();
 const app = {
   do: (n, ...args) => w.ask(n, args),
   async go(to) { await w.ask('open', [to]); const end = Date.now() + 40_000; const want = to.split(/[?#]/)[0]; await nap(400); for (;;) { const p = await w.ask('where', [], 20_000).catch(() => null); if (p?.path.split('?')[0] === want && p.ready === 'complete') break; if (Date.now() > end) throw new Error(`the page ${to} did not open: ${JSON.stringify(p)}`); await nap(300); } await nap(500); },
-  async start() { sim('launch', ['--terminate-running-process', ID], { SIMCTL_CHILD_ADS_TEST: script }); await nap(2500); await w.ask('where', [], 90_000); await nap(500); },
+  async start() { soft(() => sim('terminate', [ID])); await nap(500); sim('launch', [ID], { SIMCTL_CHILD_ADS_TEST: script }); await nap(2500); await w.ask('where', [], 90_000); await nap(500); },
   restart: () => app.start(),
 };
 soft(() => sim('boot')); execFileSync('xcrun', ['simctl', 'bootstatus', phone.udid, '-b'], { timeout: 400_000 }); console.log(`${phone.name}, ${Object.entries(JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', '-j'], { encoding: 'utf8' })).devices).find(([, l]) => l.some((d) => d.udid === phone.udid))?.[0].split('.').at(-1)}`);
