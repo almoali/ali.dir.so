@@ -6,6 +6,9 @@ export const SITE = 'https://ali.dir.so';
 export const API = 'https://ali-dir-so.onrender.com';
 export const CONTACT_EMAIL = 'admin@ali.dir.so';
 
+/** Shows "Sign in" and "Get started" in the header. Set to false to publish the website before its server exists. */
+export const ACCOUNTS_OPEN = true;
+
 const NAV = [
   { label: 'Learn', items: [
     ['/paths', 'Learning paths', 'Find where to begin'],
@@ -48,6 +51,11 @@ const current = (path, href) => (path === href ? ' aria-current="page"' : '');
 const langLink = (path) => `<a class="lang-link" data-lang="ar" href="${arUrl(AR.includes(path) ? path : '/')}" lang="ar" hreflang="ar"><span class="long">العربية</span><span class="short" aria-hidden="true">ع</span></a>`;
 const themeButton = () => `<button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Night mode">${icon('moon', 'when-light')}${icon('sun', 'when-dark')}</button>`;
 
+// Both are in the page; theme.js decides which one shows before anything is painted.
+const MINE = [['/journey', 'My journey', 'path'], ['/library', 'My library', 'bookmark'], ['/guide?history', 'Guide conversations', 'chat'], ['/account', 'Account and settings', 'settings'], ['/plans', 'Plans', 'star']];
+const account = (path) => (ACCOUNTS_OPEN ? `<a class="nav-link when-out sign-link" href="/sign-in"${current(path, '/sign-in')}>${icon('user')}<span>Sign in</span></a><a class="btn btn-primary btn-small when-out start-link" href="/register"${current(path, '/register')}>Get started</a>
+      <div class="nav-group mine when-in"><button type="button" class="avatar" aria-expanded="false" aria-controls="mine" aria-label="Your account"><span data-me-letter></span></button><div class="nav-panel" id="mine" hidden><p class="mine-who"><strong data-me-name></strong><span data-me-email dir="ltr"></span></p>${MINE.map(([h, l, i]) => `<a href="${h}"${current(path, h)}>${icon(i)}${l}</a>`).join('')}<button type="button" data-sign-out>${icon('leave')}Sign out</button></div></div>` : '');
+
 function header(path) {
   const inGroup = (g) => g.items.some(([h]) => h === path) || (g.match && path.startsWith(g.match));
   return `<a class="skip" href="#main">Skip to content</a>
@@ -63,6 +71,7 @@ function header(path) {
       <a class="icon-btn" href="/search" aria-label="Search">${icon('search')}</a>
       ${themeButton()}
       ${langLink(path)}
+      ${account(path)}
       <a class="btn btn-gold btn-small guide-link" href="/guide"${current(path, '/guide')}>${icon('star')}A.D.S Guide</a>
       <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">${icon('menu')}</button>
     </div>
@@ -71,10 +80,11 @@ function header(path) {
 <dialog class="menu" id="menu" aria-label="Menu">
   <div class="menu-top">${brand()}${themeButton()}${langLink(path)}<button class="icon-btn" type="button" data-menu-close aria-label="Close menu">${icon('close')}</button></div>
   <nav aria-label="All pages">
+    ${ACCOUNTS_OPEN ? `<p class="menu-join when-out"><a class="btn btn-primary" href="/register">Get started</a><a class="btn btn-quiet" href="/sign-in">Sign in</a></p>` : ''}
     <a class="menu-guide" href="/guide">${icon('star')}<span><strong>Ask A.D.S Guide</strong>Answers with sources you can check</span></a>
     <h2>Read</h2><ul><li><a href="/hadith"${current(path, '/hadith')}>Hadith</a></li><li><a href="/search"${current(path, '/search')}>Search</a></li></ul>
     ${NAV.filter((n) => n.items).map((n) => `<h2>${n.label}</h2><ul>${n.items.map(([h, t]) => `<li><a href="${h}"${current(path, h)}>${esc(t)}</a></li>`).join('')}</ul>`).join('')}
-    <h2>A.D.S Islam</h2><ul><li><a href="/account"${current(path, '/account')}>Account and settings</a></li><li><a href="/about">About us</a></li><li><a href="/contact">Contact</a></li></ul>
+    <h2>A.D.S Islam</h2><ul><li><a href="/library"${current(path, '/library')}>My library</a></li><li><a href="/account"${current(path, '/account')}>Account and settings</a></li><li><a href="/plans"${current(path, '/plans')}>Plans</a></li><li><a href="/about">About us</a></li><li><a href="/contact">Contact</a></li></ul>
   </nav>
 </dialog>`;
 }
@@ -88,8 +98,8 @@ function footer() {
     <div class="foot-top">
       <div class="foot-brand">${brand()}<p>Learn Islam from the Quran and graded hadith, with every source one tap away.</p></div>
       ${col('Learn', [['/paths', 'Learning paths'], ['/new-muslim', 'New Muslim Journey'], ['/learn', '30-day introduction'], ['/foundations', 'Foundations'], ['/aboutislam', 'About Islam'], ['/thepillars', 'The Pillars'], ['/fiqh', 'Fiqh basics'], ['/seerah', 'The Seerah'], ['/theka3ba', 'The Ka’aba'], ['/evidence', 'Evidence Explorer'], ['/quiz', 'Quiz']])}
-      ${col('Read and practise', [['/aboutquran', 'Quran'], ['/hadith', 'Hadith'], ['/duas', 'Duas and adhkar'], ['/prayer', 'Prayer times and qibla'], ['/calendar', 'Islamic calendar'], ['/ramadan', 'Ramadan companion'], ['/thirty-days', '30-Day Transformation'], ['/journey', 'My journey']])}
-      ${col('A.D.S Islam', [['/about', 'About us'], ['/guide', 'A.D.S Guide'], ['/account', 'Account and settings'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']])}
+      ${col('Read and practise', [['/aboutquran', 'Quran'], ['/hadith', 'Hadith'], ['/duas', 'Duas and adhkar'], ['/prayer', 'Prayer times and qibla'], ['/calendar', 'Islamic calendar'], ['/ramadan', 'Ramadan companion'], ['/thirty-days', '30-Day Transformation'], ['/journey', 'My journey'], ['/library', 'My library']])}
+      ${col('A.D.S Islam', [['/about', 'About us'], ['/guide', 'A.D.S Guide'], ['/account', 'Account and settings'], ['/plans', 'Plans'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']])}
     </div>
     <div class="foot-base">
       <p class="founder">Founded by Ali Mohamed</p>

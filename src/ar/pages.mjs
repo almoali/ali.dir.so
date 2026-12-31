@@ -753,5 +753,276 @@ have not yet been reviewed by a qualified scholar || ولم يراجعها بع�
 get in touch || تتواصل معنا
 The A.D.S Guide || مرشد A.D.S
 The Guide is an AI assistant. It searches this library before it answers, and our server checks each reference against the database. It can still misunderstand or explain something poorly, so treat it as a study companion. || المرشد مساعد يعمل بالذكاء الاصطناعي. يبحث في هذه المكتبة قبل أن يجيب، ويتحقّق خادمنا من كل مرجع في قاعدة البيانات. ومع ذلك قد يسيء الفهم أو يقصّر في الشرح، فاعتبره رفيقًا للدراسة.
+Get started || ابدأ الآن
+My library || مكتبتي
+Guide conversations || المحادثات مع المرشد
+Plans || الباقات
+Continue where you left off || تابع من حيث توقفت
+Your profile, security, membership and data, and the settings on this device. || ملفك وأمان حسابك وعضويتك وبياناتك، وإعدادات هذا الجهاز.
+Your profile, your security, and exactly what is stored. || ملفك، وأمان حسابك، وما يُحفظ بالتحديد.
+Settings need JavaScript. || تحتاج الإعدادات إلى JavaScript.
+Settings || الإعدادات
+Profile || الملف الشخصي
+Sign-in and security || الدخول والأمان
+Preferences || التفضيلات
+Membership || العضوية
+Help || المساعدة
+An invitation to a family plan || دعوة إلى باقة عائلية
+You keep your own private account. The person who invited you sees your name and email address, and nothing else. || يبقى لك حسابك الخاص. ومن دعاك يرى اسمك وبريدك الإلكتروني، ولا يرى شيئًا غيرهما.
+Accept || قبول
+Administration || الإدارة
+Your name || اسمك
+Shown to you, and to the people in your family plan if you have one. || يظهر لك، ولمن معك في الباقة العائلية إن وُجدت.
+Change my email address || تغيير بريدي الإلكتروني
+New email address || البريد الإلكتروني الجديد
+Your password || كلمة مرورك
+Show password || إظهار كلمة المرور
+Send a code to the new address || أرسل رمزًا إلى العنوان الجديد
+Six-digit code || الرمز المكوّن من ستة أرقام
+Your address changes only when you confirm it with this code or with the link in the email. || لا يتغيّر عنوانك إلا بعد تأكيده بهذا الرمز أو بالرابط الذي في الرسالة.
+Confirm the new address || تأكيد العنوان الجديد
+Password || كلمة المرور
+We sent it to your email address. || أرسلناه إلى بريدك الإلكتروني.
+New password || كلمة المرور الجديدة
+At least 10 characters. Your other devices will be signed out. || ١٠ أحرف على الأقل. وسيُسجَّل خروجك من أجهزتك الأخرى.
+Save the new password || احفظ كلمة المرور الجديدة
+Google and Apple || Google وApple
+Where you are signed in || الأجهزة المسجَّل دخولك منها
+Sign out all other devices || تسجيل الخروج من كل الأجهزة الأخرى
+Sign out here || تسجيل الخروج من هنا
+Lost your password, or worried that someone has it? Choose a new one here. It signs out every other device. || نسيت كلمة المرور، أو تخشى أن يعرفها غيرك؟ اختر كلمة جديدة من هنا، وسيُسجَّل خروجك من كل جهاز آخر.
+Prayer, Quran and adhkar, on this device || الصلاة والقرآن والأذكار، على هذا الجهاز
+What is saved in your account || ما يُحفظ في حسابك
+Reading, plans, bookmarks, lessons and your library are saved. For the rest, you choose. || تُحفظ القراءة والخطط والعلامات والدروس ومكتبتك. أما الباقي فالاختيار لك.
+Save them in my account || احفظها في حسابي
+You can open, search and continue them on any device. They are encrypted, and no one else can open them here. || تفتحها وتبحث فيها وتتابعها من أي جهاز. وهي مشفّرة، ولا يستطيع أحد غيرك فتحها هنا.
+Keep them on this device only || أبقها على هذا الجهاز فقط
+They are not sent to your account. Clearing this browser deletes them. || لا تُرسل إلى حسابك. ومسح بيانات المتصفح يحذفها.
+Private records || السجلات الخاصة
+My fasting record || سجل صيامي
+My prayer record || سجل صلواتي
+My intentions and 30-day goals || نواياي وأهداف الثلاثين يومًا
+My location and prayer settings || موقعي وإعدادات الصلاة
+Save now || احفظ الآن
+Everything in your account is yours. You can take a copy, or remove any part of it. || كل ما في حسابك ملك لك. يمكنك أخذ نسخة منه، أو حذف أي جزء.
+A copy of everything || نسخة من كل شيء
+Profile, progress, library, conversations and payments, in one file || الملف الشخصي والتقدّم والمكتبة والمحادثات والمدفوعات، في ملف واحد
+Download || تنزيل
+Delete all || حذف الكل
+Your profile, progress, library and conversations are deleted at once. A membership is ended first, so nothing more is charged. Payment records are kept without your name, because the law asks for them. || يُحذف ملفك وتقدّمك ومكتبتك ومحادثاتك فورًا. وتُنهى العضوية أولًا كي لا يُخصم شيء بعدها. وتبقى سجلات المدفوعات دون اسمك لأن القانون يوجب حفظها.
+For a problem with your account or a payment. For a private question about Islam, please use || لمشكلة في حسابك أو في دفعة. أما السؤال الخاص عن الإسلام فاستخدم له
+the private question form || نموذج السؤال الخاص
+instead. || .
+Signing in || تسجيل الدخول
+Membership or a payment || العضوية أو الدفع
+My data || بياناتي
+Something else || شيء آخر
+Your message || رسالتك
+We answer by email. Please leave out passwords and card numbers. || نجيب بالبريد الإلكتروني. لا تكتب كلمات مرور ولا أرقام بطاقات.
+This cannot be undone. You may want to download a copy first. || لا يمكن التراجع عن ذلك. قد ترغب في تنزيل نسخة أولًا.
+To confirm, type your email address || للتأكيد، اكتب بريدك الإلكتروني
+Keep my account || أبقِ حسابي
+Sign in to your A.D.S Islam account. || سجّل الدخول إلى حسابك في A.D.S Islam.
+Signing in needs JavaScript. || يحتاج تسجيل الدخول إلى JavaScript.
+One moment… || لحظة واحدة…
+Continue with Google || المتابعة باستخدام Google
+Continue with Apple || المتابعة باستخدام Apple
+or with your email address || أو ببريدك الإلكتروني
+Email address || البريد الإلكتروني
+Forgot your password? || نسيت كلمة المرور؟
+Email me a code instead || أرسل لي رمزًا بدلًا من ذلك
+New here? || جديد هنا؟
+Choose a new password || اختر كلمة مرور جديدة
+We will email you a link and a code. Either one works. || سنرسل إليك رابطًا ورمزًا، ويكفيك أحدهما.
+Send the email || أرسل الرسالة
+Back || رجوع
+Check your email || راجع بريدك
+Type the six-digit code we sent to || اكتب الرمز المكوّن من ستة أرقام الذي أرسلناه إلى
+Create my account || أنشئ حسابي
+Confirm and continue || تأكيد ومتابعة
+Nothing after a minute? Look in the spam folder. || لم يصلك شيء بعد دقيقة؟ ابحث في مجلد الرسائل غير المرغوب فيها.
+Send it again || أرسله مرة أخرى
+Your other devices will be signed out. || سيُسجَّل خروجك من أجهزتك الأخرى.
+At least 10 characters. A few words together are easy to remember and hard to guess. || ١٠ أحرف على الأقل. بضع كلمات معًا يسهل تذكّرها ويصعب تخمينها.
+Save and sign in || احفظ وسجّل الدخول
+One last step || خطوة أخيرة
+There is no account for || لا يوجد حساب للعنوان
+yet. Check your name and agree, and it is ready. || بعد. راجع اسمك ووافق على الشروط، ويصبح حسابك جاهزًا.
+I am 18 or over || عمري ١٨ سنة أو أكثر
+I agree to the || أوافق على
+and the || وعلى
+No account yet || لا يوجد حساب بعد
+There is no account with this address. You can create one in a minute. || لا يوجد حساب بهذا العنوان. يمكنك إنشاء حساب في دقيقة.
+Use another address || استخدم عنوانًا آخر
+This device holds someone else’s progress || على هذا الجهاز تقدّم شخص آخر
+Another account was used here, and its progress is still on this device. To keep the two apart, remove it from this device first. What is saved in that account stays there. || استُخدم هنا حساب آخر، وما زال تقدّمه على هذا الجهاز. ولئلا يختلط الحسابان، احذفه من الجهاز أولًا. أما ما حُفظ في ذلك الحساب فيبقى فيه.
+Remove it and continue || احذفه وتابع
+Do not sign in || لا تسجّل الدخول
+Your reading, plans, bookmarks and other progress are now saved in your account. Conversations with A.D.S Guide can be personal, so you decide where they are kept. || تُحفظ قراءتك وخططك وعلاماتك وبقية تقدّمك في حسابك من الآن. أما محادثاتك مع مرشد A.D.S فقد تكون خاصة، ولذلك تقرّر أنت أين تُحفظ.
+You can change this at any time in your settings. || يمكنك تغيير هذا في أي وقت من إعداداتك.
+You are signed in || أنت مسجّل الدخول
+This device uses the account || الحساب المستخدم على هذا الجهاز هو
+Open my journey || افتح رحلتي
+New accounts are paused || إنشاء الحسابات متوقف مؤقتًا
+New accounts cannot be opened at the moment. If you already have one, you can sign in as usual. || لا يمكن إنشاء حسابات جديدة حاليًا. إن كان لديك حساب فيمكنك تسجيل الدخول كالمعتاد.
+What an account is for || فائدة الحساب
+Your journey on every device. || رحلتك على كل أجهزتك.
+Quran reading, plans, memorisation, lessons and goals. || قراءة القرآن والخطط والحفظ والدروس والأهداف.
+Your own library. || مكتبة خاصة بك.
+Verses, duas, hadiths, articles and answers, with your notes. || آيات وأدعية وأحاديث ومقالات وإجابات، مع ملاحظاتك.
+Your Guide conversations, || محادثاتك مع المرشد،
+only if you want them saved. || إن أردت حفظها فقط.
+You never need an account to pray, read or learn here. It is free, and your progress is never shown to anyone else. || لا تحتاج إلى حساب لتصلي أو تقرأ أو تتعلّم هنا. وهو مجاني، ولا يُعرض تقدّمك على أحد غيرك.
+Create your account || أنشئ حسابك
+Create a free A.D.S Islam account to keep your Quran reading, plans, bookmarks and notes on every device. || أنشئ حسابًا مجانيًا في A.D.S Islam لتحفظ قراءتك وخططك وعلاماتك وملاحظاتك على كل أجهزتك.
+Password again || كلمة المرور مرة أخرى
+Already have an account? || لديك حساب؟
+What is free, and what A.D.S Plus and A.D.S Family add. Prices in pounds sterling. || ما هو مجاني، وما تضيفه باقتا A.D.S Plus وA.D.S Family. الأسعار بالجنيه الإسترليني.
+Worship and learning are free here, and will stay free. A paid plan adds room for more questions and helps to keep the website running. || العبادة والتعلّم هنا مجانيان، وسيبقيان كذلك. الباقة المدفوعة تتيح أسئلة أكثر وتساعد على استمرار الموقع.
+Prices need JavaScript. || يحتاج عرض الأسعار إلى JavaScript.
+Payment period || مدة الدفع
+Monthly || شهريًا
+Yearly || سنويًا
+Checking the current prices… || جارٍ التحقّق من الأسعار الحالية…
+Side by side || مقارنة الباقات
+Comparison of the plans || مقارنة بين الباقات
+Free || مجاني
+A.D.S Plus || A.D.S Plus
+A.D.S Family || A.D.S Family
+Questions about plans || أسئلة عن الباقات
+What stays free? || ما الذي يبقى مجانيًا؟
+Everything you need for worship and learning: the Quran, prayer times, qibla, hadith, duas, the calendar, Ramadan tools, lessons, plans, your account, your library and the Guide. || كل ما تحتاج إليه للعبادة والتعلّم: القرآن ومواقيت الصلاة والقبلة والحديث والأدعية والتقويم وأدوات رمضان والدروس والخطط وحسابك ومكتبتك والمرشد.
+How do I cancel? || كيف ألغي الاشتراك؟
+In your account, under Membership. It takes one button. You keep your plan until the end of the time you have paid for, and nothing more is charged. || من حسابك، في قسم «العضوية»، بضغطة زر واحدة. تبقى باقتك حتى نهاية المدة التي دفعت ثمنها، ولا يُخصم شيء بعدها.
+What happens when a plan ends? || ماذا يحدث عند انتهاء الباقة؟
+You go back to the free plan. Nothing you saved is deleted, and everything free keeps working. || تعود إلى الباقة المجانية. لا يُحذف شيء مما حفظته، ويستمر كل ما هو مجاني.
+What if my card is refused? || ماذا لو رُفضت بطاقتي؟
+Your plan carries on for a week while the payment is tried again. You can change your card in your account. || تستمر باقتك أسبوعًا تُعاد خلاله محاولة الدفع. ويمكنك تغيير بطاقتك من حسابك.
+Can I have a refund? || هل يمكنني استرداد المبلغ؟
+Write to us through the help form in your account. When a payment is returned in full, the plan it paid for ends. || راسلنا عبر نموذج المساعدة في حسابك. وإذا رُدّت دفعة كاملة انتهت الباقة التي دُفعت لها.
+How does the family plan work? || كيف تعمل الباقة العائلية؟
+You invite up to five adults by email. Each has their own private account. You see their names and addresses, and never their progress, library or conversations. || تدعو بالبريد الإلكتروني حتى خمسة بالغين، ولكل منهم حسابه الخاص. ترى أسماءهم وعناوينهم، ولا ترى أبدًا تقدّمهم ولا مكتباتهم ولا محادثاتهم.
+Is a membership a donation or zakat? || هل العضوية تبرّع أو زكاة؟
+No. It is a payment for a service, and it does not count as zakat. || لا. هي مقابل خدمة، ولا تُحسب من الزكاة.
+The full conditions are in the || الشروط كاملة في
+The verses, duas, hadiths, articles and answers you saved, with your own notes and collections. || ما حفظته من آيات وأدعية وأحاديث ومقالات وإجابات، مع ملاحظاتك ومجموعاتك.
+What you saved to come back to, with your own notes. || ما حفظته لتعود إليه، مع ملاحظاتك.
+Your library is kept in your browser and needs JavaScript. || مكتبتك محفوظة في متصفحك وتحتاج إلى JavaScript.
+Search your library || ابحث في مكتبتك
+Search titles, texts and notes || ابحث في العناوين والنصوص والملاحظات
+Collection || المجموعة
+Kind || النوع
+Everything || الكل
+Verses || الآيات
+Duas || الأدعية
+Hadiths || الأحاديث
+Articles and lessons || المقالات والدروس
+Guide answers || إجابات المرشد
+Nothing saved yet || لا شيء محفوظ بعد
+Look for this sign on verses, duas, hadiths, articles and answers from the Guide: || ابحث عن هذه العلامة بجانب الآيات والأدعية والأحاديث والمقالات وإجابات المرشد:
+Note and collection || الملاحظة والمجموعة
+For example: For hard days || مثلًا: لأيام الشدة
+Conversations || المحادثات
+New conversation || محادثة جديدة
+Your conversation is kept in this browser. It is saved in your account only if you sign in and choose that. || تُحفظ محادثتك في هذا المتصفح. ولا تُحفظ في حسابك إلا إذا سجّلت الدخول واخترت ذلك.
+Saved answers are in your library || الإجابات المحفوظة في مكتبتك
+What information A.D.S Islam handles, why, who receives it, and your choices. || المعلومات التي يتعامل معها A.D.S Islam، ولماذا، ومن يتلقّاها، وما خياراتك.
+In force from 31 December 2026. Written to be read. || سارية من ٣١ ديسمبر ٢٠٢٦. كُتبت لتُقرأ.
+In short || باختصار
+No adverts, analytics or tracking cookies. || لا إعلانات، ولا أدوات تحليل، ولا ملفات تتبّع.
+You do not need an account. Without one, your progress, library and conversations stay in your browser. || لا تحتاج إلى حساب. وبدونه يبقى تقدّمك ومكتبتك ومحادثاتك في متصفحك.
+Questions to A.D.S Guide are processed by our server and by Google. We store them only if you have an account and choose to save your conversations. || تُعالَج أسئلتك لمرشد A.D.S على خادمنا ولدى Google. ولا نحفظها إلا إذا كان لك حساب واخترت حفظ محادثاتك.
+Our administration page has no way to open your saved conversations or your progress. You can download or delete everything yourself. || لا تتيح صفحة الإدارة لدينا فتح محادثاتك المحفوظة ولا تقدّمك. ويمكنك تنزيل كل شيء أو حذفه بنفسك.
+We never sell information, and never use your conversations for advertising. || لا نبيع المعلومات أبدًا، ولا نستخدم محادثاتك في الإعلانات.
+Who we are || من نحن
+A.D.S Islam (ali.dir.so) was founded by Ali Mohamed, who is responsible for this website. Contact: || أسّس علي محمد موقع A.D.S Islam ‏(ali.dir.so)، وهو المسؤول عنه. للتواصل:
+Kept on your device || ما يُحفظ على جهازك
+Theme, reading place, bookmarks, prayer settings, chosen location, prayer and fasting logs, intentions, quiz results, your Quran plan and memorisation list, 30-day goals, New Muslim steps, your Life Map, your library and notes, the last pages you read, reminders and your Guide conversations are saved in your browser’s local storage. We receive them only if you create an account, and then only the parts listed below. If you record your own recitation in Memorisation, the recording stays in that page’s memory, is never sent anywhere, and is gone when you leave the page. You can export or delete them on || يُحفظ في متصفحك: المظهر، وموضع القراءة، والعلامات، وإعدادات الصلاة، والموقع الذي اخترته، وسجلّا الصلاة والصيام، والنوايا، ونتائج الاختبارات، وخطة القرآن وقائمة الحفظ، وأهداف الثلاثين يومًا، وخطوات المسلم الجديد، وخريطة حياتك، ومكتبتك وملاحظاتك، وآخر ما قرأته من صفحات، والتذكيرات، ومحادثاتك مع المرشد. ولا يصل إلينا شيء من ذلك إلا إذا أنشأت حسابًا، وعندها لا تصل إلا الأجزاء المذكورة أدناه. وإذا سجّلت تلاوتك في صفحة الحفظ فالتسجيل يبقى في ذاكرة تلك الصفحة، ولا يُرسل إلى أي مكان، ويزول بمغادرتها. ويمكنك تصدير ذلك كله أو حذفه من صفحة
+, or by clearing this website’s data in your browser. || ، أو بمسح بيانات هذا الموقع من متصفحك.
+When you ask a question, your question and up to six recent messages from that conversation are sent to our server and then to || عندما تطرح سؤالًا، يُرسل سؤالك مع ما لا يزيد على ست رسائل حديثة من المحادثة نفسها إلى خادمنا، ثم إلى
+Google (Gemini API) || Google (Gemini API)
+, which writes the answer. We tell Google not to store the interaction for later retrieval. Google may still process and keep limited logs under || ، التي تكتب الإجابة. ونطلب من Google ألا تخزّن المحادثة لاسترجاعها لاحقًا. ومع ذلك قد تعالج Google بعض السجلات وتحتفظ بها مدة محدودة وفق
+its own terms || شروطها
+. We do not log the text of your questions. We store a conversation only when you are signed in and have chosen to save conversations in your account. We count how many questions and how much text there was each day in total, to know the cost, and that count is not connected to you. Religious belief can be sensitive information, so please leave out names and private details. You must be 18 or over to use the Guide. || . ولا نسجّل نص أسئلتك. ولا نحفظ محادثة إلا إذا كنت مسجّل الدخول واخترت حفظ المحادثات في حسابك. ونعدّ مجموع الأسئلة وحجم النصوص كل يوم لمعرفة التكلفة، وهذا العدد غير مرتبط بك. وقد تكون المعتقدات الدينية معلومات حساسة، فنرجو ألا تكتب أسماء ولا تفاصيل خاصة. ويجب أن يكون عمرك ١٨ سنة أو أكثر لاستخدام المرشد.
+Contact form and private questions || نموذج التواصل والأسئلة الخاصة
+What you write, your email address if you give one, the date, and a Guide conversation only if you tick the box, are emailed to our administration. Delivery is handled by an email service provider (Resend). If our server is unavailable, the general contact form uses Web3Forms instead. The private question form never does. Our server does not keep a copy; it counts only how many were sent each day. The email stays in our mailbox until we no longer need it, and you can ask us to delete it. || يُرسل إلى إدارتنا بالبريد الإلكتروني ما تكتبه، وبريدك إن ذكرته، والتاريخ، ومحادثة المرشد إن وضعت علامة في مربعها فقط. ويتولى الإرسال مزوّد خدمة بريد (Resend). وإذا تعذّر الوصول إلى خادمنا استخدم نموذج التواصل العام خدمة Web3Forms، أما نموذج السؤال الخاص فلا يستخدمها أبدًا. ولا يحتفظ خادمنا بنسخة، بل يعدّ فقط ما أُرسل كل يوم. وتبقى الرسالة في بريدنا حتى تنتفي الحاجة إليها، ويمكنك أن تطلب منا حذفها.
+An account is optional. If you open one, we store: || الحساب اختياري. فإذا أنشأت حسابًا حفظنا:
+your name, email address and language, the day you joined, and the last day you visited; || اسمك وبريدك الإلكتروني ولغتك، ويوم انضمامك، وآخر يوم زرت فيه الموقع؛
+a password only if you choose one, in a scrambled (hashed) form that we cannot read; || كلمة مرور إن اخترتها فقط، بصيغة مشفّرة (hash) لا نستطيع قراءتها؛
+for each device where you are signed in: a scrambled token, the kind of browser and system, and the days it was used. A sign-in lasts up to 90 days; || لكل جهاز سجّلت الدخول منه: رمزًا مشفّرًا، ونوع المتصفح والنظام، والأيام التي استُخدم فيها. ويدوم تسجيل الدخول حتى ٩٠ يومًا؛
+if you connect Google or Apple: the number they use for you and the email address they confirm. We receive no password, contacts or files from them; || إن ربطت حساب Google أو Apple: الرقم الذي يعرّفك لديهما والبريد الذي يؤكدانه. ولا نتلقى منهما كلمة مرور ولا جهات اتصال ولا ملفات؛
+your progress: reading place, bookmarks, Quran plan, memorisation, lessons, quiz results, goals, intentions, New Muslim steps, Life Map, prayer record, fasting record, your library with your notes, and the last pages you read; || تقدّمك: موضع القراءة، والعلامات، وخطة القرآن، والحفظ، والدروس، ونتائج الاختبارات، والأهداف، والنوايا، وخطوات المسلم الجديد، وخريطة الحياة، وسجل الصلاة، وسجل الصيام، ومكتبتك مع ملاحظاتك، وآخر ما قرأته من صفحات؛
+your Guide conversations, only if you choose this; || محادثاتك مع المرشد، إن اخترت ذلك فقط؛
+your location and prayer settings, only if you choose this; || موقعك وإعدادات الصلاة، إن اخترت ذلك فقط؛
+messages you send through the help form in your account. || الرسائل التي ترسلها عبر نموذج المساعدة في حسابك.
+Some of this says something about your religious life, so you decide what is included. On || بعض ذلك يكشف شيئًا من حياتك الدينية، ولذلك تقرّر أنت ما يُحفظ. فمن صفحة
+you can keep your fasting record, prayer record, intentions and goals, Life Map and conversations on your device only. || يمكنك إبقاء سجل صيامك وسجل صلواتك ونواياك وأهدافك وخريطة حياتك ومحادثاتك على جهازك فقط.
+Progress and conversations are encrypted before they are written to the database. This protects them if the database is ever stolen. It is not end-to-end encryption: our server holds the key, because it has to show them to you on any device. || يُشفَّر التقدّم والمحادثات قبل كتابتها في قاعدة البيانات. وهذا يحميها إذا سُرقت القاعدة. لكنه ليس تشفيرًا تامًا بين الطرفين: فخادمنا يحتفظ بالمفتاح، لأنه يعرضها عليك من أي جهاز.
+Who can see it || من يستطيع رؤيتها
+You. The people who run the website can see your name, email address, dates, plan and role, and the help messages you send, so that they can help you. Their page has no way to open your progress, library, location or Guide conversations, and it records whose account they open. We do not pass conversations on to the founder, a scholar or anyone else. If you want someone to read one, you send it yourself through the private question form. || أنت. ويرى القائمون على الموقع اسمك وبريدك والتواريخ وباقتك ودورك ورسائل المساعدة التي ترسلها، ليتمكنوا من مساعدتك. ولا تتيح لهم صفحتهم فتح تقدّمك ولا مكتبتك ولا موقعك ولا محادثاتك مع المرشد، وتسجّل أي حساب يفتحونه. ولا ننقل المحادثات إلى المؤسّس ولا إلى عالم ولا إلى أي أحد. فإن أردت أن يقرأ أحد محادثة، أرسلتها بنفسك عبر نموذج السؤال الخاص.
+In a family plan, the person who pays sees the name and email address of each person with a seat, and nothing else. || في الباقة العائلية يرى من يدفع اسم كل صاحب مقعد وبريده الإلكتروني، ولا يرى شيئًا غيرهما.
+Payments || المدفوعات
+If you buy a paid plan, the payment is taken by a payment company, Polar, which is the seller named on your receipt. Your card details go to them and never reach our server. We store the plan, the dates, the amounts and the state of each payment, so that your plan works and you can see your receipts. || إذا اشتركت في باقة مدفوعة، تتولى الدفع شركة مدفوعات هي Polar، وهي البائع المذكور في إيصالك. وتذهب بيانات بطاقتك إليها ولا تصل إلى خادمنا أبدًا. ونحفظ الباقة والتواريخ والمبالغ وحالة كل دفعة، لتعمل باقتك وتتمكن من رؤية إيصالاتك.
+How long we keep it || مدة الحفظ
+Your account and what is in it: until you delete it. Conversations and library items: until you delete them or the account. || حسابك وما فيه: حتى تحذفه. والمحادثات وعناصر المكتبة: حتى تحذفها أو تحذف الحساب.
+Sign-in codes: ten minutes. Records of failed sign-ins and technical errors, without your question or message: up to 60 days. || رموز الدخول: عشر دقائق. وسجلات محاولات الدخول الفاشلة والأخطاء التقنية، دون سؤالك أو رسالتك: حتى ٦٠ يومًا.
+Help messages, and the list of changes made by administrators: up to one year. || رسائل المساعدة، وسجل التغييرات التي يجريها المشرفون: حتى سنة.
+Payment records: they stay after an account is deleted, without your name or email address, because tax law asks for them. || سجلات المدفوعات: تبقى بعد حذف الحساب دون اسمك ولا بريدك، لأن قوانين الضرائب توجب حفظها.
+Backups: what you delete disappears from our database provider’s backups when those backups expire. || النسخ الاحتياطية: ما تحذفه يزول من نسخ مزوّد قاعدة البيانات عند انتهاء مدتها.
+Deleting your account is immediate. A paid plan is ended first, so that nothing more is charged. || حذف الحساب فوري. وتُنهى الباقة المدفوعة أولًا كي لا يُخصم شيء بعدها.
+Technical data || البيانات التقنية
+Your IP address is used briefly in our server’s memory to limit abuse. It is not written to our database. The companies that host the website and server (GitHub and Render) keep their own technical logs. Pressing play in the Quran reader requests audio from cdn.islamic.network, which then sees your IP address. City search and prayer times work without sending your location anywhere. || يُستخدم عنوان IP الخاص بك مؤقتًا في ذاكرة خادمنا للحد من إساءة الاستخدام، ولا يُكتب في قاعدة بياناتنا. وتحتفظ الشركات المستضيفة للموقع والخادم (GitHub وRender) بسجلاتها التقنية. وعند تشغيل التلاوة يُطلب الصوت من cdn.islamic.network، فيرى عنوان IP الخاص بك. أما البحث عن المدن ومواقيت الصلاة فتعمل دون إرسال موقعك إلى أي مكان.
+Why we may use your information || لماذا يحق لنا استخدام معلوماتك
+We answer messages, keep your account and run the Guide because you asked us to and agreed to it. We keep payment records because the law asks for them. We limit abuse because we have a legitimate interest in keeping the service available. We never sell information or use it for advertising. || نجيب عن الرسائل ونحفظ حسابك ونشغّل المرشد لأنك طلبت ذلك ووافقت عليه. ونحتفظ بسجلات المدفوعات لأن القانون يوجبها. ونحدّ من إساءة الاستخدام لأن لنا مصلحة مشروعة في بقاء الخدمة متاحة. ولا نبيع المعلومات ولا نستخدمها في الإعلانات.
+Your choices || خياراتك
+In your account you can see and change your details, download everything, delete your conversations or your library, and delete the account. You can also ask us what we hold about you, and ask us to correct or delete it, by writing to || من حسابك يمكنك رؤية بياناتك وتغييرها، وتنزيل كل شيء، وحذف محادثاتك أو مكتبتك، وحذف الحساب. ويمكنك أيضًا أن تسألنا عمّا لدينا عنك، وأن تطلب تصحيحه أو حذفه، بمراسلتنا على
+. Depending on where you live you may also have the right to complain to a data protection authority. || . وقد يحق لك، بحسب مكان إقامتك، التقدّم بشكوى إلى جهة حماية البيانات.
+Children || الأطفال
+The library can be read by anyone and needs no personal information. A.D.S Guide and accounts are for people aged 18 or over. || يمكن لأي شخص قراءة المكتبة دون معلومات شخصية. أما مرشد A.D.S والحسابات فلمن بلغ ١٨ سنة أو أكثر.
+Changes || التغييرات
+If we change how information is handled, we will update this page and its date before the change takes effect. || إذا غيّرنا طريقة تعاملنا مع المعلومات، حدّثنا هذه الصفحة وتاريخها قبل سريان التغيير.
+The terms for using A.D.S Islam and A.D.S Guide. || شروط استخدام A.D.S Islam ومرشد A.D.S.
+In force from 31 December 2026. || سارية من ٣١ ديسمبر ٢٠٢٦.
+Using the website || استخدام الموقع
+A.D.S Islam is an educational website. Its content is free. By using it you agree to these terms. If you do not agree, please do not use it. || A.D.S Islam موقع تعليمي محتواه مجاني. باستخدامه فأنت توافق على هذه الشروط. فإن لم توافق فنرجو ألا تستخدمه.
+Education, not rulings || تعليم، لا فتوى
+Nothing on this website is a fatwa, or legal, medical or financial advice. Articles explain general guidance and may contain mistakes. For a decision that affects your life, your family or your worship, speak to a qualified scholar or professional who knows your situation. || ليس في هذا الموقع فتوى، ولا مشورة قانونية أو طبية أو مالية. تشرح المقالات إرشادات عامة وقد يقع فيها الخطأ. وفي أي قرار يمسّ حياتك أو أسرتك أو عبادتك، اسأل عالمًا مؤهلًا أو مختصًا يعرف حالك.
+The Guide is an AI system. It checks its references against our library, but it can still misread a source or miss an important point. || المرشد نظام يعمل بالذكاء الاصطناعي. يتحقّق من مراجعه في مكتبتنا، لكنه قد يسيء فهم مصدر أو يغفل نقطة مهمة.
+You must be 18 or over to use it. || يجب أن يكون عمرك ١٨ سنة أو أكثر لاستخدامه.
+Do not use it to harass others, to create misleading religious content, to try to break its safeguards, or by automated means. || لا تستخدمه لمضايقة الآخرين، ولا لإنشاء محتوى ديني مضلّل، ولا لمحاولة تجاوز ضوابطه، ولا بوسائل آلية.
+We limit how many questions can be asked, and we may restrict access to protect the service. || نحدّد عدد الأسئلة، وقد نقيّد الوصول لحماية الخدمة.
+Private questions || الأسئلة الخاصة
+Sending a private question does not create a scholar and client relationship. We cannot promise a reply, a reply time or a ruling. It is not an emergency service. || إرسال سؤال خاص لا يُنشئ علاقة بين عالم ومستفتٍ. ولا نستطيع أن نعد برد ولا بوقت للرد ولا بفتوى. وليست هذه خدمة طوارئ.
+You must be 18 or over to open an account, and use your own email address. || يجب أن يكون عمرك ١٨ سنة أو أكثر لإنشاء حساب، وأن تستخدم بريدك أنت.
+Keep your password and codes to yourself, and sign out on shared devices. If you think someone else has used your account, choose a new password, which signs out every other device. || لا تطلع أحدًا على كلمة مرورك ورموزك، وسجّل الخروج من الأجهزة المشتركة. وإذا ظننت أن أحدًا استخدم حسابك فاختر كلمة مرور جديدة، فيُسجَّل الخروج من كل جهاز آخر.
+You can delete your account at any time in its settings. We may close an account that is used to harm others or to attack the website. || يمكنك حذف حسابك في أي وقت من إعداداته. وقد نغلق حسابًا يُستخدم في إيذاء الآخرين أو مهاجمة الموقع.
+Keep your own copy of notes that matter to you. We take care of what you save, but we cannot promise that nothing is ever lost. || احتفظ بنسخة من ملاحظاتك المهمة. فنحن نعتني بما تحفظه، لكننا لا نضمن ألا يضيع شيء أبدًا.
+Paid plans || الباقات المدفوعة
+The Quran, prayer times, duas, hadith, lessons, your account and your library are free, and do not depend on a paid plan. || القرآن ومواقيت الصلاة والأدعية والحديث والدروس وحسابك ومكتبتك مجانية، ولا تتوقف على باقة مدفوعة.
+The price, what a plan includes and how often it renews are shown on the || يظهر السعر وما تشمله الباقة ومواعيد تجديدها في صفحة
+page and again before you pay. A plan renews by itself until you cancel it. || ومرة أخرى قبل أن تدفع. وتتجدد الباقة تلقائيًا حتى تلغيها.
+You can cancel in your account at any time. You keep the plan until the end of the time you have paid for. || يمكنك الإلغاء من حسابك في أي وقت. وتبقى الباقة حتى نهاية المدة التي دفعت ثمنها.
+If a payment fails, the plan continues for up to seven days while it is tried again, and then ends. || إذا فشلت دفعة، استمرت الباقة حتى سبعة أيام تُعاد خلالها المحاولة، ثم تنتهي.
+When a plan ends you return to the free plan. Nothing you saved is deleted. || عند انتهاء الباقة تعود إلى الباقة المجانية. ولا يُحذف شيء مما حفظته.
+To ask for a refund, use the help form in your account. The rights that consumer law gives you where you live always apply. || لطلب استرداد مبلغ، استخدم نموذج المساعدة في حسابك. وتبقى لك دائمًا الحقوق التي يمنحها قانون حماية المستهلك في مكان إقامتك.
+If we change a price, we tell you by email before it applies to you, and you can cancel first. || إذا غيّرنا سعرًا أخبرناك بالبريد الإلكتروني قبل أن يسري عليك، ويمكنك الإلغاء قبل ذلك.
+A paid plan is a payment for a service. It is not a donation or zakat. || الباقة المدفوعة مقابل خدمة، وليست تبرّعًا ولا زكاة.
+Content and copyright || المحتوى وحقوق النشر
+The Quran text, translations, hadith, fonts and other material belong to their owners. The Arabic Quran text is from the || نص القرآن والترجمات والأحاديث والخطوط وغيرها ملك لأصحابها. نص القرآن العربي من
+(CC BY 3.0), the English translations are Saheeh International, from || (CC BY 3.0)، والترجمتان الإنجليزيتان هما صحيح إنترناشونال، من
+, and Pickthall (1930), the hadiths are from || ، وبكثال (١٩٣٠)، والأحاديث من
+, English version 1.25.0, and the city list is from || ، النسخة الإنجليزية 1.25.0، وقائمة المدن من
+(CC BY 4.0). Please follow their terms if you reuse any of it. Articles written by A.D.S Islam may be shared for free, unchanged, with a link back to the page. || (CC BY 4.0). فإن أعدت استخدام شيء منها فاتبع شروط أصحابها. ويمكن نشر المقالات التي كتبها A.D.S Islam مجانًا دون تغيير، مع رابط للصفحة.
+Availability || إتاحة الموقع
+The website is provided as it is. Prayer times are calculated and may differ from your mosque. Follow your local timetable where there is one. We are not responsible for losses that come from relying on the website, except where the law does not allow us to exclude this. || يُقدَّم الموقع كما هو. ومواقيت الصلاة محسوبة وقد تختلف عن مسجدك، فاتبع الجدول المحلي إن وُجد. ولا نتحمل مسؤولية الخسائر الناتجة عن الاعتماد على الموقع، إلا حيث لا يجيز القانون استبعاد ذلك.
+Changes and contact || التغييرات والتواصل
+We may update these terms and will change the date above when we do. Questions: || قد نحدّث هذه الشروط، وعندها نغيّر التاريخ أعلاه. للأسئلة:
+Sign in || تسجيل الدخول
+Sign out || تسجيل الخروج
+Create an account || إنشاء حساب
+Change my password || تغيير كلمة المرور
+Anything you untick stays on this device and is removed from your account. || ما تزيل علامته يبقى على هذا الجهاز ويُحذف من حسابك.
+Welcome || أهلًا بك
+HadeethEnc.com || HadeethEnc.com
 `;
 export const words = Object.fromEntries(TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || ')));

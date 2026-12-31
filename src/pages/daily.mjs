@@ -63,7 +63,7 @@ export function calendarPage() {
 
 export function learnPage() {
   const day = (d, i) => `<li class="lday" id="day-${i + 1}" data-day="${i + 1}"><details><summary><span class="num"><svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${star(12)}"/></svg><b>${i + 1}</b></span><span class="lday-title"><strong>${inline(d.title)}</strong><span>${d.minutes} min</span></span></summary>
-    <div class="lday-body"><p><a class="btn btn-primary" href="${d.read}">Read: ${inline(d.label)}</a></p><div class="small-step"><h3>${icon('path')}One small step</h3><p>${inline(d.action)}</p></div>${source(d.reflect)}<p><button type="button" class="btn btn-quiet" data-done="${i + 1}" aria-pressed="false">${icon('check')}<span>Mark day ${i + 1} as done</span></button></p></div></details></li>`;
+    <div class="lday-body"><p><a class="btn btn-primary" href="${d.read}">Read: ${inline(d.label)}</a></p><div class="small-step"><h3>${icon('path')}One small step</h3><p>${inline(d.action)}</p></div>${source(d.reflect)}<p><button type="button" class="btn btn-quiet" data-done="${i + 1}" aria-pressed="false">${icon('check')}<span>Mark day ${i + 1} as done</span></button><button type="button" class="save-btn" data-save="lesson:day-${i + 1}" data-k="lesson" aria-pressed="false">${icon('bookmark')}<span>Save</span></button></p></div></details></li>`;
   return { path: '/learn', title: '30-day introduction to Islam', description: 'A free, gentle 30-day introduction to Islam: one short reading, one verse or hadith, and one small step each day.',
     body: `${pageHead({ title: 'Thirty days, one step at a time', lead: 'Each day has one short reading, one verse or hadith, and one small thing to do. Go at your own pace. Nothing resets if you miss a day.' })}
 <div class="wrap narrow" data-learn>
@@ -81,7 +81,8 @@ export function journeyPage() {
   <noscript><p class="empty">Your journey is stored in your browser and needs JavaScript.</p></noscript>
   <section class="j-today" aria-labelledby="jt-h"><div><p data-jt-hello>Today</p><h2 id="jt-h" data-jt-date></h2><p data-jt-hijri></p></div><div class="jt-next"><p data-jt-label>Next prayer</p><strong data-jt-next></strong><span data-jt-in></span></div>
     <div class="jt-prayers" role="group" aria-label="Today’s prayers" data-jt-prayers></div></section>
-  <p class="j-bar"><button type="button" class="btn btn-quiet" data-custom>${icon('settings')}Customise</button><a class="btn btn-quiet" href="/life-map">${icon('compass')}My Life Map</a></p>
+  <section class="j-go" aria-labelledby="jg-h" data-j-go hidden><h2 id="jg-h">Continue where you left off</h2><ul data-j-go-list></ul></section>
+  <p class="j-bar"><a class="btn btn-quiet" href="/library">${icon('bookmark')}My library</a><a class="btn btn-quiet" href="/guide?history">${icon('chat')}Guide conversations</a><a class="btn btn-quiet" href="/life-map">${icon('compass')}My Life Map</a><button type="button" class="btn btn-quiet" data-custom>${icon('settings')}Customise</button></p>
   <div class="j-grid" data-j-cards>
     ${card('quran', '<div data-j-quran></div>')}
     ${card('learn', '<div data-j-learn></div>')}
@@ -97,7 +98,7 @@ export function journeyPage() {
   </div>
   <dialog class="sheet custom-sheet" data-custom-sheet aria-labelledby="cs-h"><div class="sheet-top"><h2 id="cs-h">Customise</h2><button type="button" class="icon-btn" data-x aria-label="Close">${icon('close')}</button></div>
     <div class="field"><label for="cs-name">What should we call you? <span>(optional)</span></label><input id="cs-name" maxlength="40" autocomplete="given-name"></div><p class="help">Choose what to show, and put it in the order you like.</p><ol class="cs-list" data-cs-list>${CARDS.map(([k, n]) => `<li data-cs="${k}"><label class="check"><input type="checkbox" checked><span>${n}</span></label><button type="button" class="icon-btn" data-up aria-label="Move up: ${n}">${icon('down')}</button><button type="button" class="icon-btn" data-down aria-label="Move down: ${n}">${icon('down')}</button></li>`).join('')}</ol><p class="btn-row"><button type="button" class="btn btn-primary" data-cs-done>Done</button></p></dialog>
-  <section class="j-data" id="j-data" aria-labelledby="j-data-h"><h2 id="j-data-h">Your data</h2><p>Everything on this page is stored in this browser. If you clear your browser data it will be lost, so keep a copy if it matters to you.</p><div data-j-account></div>
+  <section class="j-data" id="j-data" aria-labelledby="j-data-h"><h2 id="j-data-h">Your data</h2><p data-j-kept>Everything on this page is stored in this browser. If you clear your browser data it will be lost, so keep a copy if it matters to you.</p><div data-j-account></div>
     <p class="btn-row"><button type="button" class="btn btn-quiet" data-export>${icon('download')}Save a copy</button><label class="btn btn-quiet file-btn">${icon('upload')}Restore a copy<input type="file" accept="application/json,.json" data-import></label><button type="button" class="btn btn-danger" data-wipe>${icon('trash')}Delete everything</button></p><p class="form-msg" data-data-msg role="status"></p></section>
 </div>`, scripts: ['journey'] };
 }

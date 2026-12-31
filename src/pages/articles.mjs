@@ -17,7 +17,7 @@ export const section = (a, { level = 2, ask = true } = {}) => `<section class="a
   <h${level}>${inline(a.title)}</h${level}>
   <p class="summary">${inline(a.summary)}</p>
   ${markdown(a.body)}
-  ${ask ? `<p class="article-foot">${askLink(a.title)}</p>` : ''}
+  ${ask ? `<p class="article-foot">${askLink(a.title)}<button type="button" class="save-btn" data-save="article:${a.id}" data-k="article" aria-pressed="false">${icon('bookmark')}<span>Save</span></button></p>` : ''}
 </section>`;
 
 const toc = (list) => `<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul>${list.map((a) => `<li><a href="#${anchorOf(a)}">${inline(a.title.replace(/: .*$/, ''))}</a></li>`).join('')}</ul></nav>`;

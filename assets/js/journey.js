@@ -8,6 +8,8 @@ import { cited, comma, count, lang, locale, num, surahName, t, to } from './i18n
 import { statusOf } from './plan-core.js';
 import { due } from './hifz-core.js';
 import { LENGTH, state, stepOf } from './change-core.js';
+import { size } from './library-core.js';
+import { PLAN } from './identity.js';
 
 const week = () => Array.from({ length: 7 }, (_, i) => addDays(new Date(), i - 6));
 const meter = (el, pct) => $('.meter i', el)?.style.setProperty('--w', `${pct}%`);
@@ -24,18 +26,30 @@ function today() {
 }
 $('[data-jt-prayers]').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const { t: p, k } = b.dataset; store.update('prayers', {}, (x) => { x[k] = { ...x[k], [p]: !x[k]?.[p] }; return x; }); paint(); const again = $(`[data-t="${p}"]`); (again.disabled ? $('[data-t]:not(:disabled)') : again)?.focus(); });
 
+/** Where the Quran was left: [address, words], or null when nothing was read yet. */
+function lastRead() {
+  const r = store.get('reading', {}).last; const page = store.get('mushaf', {}).page;
+  if (r && !(lang === 'ar' && page > 1)) return [`/surahs/${Number(r.s)}#v${Number(r.a)}`, t('Continue {name}, verse {n}', { name: surahName(r.s, r.name), n: num(Number(r.a)) })];
+  return page ? [`/mushaf?p=${Number(page)}`, t('Continue at page {n}', { n: num(page) })] : null;
+}
+let chat = null; // the last Guide conversation, once it is known
+function goOn(titles) {
+  const learn = store.get('learn', {}); const n = Object.keys(learn).length; const day = titles.findIndex((_, i) => !learn[i + 1]) + 1; const revise = due(store.get('hifz', {}).items ?? [], store.dayKey()).length; const place = lastRead(); const ok = (u) => typeof u === 'string' && /^\/(?!\/)/.test(u);
+  const list = [place && ['book', t('Quran'), ...place], ...store.get('recent', []).filter((x) => ok(x.u)).slice(0, 2).map((x) => [x.k === 'hadith' ? 'scroll' : 'list', x.k === 'hadith' ? t('Hadith') : t('Article'), x.u, x.t]), n > 0 && day > 0 && ['path', t('Learning'), `/learn#day-${day}`, t('Day {n}: {title}', { n: num(day), title: lang === 'ar' ? t('the introduction') : titles[day - 1] })], revise > 0 && ['target', t('Memorisation'), '/memorise', t('{n} to revise today', { n: count(revise, 'passage') })], chat && ['chat', t('A.D.S Guide'), `/guide?chat=${encodeURIComponent(chat.id)}`, chat.title || t('Conversation')]].filter(Boolean);
+  $('[data-j-go]').hidden = !list.length; $('[data-j-go-list]').innerHTML = list.map(([i, kind, u, text]) => `<li><a href="${esc(to(u))}">${icon(i)}<span><small>${esc(kind)}</small><strong dir="auto">${esc(text)}</strong></span>${icon('right')}</a></li>`).join('');
+}
+
 async function paint() {
   safe(today);
   const days = week(); const log = store.get('prayers', {});
   $('[data-ptable]').innerHTML = `<thead><tr><td></td>${days.map((d, i) => `<th scope="col"${i === 6 ? ' class="is-today"' : ''}>${i === 6 ? esc(t('Today')) : d.toLocaleDateString(locale, { weekday: 'short' })}</th>`).join('')}</tr></thead><tbody>${PRAYERS.map((p) => `<tr><th scope="row">${esc(t(NAMES[p]))}</th>${days.map((d) => { const k = store.dayKey(d); const on = !!log[k]?.[p]; return `<td><button type="button" data-k="${k}" data-p="${p}" aria-pressed="${on}" aria-label="${esc(t(NAMES[p]))}${comma}${d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}">${icon('star')}</button></td>`; }).join('')}</tr>`).join('')}</tbody>`;
 
   safe(() => {
-    const plan = store.get('plan'); const r = store.get('reading', {}); const marks = store.get('bookmarks', []).length; const page = store.get('mushaf', {}).page; const box = $('[data-j-quran]');
-    const last = r.last && !(lang === 'ar' && page > 1) ? link(`/surahs/${Number(r.last.s)}#v${Number(r.last.a)}`, t('Continue {name}, verse {n}', { name: surahName(r.last.s, r.last.name), n: num(Number(r.last.a)) })) : page ? link(`/mushaf?p=${Number(page)}`, t('Continue at page {n}', { n: num(page) })) : link('/aboutquran', t('Begin reading'));
+    const plan = store.get('plan'); const r = store.get('reading', {}); const marks = store.get('bookmarks', []).length; const box = $('[data-j-quran]'); const place = lastRead(); const last = place ? link(...place) : link('/aboutquran', t('Begin reading'));
     if (plan) { const s = statusOf(plan, store.dayKey()); box.innerHTML = `${stat(s.finished ? t('Finished') : s.todayLeft ? t('Pages {a} to {b}', { a: num(s.first), b: num(s.last) }) : t('Done for today'), t('{p} of {q} pages read', { p: num(s.read), q: num(s.total) }))}<div class="meter"><i></i></div>${link('/plan', t('Open my plan'))}<br>${last}`; meter(box, s.percent); } else { const surahs = Object.keys(r.read ?? {}).length; box.innerHTML = `${stat(num(surahs), t('surahs opened and read from'))}<p class="help">${esc(count(marks, 'bookmark'))}</p>${last}<br>${link('/plan', t('Make a reading plan'))}`; }
   });
 
-  const titles = await load('learn').catch(() => []);
+  const titles = await load('learn').catch(() => []); safe(() => goOn(titles));
   safe(() => {
     const learn = store.get('learn', {}); const found = store.get('found', {}); const p = store.get('profile', {}); const n = Object.keys(learn).length; const f = Object.keys(found).length; const box = $('[data-j-learn]'); const nextDay = titles.findIndex((_, i) => !learn[i + 1]) + 1; const keys = new Set(week().map((d) => store.dayKey(d)));
     const active = new Set([...Object.values(learn), ...Object.values(found), ...Object.values(store.get('lessons', {}))].filter((k) => keys.has(k))).size; const second = f && (!n || n === 30 || f > n);
@@ -110,9 +124,11 @@ $('[data-wipe]').addEventListener('click', () => { if (!confirm(t('Delete your p
 // The account itself lives on its own page. Here is only whether this record is synced.
 const acc = $('[data-j-account]');
 function account() {
-  const x = session(); acc.innerHTML = x ? `<p>${esc(t('Signed in as {email}. Changes are saved to your account.', { email: x.email }))}</p><p class="btn-row"><button type="button" class="btn btn-quiet" data-sync>${icon('refresh')}${esc(t('Sync now'))}</button><a class="btn btn-quiet" href="${to('/account')}">${icon('user')}${esc(t('Account'))}</a></p>` : `<p>${esc(t('An account keeps your progress on more than one device. You do not need one.'))}</p><p class="btn-row"><a class="btn btn-quiet" href="${to('/account')}">${icon('user')}${esc(t('Sign in or create an account'))}</a></p>`;
+  const x = session(); $('[data-j-kept]').textContent = x ? t('Your progress is saved in your account, and a copy stays in this browser. What you marked as private stays here only.') : t('Everything on this page is stored in this browser. If you clear your browser data it will be lost, so keep a copy if it matters to you.');
+  acc.innerHTML = x ? `<p>${esc(x.plan ? t('Signed in as {email}. Your plan: {plan}.', { email: x.email, plan: PLAN[x.plan] ?? x.plan }) : t('Signed in as {email}.', { email: x.email }))} ${esc(t('In your library: {n}.', { n: count(size(), 'item') }))}</p><p class="btn-row"><button type="button" class="btn btn-quiet" data-sync>${icon('refresh')}${esc(t('Sync now'))}</button><a class="btn btn-quiet" href="${to('/account')}">${icon('user')}${esc(t('Account and settings'))}</a></p>` : `<p>${esc(t('An account keeps your progress on more than one device. You do not need one.'))}</p><p class="btn-row"><a class="btn btn-quiet" href="${to('/register')}">${icon('user')}${esc(t('Create an account'))}</a><a class="btn btn-quiet" href="${to('/sign-in')}">${esc(t('Sign in'))}</a></p>`;
 }
 async function syncNow() { try { if (await sync()) { await paint(); arrange(); say(t('Synced just now.')); } } catch (e) { account(); say(e.status === 401 ? t('Please sign in again.') : t('Could not sync. Your progress is still safe on this device.'), true); } }
 acc.addEventListener('click', (e) => { if (e.target.closest('[data-sync]')) syncNow(); });
 await paint();
+import('./guide-store.js').then(async (g) => { chat = (await g.list()).find((c) => !c.archived) ?? null; if (chat) { const titles = await load('learn').catch(() => []); safe(() => goOn(titles)); } }).catch(() => { /* the rest of the page does not need it */ });
 if (session()) { account(); syncNow(); } else status().then((x) => { if (x?.features?.accounts) account(); });

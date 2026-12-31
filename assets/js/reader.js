@@ -1,5 +1,7 @@
 import * as store from './store.js';
 import { $, $$, copy, load, toast, icon } from './ui.js';
+import { toggle } from './library-core.js';
+import { saveButton } from './saves.js';
 
 const root = $('.reader');
 const s = Number(root.dataset.surah); const { name } = root.dataset; const count = Number(root.dataset.count); const offset = Number(root.dataset.offset);
@@ -82,11 +84,11 @@ root.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const li = b.closest('.ayah'); const a = Number(li.dataset.a); const key = `${s}:${a}`;
   if (b.dataset.act === 'play') play(a, true);
-  if (b.dataset.act === 'mark') { const had = store.get('bookmarks', []).includes(key); store.update('bookmarks', [], (m) => (had ? m.filter((x) => x !== key) : [...m, key])); paintMarks(); toast(had ? 'Bookmark removed' : 'Bookmarked'); }
+  if (b.dataset.act === 'mark') { const on = toggle(`verse:${key}`); paintMarks(); toast(on === null ? 'Your library is full. Take something out first.' : on ? 'Saved to your library' : 'Taken out of your library'); }
   if (b.dataset.act === 'copy') { const ar = $('.quran', li).firstChild.textContent.trim(); copy(`${ar}\n\n${$('.translation', li).textContent}\n\nQuran ${name} ${key} (${$('[data-credit]').textContent})\nhttps://ali.dir.so/surahs/${s}#v${a}`, `Verse ${key} copied`); }
   if (b.dataset.act === 'more') {
     $('#vm-title').textContent = `${name} ${key}`;
-    $('[data-vm-body]').innerHTML = `<p class="help">Tafsir is the scholars’ explanation of the Quran. These links open Quran.com.</p><div class="sheet-links"><a href="https://quran.com/${key}/tafsirs/en-tafisr-ibn-kathir" rel="noopener external">Tafsir Ibn Kathir, in English${icon('external')}</a><a href="https://quran.com/${s}/${a}" rel="noopener external">This verse on Quran.com${icon('external')}</a><a href="/guide?q=${encodeURIComponent(`What does Quran ${key} mean?`)}">Ask A.D.S Guide about this verse${icon('star')}</a></div>`;
+    $('[data-vm-body]').innerHTML = `<p class="help">Tafsir is the scholars’ explanation of the Quran. These links open Quran.com.</p><div class="sheet-links"><a href="https://quran.com/${key}/tafsirs/en-tafisr-ibn-kathir" rel="noopener external">Tafsir Ibn Kathir, in English${icon('external')}</a><a href="https://quran.com/${s}/${a}" rel="noopener external">This verse on Quran.com${icon('external')}</a><a href="/guide?q=${encodeURIComponent(`What does Quran ${key} mean?`)}">Ask A.D.S Guide about this verse${icon('star')}</a></div><p>${saveButton(`tafsir:${key}`, 'tafsir', `Tafsir Ibn Kathir on ${name} ${key}`, `https://quran.com/${key}/tafsirs/en-tafisr-ibn-kathir`)}</p>`;
     $('#verse-more').showModal();
   }
 });

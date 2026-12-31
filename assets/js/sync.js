@@ -4,7 +4,7 @@ import { api } from './ui.js';
 
 const KEY = 'ads.session';
 export const session = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-export const keep = (s) => { try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* storage blocked: signed in for this page only */ } };
+export const keep = (s) => { try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* storage blocked: signed in for this page only */ } document.documentElement.toggleAttribute('data-signed', !!s); };
 
 let running = null;
 /** Joins this device's progress with the account's. Resolves to true when both are the same. */
@@ -29,4 +29,6 @@ async function run() {
 export function follow() {
   let timer; const soon = (ms) => { clearTimeout(timer); timer = setTimeout(() => { const s = session(); if (s && (s.stamp !== store.stamp() || Date.now() - (s.at ?? 0) > 6e5)) sync().catch(() => { /* tried again after the next change */ }); }, ms); };
   store.onChange(() => soon(4000)); soon(1500);
+  // The language chosen here is remembered in the account, for other devices and for emails.
+  const s = session(); const lang = store.get('lang'); if (s && lang && lang !== s.lang) api('/account', { method: 'PUT', token: s.token, body: { lang } }).then(() => { const now = session(); if (now) keep({ ...now, lang }); }, () => { /* next time */ });
 }

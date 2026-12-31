@@ -432,10 +432,242 @@ Many people are signing in. Please try again in a moment. || عدد كبير ي�
 There were too many attempts with a password. Please sign in with an emailed code. || محاولات كثيرة بكلمة المرور. سجّل الدخول برمز يصلك بالبريد.
 That password is easy to guess. A few unrelated words make a good one. || كلمة المرور هذه سهلة التخمين. بضع كلمات لا رابط بينها تصنع كلمة مرور جيدة.
 That is more progress than an account can hold. || هذا التقدّم أكبر مما يتسع له الحساب.
+Change my password || تغيير كلمة المرور
+Welcome || أهلًا بك
+Payments || المدفوعات
+No name yet || لا اسم بعد
+You have a password. You can always sign in with an emailed code as well. || لديك كلمة مرور. ويمكنك دائمًا الدخول برمز يصلك بالبريد أيضًا.
+You have no password. You sign in with an emailed code, or with a connected account. || ليست لديك كلمة مرور. تسجّل الدخول برمز يصلك بالبريد، أو بحساب مرتبط.
+Connected || مرتبط
+Not connected || غير مرتبط
+Disconnect || إلغاء الربط
+Connect || ربط
+A browser || متصفح
+This device || هذا الجهاز
+Last used {date} || آخر استخدام {date}
+Signed in {date} || سُجّل الدخول {date}
+Here || هنا
+Last saved {time}. || آخر حفظ {time}.
+Not saved yet. || لم يُحفظ بعد.
+Please type your name. || اكتب اسمك من فضلك.
+Saved. || تم الحفظ.
+We sent a code to the new address. It works for thirty minutes. || أرسلنا رمزًا إلى العنوان الجديد، وهو صالح لثلاثين دقيقة.
+Your new address is confirmed. Other devices were signed out. || تأكّد عنوانك الجديد. وسُجّل الخروج من الأجهزة الأخرى.
+Type the six digits from the email. || اكتب الأرقام الستة التي في الرسالة.
+We sent a code to your email address. || أرسلنا رمزًا إلى بريدك الإلكتروني.
+Your new password is saved. Other devices were signed out. || حُفظت كلمة مرورك الجديدة. وسُجّل الخروج من الأجهزة الأخرى.
+That device was signed out || سُجّل الخروج من ذلك الجهاز
+Disconnected || أُلغي الربط
+From now on, conversations stay on this device. The ones already in your account stay there until you delete them. || من الآن تبقى المحادثات على هذا الجهاز. وتبقى المحادثات الموجودة في حسابك فيه حتى تحذفها.
+Also move the {n} on this device to your account? || هل تريد أيضًا نقل ما على هذا الجهاز إلى حسابك؟ ({n})
+Moved to your account || نُقلت إلى حسابك
+Active || نشطة
+Payment not received || لم يصل الدفع
+Ended || منتهية
+Paused || متوقفة مؤقتًا
+Waiting for the first payment || بانتظار الدفعة الأولى
+Not completed || لم تكتمل
+Paid || مدفوعة
+Waiting || قيد الانتظار
+Refunded || مستردة
+Partly refunded || مستردة جزئيًا
+Cancelled || ملغاة
+First payment || الدفعة الأولى
+Renewal || تجديد
+Change of plan || تغيير الباقة
+Your paid plan has ended. Nothing you saved was deleted, and everything free keeps working. || انتهت باقتك المدفوعة. لم يُحذف شيء مما حفظته، ويستمر كل ما هو مجاني.
+Everything for worship and learning is included. || تشمل كل ما يلزم للعبادة والتعلّم.
+You have a seat in a family plan. The person who pays for it cannot see your progress, library or conversations. || لديك مقعد في باقة عائلية. ومن يدفع ثمنها لا يرى تقدّمك ولا مكتبتك ولا محادثاتك.
+Given to you by A.D.S Islam until {date}. Nothing is charged. || منحك إياها A.D.S Islam حتى {date}. لا يُخصم شيء.
+Given to you by A.D.S Islam. Nothing is charged. || منحك إياها A.D.S Islam. لا يُخصم شيء.
+Your last payment did not go through. Please check your card before {date}, when the plan ends. || لم تنجح دفعتك الأخيرة. راجع بطاقتك قبل {date}، موعد انتهاء الباقة.
+Your plan ends on {date}. Nothing more will be charged. || تنتهي باقتك في {date}. ولن يُخصم شيء بعد ذلك.
+Renews on {date}. || تتجدد في {date}.
+Ending || تنتهي قريبًا
+Changes to {plan} on {date}. || تتغير إلى {plan} في {date}.
+Change plan || تغيير الباقة
+See the plans || عرض الباقات
+Change my card || تغيير بطاقتي
+Keep my plan || الإبقاء على باقتي
+Cancel my plan || إلغاء باقتي
+For || مقابل
+Amount || المبلغ
+Status || الحالة
+Payment || دفعة
+{n} returned || استُرد {n}
+Receipt || الإيصال
+Your family plan || باقتك العائلية
+Your seat comes from {name}. || مقعدك من {name}.
+Leave this family plan || مغادرة الباقة العائلية
+Your family || عائلتك
+{a} of {b} seats used. Everyone has their own private account. || استُخدم {a} من {b} مقاعد. ولكل شخص حسابه الخاص.
+Joined || انضم
+The invitation has expired || انتهت مدة الدعوة
+Invited, waiting for an answer || أُرسلت الدعوة، بانتظار الرد
+Remove || إزالة
+Email address of the person to invite || البريد الإلكتروني لمن تدعوه
+Invite || دعوة
+Cancel your plan? You keep it until {date}, and nothing more is charged. || إلغاء باقتك؟ تبقى لك حتى {date}، ولا يُخصم شيء بعدها.
+Your plan is cancelled. You keep it until {date}. || أُلغيت باقتك. وتبقى لك حتى {date}.
+Your plan continues. || تستمر باقتك.
+Leave this family plan? You go back to the free plan, and nothing you saved is deleted. || مغادرة الباقة العائلية؟ تعود إلى الباقة المجانية، ولا يُحذف شيء مما حفظته.
+The invitation was sent. It works for fourteen days. || أُرسلت الدعوة، وهي صالحة لأربعة عشر يومًا.
+Waiting for the payment to be confirmed… || بانتظار تأكيد الدفع…
+Your payment is confirmed. {plan} is active. || تأكّد الدفع. باقة {plan} نشطة الآن.
+The payment is not confirmed yet. If you completed it, your plan starts by itself as soon as it is. You do not need to pay again. || لم يتأكّد الدفع بعد. إن كنت أتممته فستبدأ باقتك تلقائيًا فور تأكيده، ولا حاجة إلى الدفع مرة أخرى.
+{n} in your account || في حسابك: {n}
+Delete every Guide conversation in your account? This cannot be undone. || حذف كل محادثاتك مع المرشد من حسابك؟ لا يمكن التراجع عن ذلك.
+Your Guide conversations were deleted. || حُذفت محادثاتك مع المرشد.
+Delete everything in your library, with your notes? This cannot be undone. || حذف كل ما في مكتبتك مع ملاحظاتك؟ لا يمكن التراجع عن ذلك.
+Your library is empty now. || مكتبتك فارغة الآن.
+That is not the address of this account. || هذا ليس عنوان هذا الحساب.
+Please write a few more words. || اكتب بضع كلمات أخرى من فضلك.
+Your message was sent. We answer by email. || أُرسلت رسالتك. سنجيبك بالبريد الإلكتروني.
+To accept the invitation to a family plan, sign in or create an account with the address it was sent to. || لقبول الدعوة إلى الباقة العائلية، سجّل الدخول أو أنشئ حسابًا بالعنوان الذي أُرسلت إليه.
+{name} ({email}) has a seat for you in A.D.S Family. || لدى {name} ({email}) مقعد لك في باقة A.D.S Family.
+You now have a seat in the family plan. || أصبح لك مقعد في الباقة العائلية.
+You were signed out. Please sign in again. || سُجّل خروجك. سجّل الدخول من جديد.
+Connected. You can use it to sign in from now on. || تم الربط. يمكنك استخدامه لتسجيل الدخول من الآن.
+Connecting did not work. Please try again. || لم ينجح الربط. حاول مرة أخرى.
+Sign in on this device first, and then open the link in the email again. || سجّل الدخول من هذا الجهاز أولًا، ثم افتح الرابط الذي في الرسالة مرة أخرى.
+You never need an account to pray, read or learn here. It keeps your progress, library and conversations on every device. || لا تحتاج إلى حساب لتصلي أو تقرأ أو تتعلّم هنا. الحساب يحفظ تقدّمك ومكتبتك ومحادثاتك على كل أجهزتك.
+Your library is full. Take something out first. || مكتبتك ممتلئة. أخرج منها شيئًا أولًا.
+Saved to your library || حُفظ في مكتبتك
+Taken out of your library || أُخرج من مكتبتك
+Saved in your account, encrypted. No one else can open them here. || محفوظة في حسابك ومشفّرة. لا يستطيع أحد غيرك فتحها هنا.
+Kept on this device only, as you chose. || محفوظة على هذا الجهاز فقط، كما اخترت.
+Kept in this browser only, up to 30. Clearing its data deletes them. || محفوظة في هذا المتصفح فقط، حتى ٣٠ محادثة. ومسح بياناته يحذفها.
+Rename, archive or delete: {x} || إعادة تسمية أو أرشفة أو حذف: {x}
+Rename || إعادة تسمية
+Bring back || إعادة
+Archive || أرشفة
+Delete || حذف
+Your conversations will be listed here. || ستظهر محادثاتك هنا.
+Back to all conversations || العودة إلى كل المحادثات
+Archived ({n}) || المؤرشفة ({n})
+A new title for this conversation || عنوان جديد لهذه المحادثة
+Moved back || أُعيدت
+Archived || أُرشفت
+Delete “{x}”? This cannot be undone. || حذف «{x}»؟ لا يمكن التراجع عن ذلك.
+Deleted || تم الحذف
+Delete all conversations from this browser? This cannot be undone. || حذف كل المحادثات من هذا المتصفح؟ لا يمكن التراجع عن ذلك.
+This conversation is kept in this browser only. || هذه المحادثة محفوظة في هذا المتصفح فقط.
+Create a free account to save it || أنشئ حسابًا مجانيًا لحفظها
+Your browser is blocking storage, so it cannot keep you signed in. Allow storage for this website and try again. || يمنع متصفحك التخزين، فلا يمكن إبقاؤك مسجّل الدخول. اسمح بالتخزين لهذا الموقع وحاول مرة أخرى.
+Article || مقال
+{n} to revise today || للمراجعة اليوم: {n}
+Your progress is saved in your account, and a copy stays in this browser. What you marked as private stays here only. || يُحفظ تقدّمك في حسابك، وتبقى نسخة منه في هذا المتصفح. أما ما جعلته خاصًا فيبقى هنا فقط.
+Signed in as {email}. Your plan: {plan}. || مسجّل الدخول باسم {email}. باقتك: {plan}.
+Signed in as {email}. || مسجّل الدخول باسم {email}.
+In your library: {n}. || في مكتبتك: {n}.
+Verse || آية
+Tafsir || تفسير
+Dua || دعاء
+Lesson || درس
+Guide answer || إجابة من المرشد
+All collections || كل المجموعات
+Saved {date} || حُفظ {date}
+Note and collection: {x} || الملاحظة والمجموعة: {x}
+Take out: {x} || إخراج: {x}
+Nothing here matches. || لا شيء هنا يطابق بحثك.
+Saved in your account, on every device where you sign in. || محفوظة في حسابك، على كل جهاز تسجّل الدخول منه.
+Saved in your account, except answers from the Guide, which stay on this device as you chose. || محفوظة في حسابك، إلا إجابات المرشد فتبقى على هذا الجهاز كما اخترت.
+Kept in this browser only. Clearing its data deletes your library. || محفوظة في هذا المتصفح فقط. ومسح بياناته يحذف مكتبتك.
+Create an account to keep it || أنشئ حسابًا لتحفظها
+Sign out? || تسجيل الخروج؟
+Your progress stays in your account. A copy also stays on this device unless you remove it. || يبقى تقدّمك في حسابك. وتبقى نسخة على هذا الجهاز أيضًا ما لم تحذفها.
+This is a shared device: remove my progress from it || هذا جهاز مشترك: احذف تقدّمي منه
+Stay signed in || البقاء مسجّل الدخول
+For everyone, for good. || للجميع، دائمًا.
+For regular study with the Guide. || لمن يدرس مع المرشد بانتظام.
+For a household, with a private account each. || للأسرة، مع حساب خاص لكل فرد.
+The Quran, hadith, duas and every lesson || القرآن والحديث والأدعية وكل الدروس
+Prayer times, qibla, calendar and Ramadan tools || مواقيت الصلاة والقبلة والتقويم وأدوات رمضان
+Plans, memorisation, your library and an account || الخطط والحفظ ومكتبتك وحسابك
+{n} questions to the Guide a day || أسئلة المرشد في اليوم: {n}
+Everything in Free || كل ما في الباقة المجانية
+{n} questions a day for each person || أسئلة المرشد لكل فرد في اليوم: {n}
+Seats for you and {n} more adults || مقعد لك ومقاعد لبالغين آخرين، وعددها {n}
+Private accounts: nobody sees anyone else’s activity || حسابات خاصة: لا يرى أحد نشاط غيره
+Create a free account || أنشئ حسابًا مجانيًا
+Your plan || باقتك
+Manage my plan || إدارة باقتي
+Change to this plan || التغيير إلى هذه الباقة
+Choose {plan} || اختر {plan}
+Create an account to begin || أنشئ حسابًا للبدء
+a year || في السنة
+a month || في الشهر
+Included || مشمول
+Not included || غير مشمول
+Quran, hadith, duas, lessons || القرآن والحديث والأدعية والدروس
+Prayer, calendar and Ramadan tools || أدوات الصلاة والتقويم ورمضان
+Account, plans and library || الحساب والخطط والمكتبة
+Saved Guide conversations || حفظ المحادثات مع المرشد
+Questions to the Guide a day || أسئلة المرشد في اليوم
+{n} each || {n} لكل فرد
+People || عدد الأفراد
+Up to {n} || حتى {n}
+Seats with private accounts || مقاعد بحسابات خاصة
+Change to {plan} for {price}? It starts now, and the difference for the rest of this period is charged today. || التغيير إلى {plan} مقابل {price}؟ يبدأ الآن، ويُخصم اليوم فرق ما بقي من هذه المدة.
+Change to {plan} for {price}? It starts on {date}. Until then you keep what you have. || التغيير إلى {plan} مقابل {price}؟ يبدأ في {date}. وحتى ذلك الحين تبقى باقتك الحالية.
+Your plan was changed. || تغيّرت باقتك.
+Your plan changes on {date}. || تتغير باقتك في {date}.
+Test mode: you see the buttons because you are an administrator. No real money is taken. || وضع الاختبار: تظهر لك الأزرار لأنك مشرف. ولا تُؤخذ أموال حقيقية.
+Prices include VAT. You can cancel at any time. || الأسعار شاملة ضريبة القيمة المضافة. ويمكنك الإلغاء في أي وقت.
+Paid plans are not open yet, so nothing can be bought. Everything in Free is available now. || الباقات المدفوعة غير متاحة بعد، فلا يمكن شراء شيء. وكل ما في الباقة المجانية متاح الآن.
+Paid plans are not open at the moment, and nothing is charged. Everything on this website is free to use. || الباقات المدفوعة غير متاحة حاليًا، ولا يُخصم شيء. وكل ما في هذا الموقع مجاني.
+Welcome, {name} || أهلًا بك يا {name}
+Welcome back || أهلًا بعودتك
+Also move the {n} on this device to my account || انقل أيضًا ما على هذا الجهاز إلى حسابي ({n})
+The two passwords are not the same. || كلمتا المرور غير متطابقتين.
+Please agree to the Terms of Service and the Privacy Policy. || نرجو الموافقة على شروط الخدمة وسياسة الخصوصية.
+This address already had an account, so you were signed in to it. Its password was not changed. || لهذا العنوان حساب سابق، فسُجّل دخولك إليه. ولم تتغير كلمة مروره.
+Nothing was changed. You can try again, or use your email address. || لم يتغير شيء. يمكنك المحاولة مرة أخرى، أو استخدام بريدك الإلكتروني.
+That sign-in took too long or was already used. Please try again. || استغرق تسجيل الدخول وقتًا طويلًا أو استُخدم من قبل. حاول مرة أخرى.
+Signing in that way did not work. Please try again, or use your email address. || لم ينجح تسجيل الدخول بهذه الطريقة. حاول مرة أخرى، أو استخدم بريدك الإلكتروني.
+That account has no confirmed email address, so it cannot be used here. || ليس لذلك الحساب بريد مؤكّد، فلا يمكن استخدامه هنا.
+There is already an account with this address. Sign in to it first, and then connect Google or Apple in your settings. || يوجد حساب بهذا العنوان. سجّل الدخول إليه أولًا، ثم اربط Google أو Apple من إعداداتك.
+Please choose one of the two. || اختر واحدًا من الاثنين من فضلك.
+That code is not right or has expired. Please ask for a new one. || الرمز غير صحيح أو انتهت مدته. اطلب رمزًا جديدًا.
+That email address or password is not right. You can also sign in with a code. || البريد الإلكتروني أو كلمة المرور غير صحيحة. يمكنك أيضًا الدخول برمز.
+This link has expired or was already used. Please ask for a new one. || انتهت مدة هذا الرابط أو استُخدم من قبل. اطلب رابطًا جديدًا.
+That language is not available. || تلك اللغة غير متاحة.
+That is already your address. || هذا عنوانك بالفعل.
+Please wait a minute before asking for another code. || انتظر دقيقة قبل طلب رمز آخر.
+That sign-in is already connected to another account. || هذا الدخول مرتبط بحساب آخر.
+That progress could not be read. || تعذّرت قراءة هذا التقدّم.
+Another device saved something in the meantime. || حفظ جهاز آخر شيئًا في هذه الأثناء.
+This website is not allowed to use this service. || لا يُسمح لهذا الموقع باستخدام هذه الخدمة.
+The conversation could not be read. || تعذّرت قراءة المحادثة.
+This answer could not be saved in your account. || تعذّر حفظ هذه الإجابة في حسابك.
+There is nothing at this address. || لا شيء في هذا العنوان.
+You have no membership to change. || ليست لديك عضوية لتغييرها.
+That plan is not available. || تلك الباقة غير متاحة.
+You already have a membership. You can change it in your account. || لديك عضوية بالفعل. يمكنك تغييرها من حسابك.
+You already have this plan. || لديك هذه الباقة بالفعل.
+Your membership is set to end. Keep it first, and then change the plan. || عضويتك في طريقها إلى الانتهاء. أبقِ عليها أولًا، ثم غيّر الباقة.
+That payment was not found. || لم يُعثر على تلك الدفعة.
+That conversation was not found. || لم يُعثر على تلك المحادثة.
+Your account holds 200 conversations, which is the most it can keep. Delete a few to save new ones. || في حسابك ٢٠٠ محادثة، وهو أقصى ما يتسع له. احذف بعضها لتحفظ غيرها.
+This conversation has reached its longest length. Please start a new one. || بلغت هذه المحادثة أقصى طول لها. ابدأ محادثة جديدة.
+Please type a title. || اكتب عنوانًا من فضلك.
+This invitation has expired or was withdrawn. Ask for a new one. || انتهت مدة هذه الدعوة أو سُحبت. اطلب دعوة جديدة.
+Seats for your family are part of A.D.S Family. || مقاعد العائلة جزء من باقة A.D.S Family.
+That is your own address. || هذا عنوانك أنت.
+This person already has a seat. || لهذا الشخص مقعد بالفعل.
+All 5 seats are taken. Remove one first. || المقاعد الخمسة مشغولة. أزل واحدًا أولًا.
+That is your own invitation. || هذه دعوتك أنت.
+This invitation was sent to another email address. Sign in with that one, or ask for a new invitation. || أُرسلت هذه الدعوة إلى بريد آخر. سجّل الدخول به، أو اطلب دعوة جديدة.
+You already have a seat in a family. Leave it first. || لديك مقعد في باقة عائلية أخرى. غادرها أولًا.
+This way to sign in is not switched on. || هذه الطريقة لتسجيل الدخول غير مفعّلة.
+That password is too long. The limit is 200 characters. || كلمة المرور هذه أطول من اللازم. الحد ٢٠٠ حرف.
+That device was not found. || لم يُعثر على ذلك الجهاز.
+Your membership could not be ended just now, so your account was not deleted. Please try again in a few minutes. || تعذّر إنهاء عضويتك الآن، ولذلك لم يُحذف حسابك. حاول بعد دقائق.
+Please choose a topic. || اختر موضوعًا من فضلك.
 `;
 export const words = Object.fromEntries(TEXT.split('\n').filter((l) => l.includes(' || ')).map((l) => l.split(' || ')));
 
 const u = (one, two, few, many) => ({ zero: `{n} ${many}`, one, two, few: `{n} ${few}`, many: `{n} ${many}`, other: `{n} ${many}` });
 export const units = {
-  page: u('صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة'), day: u('يوم واحد', 'يومان', 'أيام', 'يومًا'), verse: u('آية واحدة', 'آيتان', 'آيات', 'آية'), surah: u('سورة واحدة', 'سورتان', 'سور', 'سورة'), juz: u('جزء واحد', 'جزآن', 'أجزاء', 'جزءًا'), bookmark: u('علامة واحدة', 'علامتان', 'علامات', 'علامة'), fast: u('يوم صيام واحد', 'يوما صيام', 'أيام صيام', 'يوم صيام'), prayer: u('صلاة واحدة', 'صلاتان', 'صلوات', 'صلاة'), minute: u('دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة'), lesson: u('درس واحد', 'درسان', 'دروس', 'درسًا'), passage: u('مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا'), device: u('جهاز واحد', 'جهازان', 'أجهزة', 'جهازًا'), task: u('مهمة واحدة', 'مهمتان', 'مهام', 'مهمة'), question: u('سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا'),
+  page: u('صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة'), day: u('يوم واحد', 'يومان', 'أيام', 'يومًا'), verse: u('آية واحدة', 'آيتان', 'آيات', 'آية'), surah: u('سورة واحدة', 'سورتان', 'سور', 'سورة'), juz: u('جزء واحد', 'جزآن', 'أجزاء', 'جزءًا'), bookmark: u('علامة واحدة', 'علامتان', 'علامات', 'علامة'), fast: u('يوم صيام واحد', 'يوما صيام', 'أيام صيام', 'يوم صيام'), prayer: u('صلاة واحدة', 'صلاتان', 'صلوات', 'صلاة'), minute: u('دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة'), lesson: u('درس واحد', 'درسان', 'دروس', 'درسًا'), passage: u('مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا'), device: u('جهاز واحد', 'جهازان', 'أجهزة', 'جهازًا'), task: u('مهمة واحدة', 'مهمتان', 'مهام', 'مهمة'), conversation: u('محادثة واحدة', 'محادثتان', 'محادثات', 'محادثة'), item: u('عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'), question: u('سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا'),
 };

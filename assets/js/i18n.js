@@ -12,7 +12,7 @@ export const num = (n) => Number(n).toLocaleString(locale, { useGrouping: false 
 export const digits = (s) => (dict ? String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : String(s));
 
 const EN = {
-  page: ['page', 'pages'], day: ['day', 'days'], verse: ['verse', 'verses'], surah: ['surah', 'surahs'], juz: ['juz', 'juz'], bookmark: ['bookmark', 'bookmarks'], fast: ['fast', 'fasts'], prayer: ['prayer', 'prayers'], minute: ['minute', 'minutes'], lesson: ['lesson', 'lessons'], passage: ['passage', 'passages'], device: ['device', 'devices'], task: ['task', 'tasks'], question: ['question', 'questions'],
+  page: ['page', 'pages'], day: ['day', 'days'], verse: ['verse', 'verses'], surah: ['surah', 'surahs'], juz: ['juz', 'juz'], bookmark: ['bookmark', 'bookmarks'], fast: ['fast', 'fasts'], prayer: ['prayer', 'prayers'], minute: ['minute', 'minutes'], lesson: ['lesson', 'lessons'], passage: ['passage', 'passages'], device: ['device', 'devices'], task: ['task', 'tasks'], question: ['question', 'questions'], conversation: ['conversation', 'conversations'], item: ['item', 'items'],
 };
 const rules = new Intl.PluralRules(lang);
 /** "1 page", "20 pages", and the six Arabic number forms. */

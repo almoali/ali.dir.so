@@ -22,7 +22,7 @@ import { pathsPage, foundationsPage, changePage } from '../src/pages/learning.mj
 import { prayerPage, calendarPage, learnPage, journeyPage } from '../src/pages/daily.mjs';
 import { evidencePage, evidenceData, newMuslimPage, lifeMapPage, topics } from '../src/pages/explore.mjs';
 import * as I from '../src/pages/info.mjs';
-import { accountPage, adminPage } from '../src/pages/account.mjs';
+import { accountPage, adminPage, libraryPage, plansPage, registerPage, signInPage } from '../src/pages/account.mjs';
 import { lessonCount } from '../src/content/foundations.mjs';
 import { stepCount } from '../src/content/new-muslim.mjs';
 import { tile } from '../src/pattern.mjs';
@@ -41,7 +41,7 @@ const json = (path, value) => emit(path, `${JSON.stringify(value)}\n`);
 
 // ── Pages
 const pages = [home(), A.aboutIslam(), A.pillars(), A.fiqh(), A.seerahPage(), A.kaaba(), quranIndex(), hadithPage(), duasPage(), quizPage(), prayerPage(), calendarPage(), learnPage(), journeyPage(), ramadanPage(), pathsPage(), foundationsPage(), changePage(), evidencePage(), newMuslimPage(), lifeMapPage(), planPage(), mushafPage(), memorisePage(),
-  accountPage(), adminPage(), I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
+  accountPage(), signInPage(), registerPage(), plansPage(), libraryPage(), adminPage(), I.guidePage(), I.searchPage(), I.contactPage(), I.aboutPage(), I.privacyPage(), I.termsPage(), I.notFound(), ...R.quran.surahs.map(surahPage)];
 const lost = new Map();
 for (const p of pages) {
   const html = page(p); emit(p.file ?? `${p.path.slice(1)}.html`, html.replace(/<!--\/?en-->/g, ''));

@@ -35,7 +35,7 @@ export function duasPage() {
     const h = d.h && R.hadith(d.h);
     return `<article class="dua" id="${d.id}"><header><h3>${inline(d.title)}</h3>${d.times ? `<span class="times">${d.times} times</span>` : ''}</header>${duaBody(d)}${d.note ? `<p class="dua-note">${inline(d.note)}</p>` : ''}
     ${d.counter ? `<div class="counters">${d.counter.map(([t, n]) => `<button type="button" class="counter" data-counter="${n}"><b>0</b> <span>of ${n}</span> ${t}<span class="sr" data-hint>. Tap to count</span></button>`).join('')}</div>` : d.times ? `<div class="counters"><button type="button" class="counter" data-counter="${d.times}"><b>0</b> <span>of ${d.times}</span> Tap to count</button></div>` : ''}
-    ${refs.length ? `<footer>${refs.map(cite).join('')}${h ? gradeBadge(h) : ''}<button type="button" class="copy-dua" data-copy-dua>${icon('copy')}Copy</button></footer>` : ''}</article>`;
+    ${refs.length ? `<footer>${refs.map(cite).join('')}${h ? gradeBadge(h) : ''}<button type="button" class="copy-dua" data-copy-dua>${icon('copy')}Copy</button><button type="button" class="save-btn" data-save="dua:${d.id}" data-k="dua" aria-pressed="false">${icon('bookmark')}<span>Save</span></button></footer>` : ''}</article>`;
   };
   return { path: '/duas', title: 'Duas and adhkar', description: 'Duas for morning, evening, prayer, travel, sleep and hardship with Arabic, transliteration, meaning, source and grade.',
     body: `${pageHead({ title: 'Duas and adhkar', lead: 'Words to remember Allah by, from the Quran and graded hadith. The Arabic is taken directly from the source.' })}

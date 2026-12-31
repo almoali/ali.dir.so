@@ -1,4 +1,6 @@
 import { $, $$ } from './ui.js';
+import { visited } from './library-core.js';
+import './saves.js';
 
 // Opens a folded section when a link points to it, including links to a part inside it.
 function reveal() {
@@ -20,4 +22,11 @@ if (links.length && 'IntersectionObserver' in window) {
     if (id) links.forEach((l) => l.classList.toggle('is-active', l.hash === `#${id}`));
   }, { rootMargin: '-15% 0px -60% 0px' });
   links.forEach((l) => { const t = $(l.hash); if (t) io.observe(t); });
+}
+
+// "Continue where you left off": a page counts as read after a while on it, not when it is only opened.
+const READ = ['/aboutislam', '/thepillars', '/fiqh', '/seerah', '/kaaba', '/evidence']; const here = location.pathname.replace(/^\/ar(?=\/)/, '');
+if (READ.includes(here)) {
+  const note = () => { const at = $('.toc a.is-active'); const part = at && $(at.hash); visited(here + (part ? at.hash : ''), ($('h2, h3', part ?? document) ?? $('h1')).textContent, 'article'); };
+  setTimeout(() => { if (!document.hidden) note(); }, 15000); addEventListener('pagehide', () => { if (performance.now() > 15000) note(); });
 }
