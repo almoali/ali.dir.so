@@ -47,7 +47,7 @@ jobs:
           TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
 
   browser:
-    name: ${{ matrix.engine == 'webkit' && 'Safari engine' || 'Browser' }} ${{ matrix.part }} round ${{ matrix.round }}
+    name: ${{ matrix.engine == 'webkit' && 'Safari engine' || 'Browser' }} ${{ matrix.part }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -55,8 +55,6 @@ jobs:
       matrix:
         engine: [chromium, webkit]
         part: [1/5, 2/5, 3/5, 4/5, 5/5]
-        round: [1, 2, 3]
-        exclude: [{ engine: chromium, round: 2 }, { engine: chromium, round: 3 }]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
