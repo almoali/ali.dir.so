@@ -17,7 +17,7 @@ const msg = (x = '', bad = false) => { const p = $('[data-listen-msg]'); p.textC
 function following() { const n = surah(); if (s.a < verses(n)) return { i: s.i, a: s.a + 1 }; if (s.i + 1 < list().length) return { i: s.i + 1, a: 1 }; return s.loop ? { i: 0, a: 1 } : null; }
 function title() {
   const n = surah(); $('[data-title]').textContent = n ? t('Surah {name}', { name: name(n) }) : t('Choose something to hear'); $('[data-sub]').textContent = n ? t('Verse {a} of {b}', { a: num(s.a), b: num(verses(n)) }) : t('Add a surah to your list first.');
-  const b = $('[data-play]'); b.innerHTML = icon(wanted ? 'pause' : 'play'); b.setAttribute('aria-label', wanted ? t('Pause') : t('Play')); for (const x of $$('.listen-keys button')) x.disabled = !n;
+  const b = $('[data-play]'); const says = wanted ? t('Pause') : t('Play'); if (b.getAttribute('aria-label') !== says || !b.firstElementChild) { b.innerHTML = icon(wanted ? 'pause' : 'play'); b.setAttribute('aria-label', says); } /* a new icon under a finger would lose the tap */ for (const x of $$('.listen-keys button')) x.disabled = !n;
   $$('[data-list] li').forEach((li, i) => { if (i === s.i) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current'); });
   if ('mediaSession' in navigator) { if (n) navigator.mediaSession.metadata = new MediaMetadata({ title: t('Surah {name}', { name: name(n) }), artist: RECITER, album: 'A.D.S Islam', artwork: [{ src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }] }); navigator.mediaSession.playbackState = wanted ? 'playing' : n ? 'paused' : 'none'; }
   player.now(wanted ? 'playing' : n && audio.src ? 'paused' : 'none', n ? { title: t('Surah {name}', { name: name(n) }), artist: RECITER, album: 'A.D.S Islam' } : undefined);
