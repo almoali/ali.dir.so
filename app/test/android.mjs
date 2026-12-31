@@ -39,12 +39,15 @@ const booted = () => until(() => sh('getprop sys.boot_completed') === '1' && /pa
 const w = await backend(); const { check, done } = report(); const apk = process.argv[2];
 await booted(); console.log(`Android ${sh('getprop ro.build.version.release')}, web view ${/versionName=(\S+)/.exec(soft(() => sh('dumpsys package com.google.android.webview')))?.[1] ?? 'unknown'}`);
 soft(() => adb('uninstall', ID)); adb('install', apk); adb('reverse', 'tcp:8787', 'tcp:8787'); sh('settings put global window_animation_scale 0'); sh(`pm grant ${ID} android.permission.ACCESS_COARSE_LOCATION`); await app.start(); picture('01-start');
+/** Whether Android draws its clock and signs dark, for a light page, or light, for a dark one. */
+const signs = () => (/mLastAppearance=([^\n]*)/.exec(sh('dumpsys window'))?.[1] ?? 'unknown').trim(); const atStart = signs(); await nap(2500); picture('01-start-later');
 
 await check('the app asks for these permissions and no others', async () => {
   const want = ['INTERNET', 'ACCESS_COARSE_LOCATION', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'RECEIVE_BOOT_COMPLETED', 'WAKE_LOCK', 'ACCESS_NETWORK_STATE', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK'];
   const block = /requested permissions:\n([\s\S]*?)\n {4}\S[^\n]*permissions:/.exec(sh(`dumpsys package ${ID}`))[1]; const has = [...block.matchAll(/^\s+([\w.]+)/gm)].map((m) => m[1]).filter((x) => !x.startsWith(ID)).map((x) => x.replace('android.permission.', '')); const more = has.filter((x) => !want.includes(x)); assert.deepEqual(more, []); return has.join(', ');
 });
 const refused = await app.do('arm', true).catch((e) => ({ state: e.message }));
+await check('the clock and the signs of the phone are readable, in light and in dark', async () => { const later = signs(); assert.match(later, /LIGHT_STATUS_BARS/, `at the start ${atStart}, later ${later}`); await app.run(`document.documentElement.dataset.theme = 'dark'; 1`); await nap(800); assert.doesNotMatch(signs(), /LIGHT_STATUS_BARS/); await app.run(`document.documentElement.dataset.theme = 'light'; 1`); await nap(800); assert.match(signs(), /LIGHT_STATUS_BARS/); return `at the start: ${atStart}`; });
 await check('nothing is set before the person asks for it', async () => { assert.equal(refused.state, 'off'); assert.equal(alarms().size, 0); });
 sh(`pm grant ${ID} android.permission.POST_NOTIFICATIONS`); soft(() => sh(`appops set ${ID} SCHEDULE_EXACT_ALARM allow`));
 await shared({ app, w, check, system: 'android' }); picture('02-alerts');

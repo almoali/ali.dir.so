@@ -18,10 +18,10 @@ export async function open(browser, url, { path = '/', phone = false, store = {}
   await context.addInitScript((s) => { if (!localStorage.getItem('ads.v1')) localStorage.setItem('ads.v1', JSON.stringify(s)); }, store);
   context.setDefaultTimeout(7000);
   const page = await context.newPage(); page.errors = [];
-  page.on('pageerror', (e) => { if (!/^Transition was (?:aborted|skipped)/.test(e.message)) page.errors.push(e.message); }); // Chromium reports a page fade it chose not to run
   // Safari's engine also notes requests that ended because the page was left, and the drawing of its own audio player.
   const noise = safari ? /Failed to load resource|\/127\.0\.0\.1:\d+\/\S* due to access control checks|^Button failed to load, iconName/ : /Failed to load resource/;
   page.on('console', (m) => { if (m.type() === 'error' && !noise.test(m.text())) page.errors.push(m.text()); });
+  page.on('pageerror', (e) => { if (!/^Transition was (?:aborted|skipped)/.test(e.message) && !(safari && /^\/127\.0\.0\.1:\d+\/\S* due to access control checks\.$/.test(e.message))) page.errors.push(e.message); }); // Chromium reports a page fade it chose not to run
   if (block) await page.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   await page.goto(url + path, { waitUntil: 'load' });
   return page;
