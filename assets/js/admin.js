@@ -8,7 +8,7 @@ const get = (p) => api(`/admin/${p}`, { token }); const put = (p, b) => api(`/ad
 const n = (x) => Number(x ?? 0).toLocaleString('en-GB'); const gbp = (x) => `£${Number(x ?? 0).toFixed(x && x < 1 ? 3 : 2)}`;
 const stats = (list) => `<div class="admin-stats">${list.map(([v, l]) => `<p class="stat"><b>${esc(v)}</b>${esc(l)}</p>`).join('')}</div>`;
 const table = (label, head, rows) => `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(label)}"><table class="admin-table"><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
-const PLANS = { free: 'Free', plus: 'Plus', family: 'Family', academy: 'Academy' }; const ROLES = { member: 'Member', support: 'Support', editor: 'Editor', admin: 'Admin' };
+const PLANS = { free: 'Free', plus: 'Plus', family: 'Family' }; const ROLES = { member: 'Member', support: 'Support', editor: 'Editor', admin: 'Admin' };
 let me = null;
 
 const VIEWS = {

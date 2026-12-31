@@ -16,7 +16,7 @@ Part A is the second stage, finished on 31 December 2026 and not yet published. 
 | Arabic | 15 pages from right to left, city search in Arabic, a remembered choice | Lessons, articles and legal pages. A native proof-reader |
 | Distinctive features | Evidence Explorer (68 topics), New Muslim Journey (16 steps), Life Map | Family Deen and Circles are designed, not built |
 | Memberships | Rights are decided on the server. Nothing is sold | Payment provider and its tests |
-| Administration | Overview, members, roles, plans, content status, usage, cost, Guide settings, log | Instructors, payments and notifications, when they exist |
+| Administration | Overview, members, roles, plans, content status, usage, cost, Guide settings, log | Payments and notifications, when they exist |
 
 ## Test results (31 December 2026)
 

@@ -5,7 +5,7 @@ import { start, guideWith, plan, draft, events, library, closeAll } from './help
 import { createMailer } from '../src/mail.js';
 import { createAccounts } from '../src/accounts.js';
 import { createUsage } from '../src/usage.js';
-import { ESSENTIAL, allowed, planNow } from '../src/plans.js';
+import { PLANS, ESSENTIAL, allowed, planNow } from '../src/plans.js';
 import { createGemini } from '../src/guide/gemini.js';
 import { createGuide, tidyLists, dropRepeatedViews } from '../src/guide/guide.js';
 import { readConfig } from '../src/config.js';
@@ -250,7 +250,7 @@ test('roles, plans and the record of changes', async () => {
   clock += 31 * 864e5; assert.equal((await s.call('GET', '/api/account', undefined, h2)).json.plan, 'free', 'a plan ends by itself');
   const log = (await s.call('GET', '/api/admin/audit', undefined, await enter('chief@example.com'))).json.rows; assert.ok(log.some((r) => r.action === 'role' && r.actor === 'chief@example.com')); assert.ok(!JSON.stringify(log).includes('helper@'), 'members are named by id only');
 });
-test('nothing essential depends on a plan', () => { for (const f of ESSENTIAL) for (const p of ['free', 'nonsense', undefined]) assert.equal(allowed(p, f), true, f); assert.equal(allowed('free', 'taught_courses'), false); assert.equal(allowed('academy', 'invented'), false); assert.equal(planNow({ plan: 'plus', expires_at: '2020-01-01' }), 'free'); });
+test('nothing essential depends on a plan', () => { for (const f of ESSENTIAL) for (const p of ['free', 'nonsense', undefined]) assert.equal(allowed(p, f), true, f); assert.deepEqual(PLANS, ['free', 'plus', 'family']); assert.equal(allowed('free', 'family_space'), false); assert.equal(allowed('plus', 'family_space'), false); assert.equal(allowed('family', 'family_space'), true); assert.equal(allowed('family', 'invented'), false); assert.equal(planNow({ plan: 'academy', expires_at: null }), 'free', 'a plan that no longer exists'); assert.equal(planNow({ plan: 'plus', expires_at: '2020-01-01' }), 'free'); });
 test('an administrator can pause the Guide and lower its limit, but not raise it', async () => {
   const { guide } = guideWith(plan({ search_en: ['patience'] }), draft({ answer: 'Patience is praised in the Quran.' })); const usage = await createUsage({ db, prices: { in: 1, out: 10 }, now: () => clock }); const g = await start({ accounts, mailer, guide, usage, env: { GUIDE_DAILY_TOTAL: '5' } });
   const chief = await enter('chief@example.com'); const put = (b) => g.call('PUT', '/api/admin/settings', b, chief);

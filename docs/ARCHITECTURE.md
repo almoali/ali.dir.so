@@ -119,6 +119,6 @@ An installed website is not a full app, and we do not describe it as one.
 
 **Accountability Circles.** Needs `circles`, `circle_members` and `circle_checkins`. By invitation only, small, for learning goals only. No ranking, no list of who prayed or fasted, leave at any time, and a way to report someone. Do not open them without a person who can moderate.
 
-**Teachers and courses.** Needs `instructors` (with checked qualifications), `courses`, `enrolments` and `submissions`. Opens with the first teacher.
+**Teachers and courses.** Not planned now, because there is no Academy plan. If that changes, it needs `instructors` (with checked qualifications), `courses`, `enrolments` and `submissions`.
 
 **Payments.** `plans.js` already decides in one place what a plan may use, and refuses anything unknown. A payment provider would only write to `entitlements` through a signed message to the server. See [BUSINESS.md](BUSINESS.md).

@@ -34,24 +34,22 @@ In this order:
 
 1. **Voluntary support** (first). The website has no donation page. Before adding one, decide who legally receives the money, publish the running costs, and show how it was spent. Tell people on that page not to give zakat there, unless a scholar and an adviser both confirm otherwise.
 2. **A.D.S Plus** (once people return regularly). More Guide questions a day and extra study tools.
-3. **A.D.S Academy: small live courses with qualified teachers** (after the articles are reviewed). This is likely the strongest income, because people pay for a teacher, feedback and a group, not for text.
-4. **A.D.S Family**, after its privacy check.
-5. **Licences for mosques, schools and new-Muslim groups**: a branded page, a class area, printed material.
+3. **A.D.S Family**, after its privacy check.
+4. **Licences for mosques, schools and new-Muslim groups**: a branded page, a class area, printed material.
 
 | Plan | Price to test | You keep, after Stripe's fees | What it adds |
 |---|---|---|---|
 | Free, always | £0 | | All worship and learning basics, private questions, sync, and Guide questions up to a daily limit |
-| Plus | £2 a month | about £1.76 | More Guide questions, extra study tools and programmes |
-| Family | £3.50 a month | about £3.22 | Family profiles and shared goals |
-| Academy | £5.75 a month | about £5.42 | Courses, live groups, marked work. A certificate of attendance only |
+| Plus | £4.99 a month | about £4.68 | More Guide questions, extra study tools and programmes |
+| Family | £9.99 a month | about £9.57 | Everything in Plus, family profiles and shared goals |
 
-These are your first prices (149, 249 and 399 Egyptian pounds) changed to sterling at about [69.6 to the pound](https://www.bankygate.com/en/204058), the bank rate of mid-December 2026, and rounded. Fees are for a standard UK card: [1.5% plus 20p](https://stripe.com/gb/pricing), and 0.7% for subscriptions.
+There are two paid plans and no Academy. Fees are for a standard UK card: [1.5% plus 20p](https://stripe.com/gb/pricing), and 0.7% for subscriptions.
 
-They are guesses to test, not final. For people in the UK they are low, and the fixed 20p takes a tenth of the £2 plan. £3 to £5 for Plus would be normal to test there. Paying by the year also saves most of that fee. Before building anything paid, ask ten people in the countries you want to serve what they would pay and for what. Offer a free place to anyone who cannot pay. Tax, and any VAT on the fee, are not included.
+£4.99 is about 347 Egyptian pounds and £9.99 about 695, at [69.6 to the pound](https://www.bankygate.com/en/204058) in mid-December 2026. That suits buyers in the UK more than buyers in Egypt. The Family features are designed but not built, so that plan cannot be sold yet.
 
-**The Academy price needs care.** A live teacher costs far more than software. At £5.75 a month, a group of 15 brings in about £81 after fees, which has to cover the teacher.
+Before building anything paid, ask ten people in the countries you want to serve what they would pay and for what. Offer a free place to anyone who cannot pay. Tax, and any VAT on the fee, are not included.
 
-**Break-even.** An always-awake server (£5.50) and the Guide at its set daily limit (£15) cost about £20 a month. That is about 12 Plus members at £2, or 6 at £4.
+**Break-even.** An always-awake server (£5.50) and the Guide at its set daily limit (£15) cost about £20 a month. That is 5 Plus members, or 3 Family members.
 
 ## Payment providers
 
