@@ -19,9 +19,10 @@ function today() {
   const place = settings(); const now = new Date(); const d = place ? placeDate(place, now) : now; const name = store.get('profile', {}).name; const key = store.dayKey(d); const log = store.get('prayers', {})[key] ?? {}; const x = place ? timesFor(place, d) : null;
   $('[data-jt-hello]').textContent = name ? t('Assalamu alaikum, {name}', { name }) : t('Assalamu alaikum'); $('[data-jt-date]').textContent = long(d); $('[data-jt-hijri]').textContent = hijriText(d) ?? '';
   const n = place ? next(place, now) : null; $('[data-jt-next]').innerHTML = n ? esc(`${t(NAMES[n.key])} ${clock(n.at, place)}`) : `<a class="btn btn-gold btn-small" href="${to('/prayer')}">${esc(t('Set your location'))}</a>`; $('[data-jt-in]').textContent = n ? t('in {time}, {place}', { time: remaining(n.at - now), place: place.name }) : '';
-  $('[data-jt-prayers]').innerHTML = PRAYERS.map((p) => { const early = x && x[p] > now; return `<button type="button" data-t="${p}" data-k="${key}" aria-pressed="${!!log[p]}"${early ? ' disabled' : ''}>${icon('check')}<span>${esc(t(NAMES[p]))}</span>${x ? `<small>${clock(x[p], place)}</small>` : ''}</button>`; }).join('');
+  $('[data-jt-prayers]').innerHTML = PRAYERS.map((p) => { const early = x && x[p] > now && !log[p]; // a tick made too early can still be taken back
+    return `<button type="button" data-t="${p}" data-k="${key}" aria-pressed="${!!log[p]}"${early ? ' disabled' : ''}>${icon('check')}<span>${esc(t(NAMES[p]))}</span>${x ? `<small>${clock(x[p], place)}</small>` : ''}</button>`; }).join('');
 }
-$('[data-jt-prayers]').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const { t: p, k } = b.dataset; store.update('prayers', {}, (x) => { x[k] = { ...x[k], [p]: !x[k]?.[p] }; return x; }); paint(); $(`[data-t="${p}"]`).focus(); });
+$('[data-jt-prayers]').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const { t: p, k } = b.dataset; store.update('prayers', {}, (x) => { x[k] = { ...x[k], [p]: !x[k]?.[p] }; return x; }); paint(); const again = $(`[data-t="${p}"]`); (again.disabled ? $('[data-t]:not(:disabled)') : again)?.focus(); });
 
 async function paint() {
   safe(today);

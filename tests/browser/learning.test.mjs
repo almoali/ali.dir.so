@@ -36,3 +36,8 @@ test('the dashboard shows today, and its cards can be hidden and moved', async (
   await p.click('[data-custom]'); await p.fill('#cs-name', 'Maryam'); await p.locator('[data-cs="quiz"] input').uncheck(); await p.click('[data-cs="learn"] [data-up]'); await p.click('[data-cs-done]'); assert.match(await text(p, '[data-jt-hello]'), /Maryam/); assert.equal(await p.locator('[data-card="quiz"]').isVisible(), false); assert.equal(await p.locator('[data-card]').first().getAttribute('data-card'), 'learn');
   await p.reload(); await p.waitForTimeout(300); assert.equal(await p.locator('[data-card]').first().getAttribute('data-card'), 'learn'); assert.equal(await p.locator('[data-card="quiz"]').isVisible(), false); assert.deepEqual(p.errors, []);
 });
+test('a prayer ticked before its time stays readable and can be taken back', async () => {
+  const p = await at('2027-02-14T15:10:00Z', '/journey', { ...LONDON, prayers: { '2027-02-14': { isha: true } } }); const isha = p.locator('[data-t="isha"]');
+  assert.equal(await isha.isDisabled(), false); assert.equal(await isha.evaluate((b) => getComputedStyle(b).color), 'rgb(31, 20, 2)'); await isha.click(); assert.equal((await saved(p)).prayers['2027-02-14'].isha, false); assert.equal(await isha.isDisabled(), true);
+  const [a, b] = await p.locator('.j-bar .btn').evaluateAll((l) => l.map((x) => x.getBoundingClientRect())).then((l) => l.map((r) => [r.left, r.right])); assert.ok(b[0] - a[1] >= 8, 'the two buttons do not touch'); assert.deepEqual(p.errors, []);
+});

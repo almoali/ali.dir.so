@@ -1107,7 +1107,7 @@ pre { white-space: pre-wrap; font: inherit; font-size: .93rem; background: var(-
 .jt-prayers button[aria-pressed='true'] .icon { opacity: 1; }
 .jt-prayers button:disabled { border-style: dashed; color: #a9c5b8; }
 .jt-prayers small { font-variant-numeric: tabular-nums; font-size: .88rem; }
-.j-bar { display: flex; justify-content: flex-end; margin: 1.2rem 0; }
+.j-bar { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; margin: 1.2rem 0; }
 .j-tasks li { display: flex; gap: .8rem; align-items: center; padding: .4rem 0; line-height: 1.4; }
 .j-card .dua-ar { font-size: 1.5rem; line-height: 2; }
 .j-card .btn-small { margin: .7rem 0 .2rem; }

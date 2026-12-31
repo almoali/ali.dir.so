@@ -24,7 +24,7 @@ Part A is the second stage, finished on 31 December 2026 and not yet published. 
 |---|---|
 | Server: Guide, consent, accounts, roles, limits, privacy | 74 of 74 pass |
 | Website: links, sources, Quran text, Arabic pairs, titles, no secrets | 39 of 39 pass |
-| Features in a real browser | 60 of 60 pass |
+| Features in a real browser | 61 of 61 pass |
 | 38 English page types, each at five combinations of size and theme, with accessibility checks | 38 of 38 pass |
 | 15 Arabic pages at four combinations, including a search for leftover English | 15 of 15 pass |
 | Known security problems in the software used (`npm audit`) | 0 |
