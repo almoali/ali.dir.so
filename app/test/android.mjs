@@ -38,7 +38,7 @@ const booted = () => until(() => sh('getprop sys.boot_completed') === '1' && /pa
 
 const w = await backend(); const { check, done } = report(); const apk = process.argv[2];
 await booted(); console.log(`Android ${sh('getprop ro.build.version.release')}, web view ${/versionName=(\S+)/.exec(soft(() => sh('dumpsys package com.google.android.webview')))?.[1] ?? 'unknown'}`);
-soft(() => adb('uninstall', ID)); adb('install', apk); adb('reverse', 'tcp:8787', 'tcp:8787'); sh('settings put global window_animation_scale 0'); sh(`pm grant ${ID} android.permission.ACCESS_COARSE_LOCATION`); await app.start(); picture('01-start');
+soft(() => adb('uninstall', ID)); adb('install', apk); adb('reverse', 'tcp:8787', 'tcp:8787'); sh('settings put global window_animation_scale 0'); sh(`pm grant ${ID} android.permission.ACCESS_COARSE_LOCATION`); await app.start(); picture('01-start'); const own = [(await app.do('where')).took]; await app.restart(); own.push((await app.do('where')).took); console.log(`first start: the page ${own[0]} ms, second start: ${own[1]} ms`);
 /** Whether Android draws its clock and signs dark, for a light page, or light, for a dark one. */
 const signs = () => (/mLastAppearance=([^\n]*)/.exec(sh('dumpsys window'))?.[1] ?? 'unknown').trim(); const atStart = signs(); await nap(2500); picture('01-start-later');
 

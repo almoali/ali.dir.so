@@ -6,7 +6,7 @@ globalThis.T = (() => {
   const mod = (n) => import(new URL(`/assets/js/${n}.js`, location.href).href); const LN = (m, o = {}) => Capacitor.nativePromise('LocalNotifications', m, o);
   const type = (sel, v) => { const e = $(sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
   return {
-    where: () => ({ path: location.pathname + location.search, origin: location.origin, ready: document.documentElement.dataset.started === undefined ? 'starting' : document.readyState, app: document.documentElement.dataset.app ?? null, title: document.title }),
+    where: () => ({ path: location.pathname + location.search, origin: location.origin, ready: document.documentElement.dataset.started === undefined ? 'starting' : document.readyState, app: document.documentElement.dataset.app ?? null, title: document.title, took: Number(document.documentElement.dataset.started ?? 0) }),
     go: (to) => { setTimeout(() => location.assign(to), 20); return true; },
     async shell() {
       const css = getComputedStyle($('.site-header')); const img = document.createElement('img'); img.src = '/assets/img/icon-192.png'; await img.decode();

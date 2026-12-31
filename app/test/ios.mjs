@@ -18,14 +18,14 @@ const w = await backend(); const { check, done } = report();
 const app = {
   do: (n, ...args) => w.ask(n, args),
   async go(to) { await w.ask('open', [to]); const end = Date.now() + 40_000; const want = to.split(/[?#]/)[0]; await nap(400); for (;;) { const p = await w.ask('where', [], 20_000).catch(() => null); if (p?.path.split('?')[0] === want && p.ready === 'complete') break; if (Date.now() > end) throw new Error(`the page ${to} did not open: ${JSON.stringify(p)}`); await nap(300); } await nap(500); },
-  async start() { soft(() => sim('terminate', [ID])); await nap(500); sim('launch', [ID], { SIMCTL_CHILD_ADS_TEST: script }); const t = Date.now(); for (;;) { const p = await w.ask('where', [], 90_000); if (p.ready === 'complete') break; if (Date.now() - t > 60_000) throw new Error(`the app did not start: ${JSON.stringify(p)}`); await nap(200); } app.took = Date.now() - t; await nap(700); },
+  async start() { soft(() => sim('terminate', [ID])); await nap(500); sim('launch', [ID], { SIMCTL_CHILD_ADS_TEST: script }); const t = Date.now(); for (;;) { const p = await w.ask('where', [], 90_000); if (p.ready === 'complete') break; if (Date.now() - t > 60_000) throw new Error(`the app did not start: ${JSON.stringify(p)}`); await nap(200); } app.took = Date.now() - t; app.own = (await w.ask('where', [])).took; await nap(700); },
   restart: () => app.start(),
 };
 soft(() => sim('boot')); execFileSync('xcrun', ['simctl', 'bootstatus', phone.udid, '-b'], { timeout: 400_000 }); console.log(`${phone.name}, ${Object.entries(JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', '-j'], { encoding: 'utf8' })).devices).find(([, l]) => l.some((d) => d.udid === phone.udid))?.[0].split('.').at(-1)}`);
 soft(() => sim('uninstall', [ID])); sim('install', [build]); soft(() => sim('privacy', ['grant', 'location', ID])); soft(() => sim('location', ['set', '51.5074,-0.1278'])); 
 // The simulator asks whether a link from outside may open the app, and nobody can tap here. This answer is only for the simulator.
 soft(() => sim('spawn', ['defaults', 'write', 'com.apple.launchservices.schemeapproval', `com.apple.CoreSimulator.CoreSimulatorBridge-->${ID}`, '-string', ID]));
-await app.start(); picture('01-start'); console.log(`first start: ${(app.took / 1000).toFixed(1)} s`);
+await app.start(); picture('01-start'); const first = [app.took, app.own]; await app.start(); console.log(`first start: ${(first[0] / 1000).toFixed(1)} s, of which the page ${first[1]} ms; second start: ${(app.took / 1000).toFixed(1)} s, of which the page ${app.own} ms`);
 
 await check('nothing is set before the person asks for it', async () => { assert.equal((await app.do('arm', true)).state, 'off'); assert.equal((await app.do('pending')).n, 0); });
 await shared({ app, w, check, system: 'ios' }); picture('02-alerts');
